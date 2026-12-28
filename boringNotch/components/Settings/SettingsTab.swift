@@ -12,6 +12,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case media
     case calendar
     case shelf
+    case stats
     case clipboard
     case timer
     case mirror
@@ -36,6 +37,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .media: "Media"
         case .calendar: "Calendar"
         case .shelf: "Shelf"
+        case .stats: "System Stats"
         case .clipboard: "Clipboard"
         case .timer: "Timer"
         case .mirror: "Mirror"
@@ -55,6 +57,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .media: .system("play.rectangle")
         case .calendar: .system("calendar")
         case .shelf: .system("tray.and.arrow.down")
+        case .stats: .system("cpu")
         case .clipboard: .system("doc.on.clipboard")
         case .timer: .system("timer")
         case .mirror: .system("video")
@@ -77,6 +80,7 @@ extension SettingsTab {
         case .media: MediaSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
+        case .stats: SystemStatsSettingsView.SearchKey.entries
         case .clipboard: ClipboardSettings.SearchKey.entries
         case .timer: PomodoroSettingsView.SearchKey.entries
         case .mirror: WebcamSettingsView.SearchKey.entries

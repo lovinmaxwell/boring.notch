@@ -25,7 +25,9 @@ struct BoringHeader: View {
         let enabled = NotchViews.enabledViews
         guard enabled.count > 1 else { return false }
         if Defaults[.boringShelf] {
-            return !shelfState.isEmpty || coordinator.alwaysShowTabs || Defaults[.enablePomodoro]
+            // Opt-in tabs (timer, clipboard, stats, ...) need the bar even with an empty shelf.
+            let hasOptInTab = enabled.contains { ![.music, .calendar, .shelf].contains($0) }
+            return !shelfState.isEmpty || coordinator.alwaysShowTabs || hasOptInTab
         }
         return true
     }

@@ -96,12 +96,16 @@ struct SettingsView: View {
                         BatterySettingsView()
                     case .shelf:
                         ShelfSettingsView()
+                    case .stats:
+                        SystemStatsSettingsView()
                     case .clipboard:
                         ClipboardSettings()
                     case .timer:
                         PomodoroSettingsView()
                     case .mirror:
                         WebcamSettingsView(camera: camera)
+                case .stats:
+                    SystemStatsSettingsView()
                     case .shortcuts:
                         ShortcutsSettingsView()
                     case .about:

@@ -22,6 +22,7 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case music
     case calendar
     case shelf
+    case stats
     case clipboard
     case timer
 
@@ -42,6 +43,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .calendar
         case "shelf", "Shelf":
             self = .shelf
+        case "stats":
+            self = .stats
         case "clipboard", "Clipboard":
             self = .clipboard
         case "timer", "Timer":
@@ -59,6 +62,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Calendar"
         case .shelf:
             "Shelf"
+        case .stats:
+            "Stats"
         case .clipboard:
             "Clipboard"
         case .timer:
@@ -74,6 +79,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "calendar"
         case .shelf:
             "tray.fill"
+        case .stats:
+            "cpu"
         case .clipboard:
             "doc.on.clipboard"
         case .timer:
@@ -91,6 +98,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.showCalendar]
         case .shelf:
             return Defaults[.boringShelf]
+        case .stats:
+            return Defaults[.systemStatsEnabled]
         case .clipboard:
             return Defaults[.clipboardHistoryEnabled]
         case .timer:

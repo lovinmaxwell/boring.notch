@@ -98,6 +98,7 @@ final class BoringViewCoordinator: ObservableObject {
     private var boringShelfCancellable: AnyCancellable?
     private var showCalendarCancellable: AnyCancellable?
     private var tabAvailabilityCancellables = Set<AnyCancellable>()
+    private var systemStatsCancellable: AnyCancellable?
     private var osdSourceCancellables: [AnyCancellable] = []
     private var notificationLiveActivityCancellable: AnyCancellable?
     private var uiEventCancellable: AnyCancellable?
@@ -208,6 +209,15 @@ final class BoringViewCoordinator: ObservableObject {
                     }
                 }
             }
+        systemStatsCancellable = Defaults.publisher(.systemStatsEnabled)
+            .sink { [weak self] change in
+                Task { @MainActor in
+                    guard let self = self else { return }
+                    if !change.newValue && self.currentView == .stats {
+                        self.currentView = .home
+                    }
+                }
+            }
 
         // Same guard for the calendar tab: disabling it while it's open must
         // not leave the notch on a tab that no longer renders.
@@ -223,7 +233,7 @@ final class BoringViewCoordinator: ObservableObject {
 
         // Clipboard history and the Pomodoro timer: drop off their tab the moment the
         // feature is switched off.
-        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro] {
+        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .systemStatsEnabled] {
             Defaults.publisher(key)
                 .sink { [weak self] _ in
                     Task { @MainActor in self?.normalizeCurrentViewIfNeeded() }
@@ -395,7 +405,7 @@ final class BoringViewCoordinator: ObservableObject {
     /// Whether the Home/Shelf tab bar is shown in the open notch header.
     var tabsVisible: Bool {
         (Defaults[.boringShelf] && (!ShelfStateViewModel.shared.isEmpty || alwaysShowTabs))
-            || Defaults[.enablePomodoro]
+            || NotchViews.enabledViews.contains { ![.music, .calendar, .shelf].contains($0) }
     }
 
     // Helper to get state safely for binding/reading

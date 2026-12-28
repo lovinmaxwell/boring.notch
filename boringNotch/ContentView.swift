@@ -625,6 +625,15 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .environmentObject(vm)
         .environment(\.notchUsesGlass, notchSurface != .black)
+        .onChange(of: vm.notchState) { _, state in
+            // Stats are sampled only while the notch is open, whichever tab
+            // is showing, so the Stats tab is already up to date when picked.
+            if state == .open {
+                SystemStatsManager.shared.beginObserving()
+            } else {
+                SystemStatsManager.shared.endObserving()
+            }
+        }
         .onChange(of: dropInteraction.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 
@@ -839,6 +848,8 @@ struct ContentView: View {
                             )
                         case .clipboard:
                             ClipboardView()
+                        case .stats:
+                            SystemStatsView()
                         case .timer:
                             if Defaults[.enablePomodoro] {
                                 PomodoroView()

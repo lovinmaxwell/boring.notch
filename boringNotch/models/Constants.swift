@@ -538,6 +538,9 @@ extension Defaults.Keys {
     static let showCapsLockIndicator = Key<Bool>("showCapsLockIndicator", default: true)
     static let tileShowLabels = Key<Bool>("tileShowLabels", default: false)
     static let showCalendar = Key<Bool>("showCalendar", default: false)
+
+    // MARK: System stats
+    static let systemStatsEnabled = Key<Bool>("systemStatsEnabled", default: false)
     static let hideCompletedReminders = Key<Bool>("hideCompletedReminders", default: true)
     static let sliderColor = Key<SliderColorEnum>(
         "sliderUseAlbumArtColor",
