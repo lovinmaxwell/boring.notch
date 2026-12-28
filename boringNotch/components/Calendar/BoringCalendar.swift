@@ -28,6 +28,7 @@ struct WheelPicker: View {
     @State private var scrollPosition: Int?
     @State private var haptics: Bool = false
     @State private var byClick: Bool = false
+    @Default(.hapticStrength) private var hapticStrength
     @State private var scrollAccumulator: CGFloat = 0
     @State private var isHovering: Bool = false
     @State private var scrollMonitor: Any?
@@ -86,7 +87,7 @@ struct WheelPicker: View {
         .scrollIndicators(.never)
         .scrollPosition(id: $scrollPosition, anchor: .center)
         .scrollTargetBehavior(.viewAligned)  // Ensures scroll view snaps the centered view
-        .sensoryFeedback(.alignment, trigger: haptics)
+        .sensoryFeedback(hapticStrength.sensoryFeedback, trigger: haptics)
         .onContinuousHover { phase in
             switch phase {
             case .active:
@@ -263,6 +264,7 @@ struct WheelPicker: View {
 struct WeekStripPicker: View {
     @Binding var selectedDate: Date
     @Default(.weekStartDay) private var weekStartDay
+    @Default(.hapticStrength) private var hapticStrength
     @State private var displayedWeekStart: Date = Date()
     @State private var slideForward: Bool = true
     @State private var haptics: Bool = false
@@ -297,7 +299,7 @@ struct WeekStripPicker: View {
         .frame(height: 50)
         .clipped()  // keep the week-flip slide inside the calendar column (no bleed into music)
         .padding(.horizontal, 2)
-        .sensoryFeedback(.alignment, trigger: haptics)
+        .sensoryFeedback(hapticStrength.sensoryFeedback, trigger: haptics)
         .onContinuousHover { phase in
             switch phase {
             case .active:
