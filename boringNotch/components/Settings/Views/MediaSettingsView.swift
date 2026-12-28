@@ -25,6 +25,7 @@ struct MediaSettingsView: View {
     @State private var pearPortText = ""
 
     @Default(.enableLyrics) var enableLyrics
+    @Default(.browserTabSwitching) private var browserTabSwitching
     @ObservedObject private var musicManager = MusicManager.shared
     @Default(.skipInterval) private var skipInterval
     @State private var isCustomSkipInterval = !MediaSettingsView.presetSkipIntervals.contains(Defaults[.skipInterval])
@@ -244,6 +245,19 @@ struct MediaSettingsView: View {
                     Text("Show remaining time instead of duration")
                 }
                 .settingsSearchAnchor(SearchKey.remainingTime)
+                Defaults.Toggle(key: .browserTabSwitching) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Switch between browser tabs playing audio")
+                        Text("Reads the browser's tab bar through Accessibility to list tabs playing sound (Firefox shows which ones), and opens the matching tab when you click the artwork.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .onChange(of: browserTabSwitching) { _, enabled in
+                    guard enabled else { return }
+                    Task { _ = await XPCHelperClient.shared.ensureAccessibilityAuthorization(promptIfNeeded: true) }
+                }
+                .settingsSearchAnchor(SearchKey.browserTabs)
             } header: {
                 Text("Media controls")
             }  footer: {
@@ -435,6 +449,7 @@ extension MediaSettingsView {
         case lyrics
         case liveLyrics
         case remainingTime
+        case browserTabs
         case coloredSpectrogram
         case realtimeWaveform
         case playerTinting
@@ -463,6 +478,8 @@ extension MediaSettingsView {
             case .liveLyrics:
                 .init("Show flowing lyrics below artist name", section: "Media controls", keywords: ["Karaoke"])
             case .remainingTime: .init("Show remaining time instead of duration", section: "Media controls")
+            case .browserTabs:
+                .init("Switch between browser tabs playing audio", section: "Media controls", keywords: ["Firefox", "YouTube", "Tabs"])
             case .coloredSpectrogram: .init("Colored spectrogram", section: "Player appearance")
             case .realtimeWaveform: .init("Real-time audio waveform", section: "Player appearance")
             case .playerTinting: .init("Player tinting", section: "Player appearance")

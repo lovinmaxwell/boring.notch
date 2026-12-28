@@ -124,6 +124,19 @@ final class MusicManager: ObservableObject {
     var syncedLyrics: [(time: Double, text: String)] { lyricsService.syncedLyrics }
     @Published var isFavoriteTrack: Bool = false
     @Published var isExplicit: Bool = false
+    /// Browser tabs currently playing audio, YouTube first
+    @Published var audioSources: [AudioSource] = []
+    /// Title of the tab picked with the arrows in the island
+    @Published var selectedAudioSource: String? = nil
+    /// Tabs that played audio, kept in the list while open although their sound indicator is gone
+    @Published private var knownAudioSources: Set<String> = []
+    /// Play state set from the island, trusted until the tab's sound indicator catches up
+    @Published private var playbackOverrides: [String: PlaybackOverride] = [:]
+
+    private struct PlaybackOverride {
+        let playing: Bool
+        let date = Date()
+    }
 
     private var artworkData: Data?
     /// The last playback snapshot handed to `LastFMManager`; stream events that change
@@ -1028,6 +1041,13 @@ final class MusicManager: ObservableObject {
     }
 
     func togglePlay() {
+        if isShowingOtherSource, let source = currentAudioSource, let bundleID = bundleIdentifier {
+            toggleShownSourcePlayback(source, bundleID: bundleID)
+            return
+        }
+        if let source = currentAudioSource {
+            playbackOverrides[source.title] = PlaybackOverride(playing: !isPlaying)
+        }
         Task {
             await activeController?.togglePlay()
         }
@@ -1080,6 +1100,21 @@ final class MusicManager: ObservableObject {
             return
         }
 
+        guard Defaults[.browserTabSwitching] else {
+            launchApp(bundleID: bundleID)
+            return
+        }
+        let title = currentAudioSource?.title ?? songTitle
+        Task {
+            // Browsers play media in tabs: select the tab with this title first, then bring the app forward
+            if await XPCHelperClient.shared.isAccessibilityAuthorized() {
+                _ = await XPCHelperClient.shared.activateBrowserTab(bundleIdentifier: bundleID, title: title)
+            }
+            self.launchApp(bundleID: bundleID)
+        }
+    }
+
+    private func launchApp(bundleID: String) {
         // Since macOS 14 an app can only bring another app forward if it is active itself,
         // and the notch never activates. On this user click, activate briefly and hand
         // activation over to the music app, otherwise the request is silently ignored.
@@ -1157,5 +1192,148 @@ final class MusicManager: ObservableObject {
                 }
             }
         }
+    }
+}
+
+extension MusicManager {
+    // MARK: - Browser audio sources
+
+    /// The tab the island follows: the one picked with the arrows or a swipe, otherwise YouTube when several
+    /// tabs play, otherwise the one the browser reports as Now Playing
+    var currentAudioSource: AudioSource? {
+        if let selected = selectedAudioSource, let source = audioSources.first(where: { $0.title == selected }) {
+            return source
+        }
+        let playing = audioSources.filter(sourceIsPlaying)
+        if playing.count > 1 {
+            return playing.first
+        }
+        return audioSources.first { matchesNowPlaying($0) } ?? playing.first
+    }
+
+    /// True when the island shows a tab other than the one the browser reports as Now Playing
+    var isShowingOtherSource: Bool {
+        currentAudioSource.map { !matchesNowPlaying($0) } ?? false
+    }
+
+    var displayIsPlaying: Bool {
+        guard isShowingOtherSource, let source = currentAudioSource else { return isPlaying }
+        return sourceIsPlaying(source)
+    }
+
+    var audioSourceIndex: Int? {
+        currentAudioSource.flatMap { current in audioSources.firstIndex { $0.title == current.title } }
+    }
+
+    private func sourceIsPlaying(_ source: AudioSource) -> Bool {
+        if let override = playbackOverrides[source.title], Date().timeIntervalSince(override.date) < 5 {
+            return override.playing
+        }
+        return source.isPlaying
+    }
+
+    private func matchesNowPlaying(_ source: AudioSource) -> Bool {
+        !songTitle.isEmpty && source.title.localizedCaseInsensitiveContains(songTitle)
+    }
+
+    /// Reads the media app's tabs through the helper when it is a browser and the setting is on;
+    /// otherwise forgets any tabs listed before.
+    func refreshAudioSources() {
+        guard Defaults[.browserTabSwitching], let bundleID = bundleIdentifier else {
+            clearAudioSources()
+            return
+        }
+        Task {
+            guard await XPCHelperClient.shared.isAccessibilityAuthorized() else {
+                clearAudioSources()
+                return
+            }
+            let json = await XPCHelperClient.shared.listAudioTabs(bundleIdentifier: bundleID)
+            let object = (try? JSONSerialization.jsonObject(with: json) as? [String: Any]) ?? [:]
+            // No tab list: not a browser, or its tabs can't be read
+            guard Defaults[.browserTabSwitching], bundleIdentifier == bundleID,
+                  let openTabs = (object["openTabs"] as? [String]).map(Set.init) else {
+                clearAudioSources()
+                return
+            }
+            let items = object["sources"] as? [[String: String]] ?? []
+            var sources = items.map { AudioSource(title: $0["title"] ?? "", isPlaying: $0["playing"] == "1") }
+            knownAudioSources.formUnion(sources.filter(\.isPlaying).map(\.title))
+            // A closed tab, or one showing another page, has no tab with that title any more
+            knownAudioSources.formIntersection(openTabs)
+            let listed = Set(sources.map(\.title))
+            sources += audioSources
+                .filter { knownAudioSources.contains($0.title) && !listed.contains($0.title) }
+                .map { AudioSource(title: $0.title, isPlaying: false) }
+            playbackOverrides = playbackOverrides.filter { Date().timeIntervalSince($0.value.date) < 5 }
+
+            let isYouTube: (AudioSource) -> Bool = { $0.title.localizedCaseInsensitiveContains("youtube") }
+            sources = sources.filter(isYouTube) + sources.filter { !isYouTube($0) }
+            if audioSources != sources {
+                audioSources = sources
+            }
+            if let selected = selectedAudioSource, !sources.contains(where: { $0.title == selected }) {
+                selectedAudioSource = nil
+            }
+        }
+    }
+
+    private func clearAudioSources() {
+        if !audioSources.isEmpty { audioSources = [] }
+        if selectedAudioSource != nil { selectedAudioSource = nil }
+        if !knownAudioSources.isEmpty { knownAudioSources = [] }
+        if !playbackOverrides.isEmpty { playbackOverrides = [:] }
+    }
+
+    func switchAudioSource(by offset: Int) {
+        guard !audioSources.isEmpty else { return }
+        let count = audioSources.count
+        let current = audioSourceIndex ?? (offset > 0 ? -1 : 0)
+        selectedAudioSource = audioSources[((current + offset) % count + count) % count].title
+    }
+
+    /// Pauses or resumes the tab shown in the island through its page player; without a usable player
+    /// button the tab is opened instead, to press play there
+    private func toggleShownSourcePlayback(_ source: AudioSource, bundleID: String) {
+        Task {
+            let result = await XPCHelperClient.shared.toggleBrowserTabPlayback(bundleIdentifier: bundleID, title: source.title)
+            if result == -1 {
+                _ = await XPCHelperClient.shared.activateBrowserTab(bundleIdentifier: bundleID, title: source.title)
+                launchApp(bundleID: bundleID)
+            } else {
+                playbackOverrides[source.title] = PlaybackOverride(playing: result == 0)
+            }
+        }
+    }
+}
+
+/// A browser tab that plays, or played, audio
+struct AudioSource: Equatable {
+    let title: String
+    /// The tab shows a sound indicator
+    let isPlaying: Bool
+
+    /// Tab title without notification counters and the site name ("(3) Video - YouTube" → "Video")
+    var displayTitle: String {
+        titleParts.page
+    }
+
+    /// The site name a tab title ends with ("Video - YouTube" → "YouTube"), or empty
+    var siteName: String {
+        titleParts.site ?? ""
+    }
+
+    private var titleParts: (page: String, site: String?) {
+        let text = title.replacingOccurrences(of: #"^\(\d+\)\s*"#, with: "", options: .regularExpression)
+        let separators = [" - ", " — ", " | "]
+        // A short last part is the site name; a long one is a description, so keep what comes before it
+        if let last = separators.compactMap({ text.range(of: $0, options: .backwards) }).max(by: { $0.lowerBound < $1.lowerBound }),
+           text.distance(from: last.upperBound, to: text.endIndex) <= 25 {
+            return (String(text[..<last.lowerBound]), String(text[last.upperBound...]))
+        }
+        if let first = separators.compactMap({ text.range(of: $0) }).min(by: { $0.lowerBound < $1.lowerBound }) {
+            return (String(text[..<first.lowerBound]), nil)
+        }
+        return (text, nil)
     }
 }

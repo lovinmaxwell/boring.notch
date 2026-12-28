@@ -675,6 +675,8 @@ extension Defaults.Keys {
     static let showClosedNotchLyrics = Key<Bool>("showClosedNotchLyrics", default: false)
     static let showLiveLyrics = Key<Bool>("showLiveLyrics", default: false)
     static let showRemainingTime = Key<Bool>("showRemainingTime", default: false)
+    /// Lists the browser's tabs that play audio in the open notch and lets the player switch between them (Accessibility).
+    static let browserTabSwitching = Key<Bool>("browserTabSwitching", default: false)
     static let showMediaSourceAppIcon = Key<Bool>("showMediaSourceAppIcon", default: true)
     static let enableParallaxTilt = Key<Bool>("enableParallaxTilt", default: false)
     static let enableFlipAnimation = Key<Bool>("enableFlipAnimation", default: false)
