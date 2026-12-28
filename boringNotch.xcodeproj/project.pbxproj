@@ -115,6 +115,7 @@
 		9A987A0D2C73CA66005CA465 /* ShelfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A987A032C73CA66005CA465 /* ShelfView.swift */; };
 		9A987A102C73CA8D005CA465 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = 9A987A0F2C73CA8D005CA465 /* Collections */; };
 		9AB0C6BD2C73C9CB00F7CD30 /* NotchHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB0C6BB2C73C9CB00F7CD30 /* NotchHomeView.swift */; };
+		8BD6E2D3C9F0B2A4D5E6F7A8 /* ShareButtonOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC5D1C2B8E9A1F3C4D5E6F7 /* ShareButtonOverlay.swift */; };
 		A1B2C3D4E5F60718293A4B5D /* NowPlayingStreamSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* NowPlayingStreamSupport.swift */; };
 		F43120261031000000000002 /* NowPlayingFavorite.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43120261031000000000001 /* NowPlayingFavorite.swift */; };
 		A1F000012F00000100000001 /* ShelfItemInteractionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F000022F00000100000001 /* ShelfItemInteractionView.swift */; };
@@ -146,6 +147,8 @@
 		F38DE6482D8243E7008B5C6D /* BatteryActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */; };
 		A330CD0EA12B4CD187E237FA /* PowerStatusNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B78717F39D486190A1E34C /* PowerStatusNotice.swift */; };
 		B694BA00A2EB492AB0C558A3 /* ContentView+SneakPeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9E720246174C00863527CB /* ContentView+SneakPeek.swift */; };
+		C4A26BA5E1B5461EB5EB1201 /* OdesliLinkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F093BAA01A9B488D8CCBDE0F /* OdesliLinkService.swift */; };
+		F80A422BE2974CF6808C84CA /* MediaEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D24CBD49614ECE88F062B5 /* MediaEnvironment.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -292,6 +295,7 @@
 		9A0887342C7AFF8E00C160EA /* TabSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSelectionView.swift; sourceTree = "<group>"; };
 		9A987A032C73CA66005CA465 /* ShelfView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShelfView.swift; sourceTree = "<group>"; };
 		9AB0C6BB2C73C9CB00F7CD30 /* NotchHomeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotchHomeView.swift; sourceTree = "<group>"; };
+		7AC5D1C2B8E9A1F3C4D5E6F7 /* ShareButtonOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareButtonOverlay.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5C /* NowPlayingStreamSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingStreamSupport.swift; sourceTree = "<group>"; };
 		F43120261031000000000001 /* NowPlayingFavorite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingFavorite.swift; sourceTree = "<group>"; };
 		A1F000022F00000100000001 /* ShelfItemInteractionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfItemInteractionView.swift; sourceTree = "<group>"; };
@@ -324,6 +328,7 @@
 		F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryActivityManager.swift; sourceTree = "<group>"; };
 		D8B78717F39D486190A1E34C /* PowerStatusNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerStatusNotice.swift; sourceTree = "<group>"; };
 		5D9E720246174C00863527CB /* ContentView+SneakPeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+SneakPeek.swift"; sourceTree = "<group>"; };
+		F093BAA01A9B488D8CCBDE0F /* OdesliLinkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdesliLinkService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -551,6 +556,15 @@
 			path = helpers;
 			sourceTree = "<group>";
 		};
+		C4A26BA5E1B5461EB5EB1202 /* services */ = {
+			isa = PBXGroup;
+			children = (
+				F093BAA01A9B488D8CCBDE0F /* OdesliLinkService.swift */,
+			);
+			path = services;
+			sourceTree = "<group>";
+		};
+
 		14288DE22C6E016F00B9F80C /* observers */ = {
 			isa = PBXGroup;
 			children = (
@@ -664,6 +678,7 @@
 				14D570BA2C5E98E30011E668 /* enums */,
 				14D570B72C5E98960011E668 /* animations */,
 				147163B52C5D804B0068B555 /* managers */,
+				C4A26BA5E1B5461EB5EB1202 /* services */,
 				1153BD8E2D986B1F00979FB0 /* MediaControllers */,
 				11DAAB583061BE3000E15887 /* extensions */,
 				1471639B2C5D362F0068B555 /* components */,
@@ -797,6 +812,7 @@
 				1194E8862EA6DDA7009C82D6 /* BoringNotchSkyLightWindow.swift */,
 				1160F8D72DD98230006FBB94 /* NotchShape.swift */,
 				9AB0C6BB2C73C9CB00F7CD30 /* NotchHomeView.swift */,
+				7AC5D1C2B8E9A1F3C4D5E6F7 /* ShareButtonOverlay.swift */,
 				14D570C52C5F38210011E668 /* BoringHeader.swift */,
 				14D570D12C5F6C6A0011E668 /* BoringExtrasMenu.swift */,
 				1A45B4A12FB21CA20061EA48 /* CapsLockIndicatorView.swift */,
@@ -1060,6 +1076,7 @@
 				A330CD0EA12B4CD187E237FA /* PowerStatusNotice.swift in Sources */,
 				B694BA00A2EB492AB0C558A3 /* ContentView+SneakPeek.swift in Sources */,
 				9AB0C6BD2C73C9CB00F7CD30 /* NotchHomeView.swift in Sources */,
+				8BD6E2D3C9F0B2A4D5E6F7A8 /* ShareButtonOverlay.swift in Sources */,
 				B172AAC02C95DA0B001623F1 /* InlineOSD.swift in Sources */,
 				1153BD912D986DB300979FB0 /* PlaybackState.swift in Sources */,
 				B1A78C822C8BA08100BD51B0 /* FullscreenMediaDetection.swift in Sources */,
@@ -1115,6 +1132,7 @@
 				B19016242CC15B5000E3F12E /* Constants.swift in Sources */,
 				11CFC6632E09918400748C80 /* MusicControllerSelectionView.swift in Sources */,
 				B1F0A0022E60000100000001 /* BrightnessManager.swift in Sources */,
+				C4A26BA5E1B5461EB5EB1201 /* OdesliLinkService.swift in Sources */,
 				3C1B922F0813671B2886CF43 /* MeetingLink.swift in Sources */,
 				07FE456E7AEA085D9FCA6D97 /* MeetingLinkDetector.swift in Sources */,
 			);

@@ -18,6 +18,7 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
     case favorite
     case goBackward
     case goForward
+    case share
     case mediaOutput
     case none
 
@@ -44,6 +45,7 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
         .next,
         .repeatMode,
         .favorite,
+        .share,
         .volume,
         .goBackward,
         .goForward,
@@ -82,6 +84,8 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
             return String(localized: "Backward \(max(1, Defaults[.skipInterval]))s")
         case .goForward:
             return String(localized: "Forward \(max(1, Defaults[.skipInterval]))s")
+        case .share:
+            return String(localized: "Share")
         case .mediaOutput:
             return String(localized: "Audio output")
         case .none:
@@ -132,6 +136,8 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
             return Self.backwardIconName(for: Defaults[.skipInterval])
         case .goForward:
             return Self.forwardIconName(for: Defaults[.skipInterval])
+        case .share:
+            return "link"
         case .mediaOutput:
             // Placeholder for the settings picker; the live button swaps in
             // the actual route's glyph (Mac / headphones / AirPods).
