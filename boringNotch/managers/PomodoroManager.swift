@@ -66,6 +66,15 @@ final class PomodoroManager: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+
+        // Opt-in app blocking follows running focus phases only.
+        Publishers.CombineLatest($phase, $isRunning)
+            .map { phase, running in phase == .focus && running }
+            .removeDuplicates()
+            .sink { focusRunning in
+                DistractionBlocker.shared.setFocusRunning(focusRunning)
+            }
+            .store(in: &cancellables)
     }
 
     // MARK: - State

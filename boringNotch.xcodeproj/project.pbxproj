@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		788D7B2A70B477327DC4C978 /* DistractionBlocklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD8BBDDEB4F411FFE8B6D28 /* DistractionBlocklist.swift */; };
+		11258B537330CB1C68993D6D /* DistractionBlocker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCCAA0B40ACD4C8501643B4 /* DistractionBlocker.swift */; };
 		3939CF53900D587B66E43856 /* PriorityMediaController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */; };
 		50C028EAD37818248FCAFF15 /* MediaChannelPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B33CBAEA2E0716842D35D6F /* MediaChannelPolicy.swift */; };
 		476C14232A7531312550D0FA /* BackgroundAppsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B735B338C8E2512FCE65C74A /* BackgroundAppsManager.swift */; };
@@ -301,6 +303,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		9AD8BBDDEB4F411FFE8B6D28 /* DistractionBlocklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistractionBlocklist.swift; sourceTree = "<group>"; };
+		5DCCAA0B40ACD4C8501643B4 /* DistractionBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistractionBlocker.swift; sourceTree = "<group>"; };
 		E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriorityMediaController.swift; sourceTree = "<group>"; };
 		5B33CBAEA2E0716842D35D6F /* MediaChannelPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaChannelPolicy.swift; sourceTree = "<group>"; };
 		B735B338C8E2512FCE65C74A /* BackgroundAppsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundAppsManager.swift; sourceTree = "<group>"; };
@@ -990,6 +994,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				5DCCAA0B40ACD4C8501643B4 /* DistractionBlocker.swift */,
 				B735B338C8E2512FCE65C74A /* BackgroundAppsManager.swift */,
 				914BE3BE11D1EB34171235B6 /* LastFMManager.swift */,
 				15EF5D0B081040A8C3054ABB /* BibleVerseManager.swift */,
@@ -1159,6 +1164,7 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				9AD8BBDDEB4F411FFE8B6D28 /* DistractionBlocklist.swift */,
 				26D46A808F4137DF57F4276E /* LastFMModels.swift */,
 				C3A5BDDF9B636A7E4181761E /* Lyricsfile.swift */,
 				87413CA3E71B3AB2424B6801 /* LyricsTimeline.swift */,
@@ -1463,6 +1469,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				788D7B2A70B477327DC4C978 /* DistractionBlocklist.swift in Sources */,
+				11258B537330CB1C68993D6D /* DistractionBlocker.swift in Sources */,
 				3939CF53900D587B66E43856 /* PriorityMediaController.swift in Sources */,
 				50C028EAD37818248FCAFF15 /* MediaChannelPolicy.swift in Sources */,
 				476C14232A7531312550D0FA /* BackgroundAppsManager.swift in Sources */,
