@@ -1083,6 +1083,8 @@ struct ContentView: View {
                             CaptureView()
                         case .battery:
                             BatteryInfoPageView()
+                        case .bibleVerse:
+                            BibleVersePanelView()
                         }
                     }
                 }

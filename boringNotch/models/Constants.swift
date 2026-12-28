@@ -862,6 +862,10 @@ extension Defaults.Keys {
     static let captureColorFormat = Key<ColorFormat>("captureColorFormat", default: .hex)
     static let capturePlaySound = Key<Bool>("capturePlaySound", default: true)
 
+    // MARK: Bible Verse
+    /// Shows the "Verse" notch tab, which fetches a verse from bible-api.com while it is open.
+    static let showBibleVerse = Key<Bool>("showBibleVerse", default: false)
+
     // MARK: Advanced Settings
     static let useCustomAccentColor = Key<Bool>("useCustomAccentColor", default: false)
     static let customAccentColorData = Key<Data?>("customAccentColorData", default: nil)

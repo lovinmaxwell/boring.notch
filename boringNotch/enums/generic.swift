@@ -33,6 +33,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case capture
     /// Mac and AirPods / Bluetooth accessory batteries (PR 1752).
     case battery
+    /// Verse of the day from bible-api.com (PR 1097).
+    case bibleVerse
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
     case dailyPlanning
@@ -72,6 +74,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .capture
         case "battery":
             self = .battery
+        case "bibleVerse":
+            self = .bibleVerse
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -105,6 +109,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Capture"
         case .battery:
             "Battery"
+        case .bibleVerse:
+            "Verse"
         case .dailyPlanning:
             "Planning"
         }
@@ -136,6 +142,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "camera.viewfinder"
         case .battery:
             "battery.100percent"
+        case .bibleVerse:
+            "book.closed.fill"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -169,6 +177,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.captureEnabled]
         case .battery:
             return Defaults[.showBatteryPage]
+        case .bibleVerse:
+            return Defaults[.showBibleVerse]
         case .dailyPlanning:
             return false
         }
