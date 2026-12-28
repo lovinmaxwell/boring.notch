@@ -748,6 +748,9 @@ extension Defaults.Keys {
     /// Seconds a notification stays before it is dismissed; 0 keeps it until
     /// the user dismisses it. 8 was the fixed duration before this setting.
     static let notificationDisplayDuration = Key<Double>("notificationDisplayDuration", default: 8)
+    /// Notifications tab (PR 899): a session history of the mirrored banners. Off by default;
+    /// the history lives in memory only and is never written to disk.
+    static let notificationHistoryEnabled = Key<Bool>("notificationHistoryEnabled", default: false)
     static let enableGradient = Key<Bool>("enableGradient", default: false)
     static let systemEventIndicatorShadow = Key<Bool>("systemEventIndicatorShadow", default: false)
     static let systemEventIndicatorUseAccent = Key<Bool>("systemEventIndicatorUseAccent", default: false)

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0548CAC55C1F4E702146698F /* NotificationHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */; };
 		460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9458F22DF6FA2DFD731D31CC /* WavySlider.swift */; };
 		7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */; };
 		06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */; };
@@ -290,6 +291,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHistoryView.swift; sourceTree = "<group>"; };
 		9458F22DF6FA2DFD731D31CC /* WavySlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WavySlider.swift; sourceTree = "<group>"; };
 		6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallaxTiltModifier.swift; sourceTree = "<group>"; };
 		80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBarsVisualizer.swift; sourceTree = "<group>"; };
@@ -1197,6 +1199,7 @@
 		B186542F2C6F455E000B926A /* Notch */ = {
 			isa = PBXGroup;
 			children = (
+				D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */,
 				E35BFC69085305E7AE6FBF5F /* LiveLyricsComponents.swift */,
 				2FBAF8BB70F0A3B9669D3DE0 /* LiveLyricsView.swift */,
 				F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */,
@@ -1414,6 +1417,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0548CAC55C1F4E702146698F /* NotificationHistoryView.swift in Sources */,
 				460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */,
 				7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */,
 				06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */,
