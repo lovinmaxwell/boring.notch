@@ -760,10 +760,9 @@ final class MusicManager: ObservableObject {
         guard canFavoriteTrack else { return }
         guard let controller = activeController else { return }
 
+        // Controllers show the new state at once and reconcile with the player themselves.
         Task { @MainActor in
             await controller.setFavorite(favorite)
-            try? await Task.sleep(for: .milliseconds(150))
-            await controller.updatePlaybackInfo()
         }
     }
 

@@ -30,6 +30,7 @@ final class AppleMusicController: MediaControllerProtocol {
     }
 
     private var notificationTask: Task<Void, Never>?
+    private var pendingModeCommands = PendingModeCommands()
     private var artworkIdentity: String?
     private var cachedArtwork: Data?
 
@@ -87,23 +88,15 @@ final class AppleMusicController: MediaControllerProtocol {
     }
 
     func toggleShuffle() async {
-        await executeCommand("set shuffle enabled to not shuffle enabled")
-        try? await Task.sleep(for: .milliseconds(150))
-        await updatePlaybackInfo()
+        let shuffled = !playbackState.isShuffled
+        playbackState.isShuffled = shuffled
+        await sendModeCommand(ScriptablePlayer.appleMusic.shuffleCommand(shuffled))
     }
 
     func toggleRepeat() async {
-        await executeCommand("""
-            if song repeat is off then
-                set song repeat to all
-            else if song repeat is all then
-                set song repeat to one
-            else
-                set song repeat to off
-            end if
-            """)
-        try? await Task.sleep(for: .milliseconds(150))
-        await updatePlaybackInfo()
+        let mode = ScriptablePlayer.appleMusic.repeatMode(after: playbackState.repeatMode)
+        playbackState.repeatMode = mode
+        await sendModeCommand(ScriptablePlayer.appleMusic.repeatCommand(mode))
     }
 
     func setVolume(_ level: Double) async {
@@ -120,16 +113,19 @@ final class AppleMusicController: MediaControllerProtocol {
     }
 
     func setFavorite(_ favorite: Bool) async {
-        let script = """
-        tell application "Music"
-            try
-                set favorited of current track to \(favorite)
-            end try
-        end tell
-        """
-        try? await AppleScriptHelper.executeVoid(script)
+        playbackState.isFavorite = favorite
+        await sendModeCommand(ScriptablePlayer.appleMusic.favoriteCommand(favorite))
+    }
+
+    /// The UI already shows the new value; the player is read back once the last of a
+    /// burst of commands has had time to apply.
+    private func sendModeCommand(_ command: String) async {
+        pendingModeCommands.begin()
+        await executeCommand(command)
         try? await Task.sleep(for: .milliseconds(150))
-        await updatePlaybackInfo()
+        if pendingModeCommands.end() {
+            await updatePlaybackInfo()
+        }
     }
 
     func updatePlaybackInfo() async {
@@ -143,9 +139,11 @@ final class AppleMusicController: MediaControllerProtocol {
         updatedState.album = descriptor.atIndex(4)?.stringValue ?? "Unknown"
         updatedState.currentTime = descriptor.atIndex(5)?.doubleValue ?? 0
         updatedState.duration = descriptor.atIndex(6)?.doubleValue ?? 0
-        updatedState.isShuffled = descriptor.atIndex(7)?.booleanValue ?? false
-        let repeatModeValue = descriptor.atIndex(8)?.int32Value ?? 0
-        updatedState.repeatMode = RepeatMode(rawValue: Int(repeatModeValue)) ?? .off
+        // A mode Music couldn't report keeps its last known value instead of reading as off.
+        updatedState.isShuffled = descriptor.atIndex(7)?.optionalBooleanValue ?? updatedState.isShuffled
+        if let repeatValue = descriptor.atIndex(8)?.optionalIntValue, let mode = RepeatMode(rawValue: repeatValue) {
+            updatedState.repeatMode = mode
+        }
         let volumePercentage = descriptor.atIndex(9)?.int32Value ?? 50
         updatedState.volume = Double(volumePercentage) / 100.0
         // Music posts playerInfo on play/pause/seek too, so artwork is only
@@ -156,11 +154,13 @@ final class AppleMusicController: MediaControllerProtocol {
             artworkIdentity = identity
         }
         updatedState.artwork = cachedArtwork
-        let lovedState = descriptor.atIndex(10)?.booleanValue ?? false
-        updatedState.isFavorite = lovedState
+        updatedState.isFavorite = descriptor.atIndex(10)?.optionalBooleanValue ?? false
         updatedState.lastUpdated = Date()
         if updatedState.artwork == nil {
             updatedState.artwork = fallbackArtwork(for: updatedState)
+        }
+        if pendingModeCommands.isActive {
+            updatedState.keepModes(of: playbackState)
         }
         self.playbackState = updatedState
     }
@@ -266,11 +266,14 @@ final class AppleMusicController: MediaControllerProtocol {
         let script = """
         tell application "Music"
             set isRunning to true
-            set shuffleState to false
-            set repeatValue to 0
+            set shuffleState to missing value
+            set repeatValue to missing value
             set currentVolume to 50
+            set favoriteState to false
             try
                 set shuffleState to shuffle enabled
+            end try
+            try
                 set repeatState to song repeat
                 if repeatState is off then
                     set repeatValue to 1
@@ -279,6 +282,8 @@ final class AppleMusicController: MediaControllerProtocol {
                 else if repeatState is all then
                     set repeatValue to 3
                 end if
+            end try
+            try
                 set currentVolume to sound volume
             end try
             try
@@ -288,8 +293,9 @@ final class AppleMusicController: MediaControllerProtocol {
                 set currentTrackAlbum to album of current track
                 set trackPosition to player position
                 set trackDuration to duration of current track
-
-                set favoriteState to favorited of current track
+                try
+                    set favoriteState to favorited of current track
+                end try
                 return {playerState, currentTrackName, currentTrackArtist, currentTrackAlbum, trackPosition, trackDuration, shuffleState, repeatValue, currentVolume, favoriteState}
             on error
                 return {false, "Not Playing", "Unknown", "Unknown", 0, 0, shuffleState, repeatValue, currentVolume, false}
