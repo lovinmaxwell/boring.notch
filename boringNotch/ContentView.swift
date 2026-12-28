@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  ContentView.swift
 //  boringNotchApp
@@ -16,6 +19,9 @@ import UniformTypeIdentifiers
 
 @MainActor
 struct ContentView: View {
+    /// Native extension tab views report focus and child windows through this
+    /// scope, so the notch stays open while they own input.
+    let extensionTabInput: ExtensionTabInputScope?
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
@@ -32,6 +38,14 @@ struct ContentView: View {
     @ObservedObject var meetingManager = MeetingAlertManager.shared
     @ObservedObject var microphoneMonitor = MicrophoneActivityMonitor.shared
     @ObservedObject var eyeBreakReminder = EyeBreakReminderManager.shared
+    @ObservedObject private var activityCenter = LiveActivityCenter.shared
+    @ObservedObject private var extensionTabs = ExtensionTabRegistry.shared
+    @Default(.compactMode) private var compactMode
+    @Default(.floatingTabsInStandardMode) private var floatingTabsInStandardMode
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Measured width of the extension activity on top, which sizes the chin.
+    @State private var extensionActivityWidth: CGFloat = 0
+    @State private var isHoveringTabs = false
     /// Which entry of the closed-notch activity stack is on top.
     @State private var activityIndex: Int = 0
     @ObservedObject var dailyPlanningManager = DailyPlanningManager.shared
@@ -115,6 +129,10 @@ struct ContentView: View {
 
     /// Constant across every pass; rebuilding the array per body was pure churn.
     private static let dropContentTypes: [UTType] = [.fileURL, .url, .utf8PlainText, .plainText, .data]
+
+    init(extensionTabInput: ExtensionTabInputScope? = nil) {
+        self.extensionTabInput = extensionTabInput
+    }
 
     // MARK: - Corner Radius Scaling
     private var cornerRadiusScaleFactor: CGFloat? {
@@ -263,6 +281,9 @@ struct ContentView: View {
             items.append(.microphone)
         }
 
+        let extensionItems = extensionActivities
+        items += extensionItems.beforeMusic
+
         let musicIsShowing = (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
             && (musicManager.isPlaying || !musicManager.isPlayerIdle)
             && coordinator.musicLiveActivityEnabled
@@ -280,6 +301,7 @@ struct ContentView: View {
         if (musicIsShowing || showingInlineMusicPeek) && !shouldHideNowPlayingForMenuBar {
             items.append(.music)
         }
+        items += extensionItems.afterMusic
         if timerIsShowing && !timerFirst {
             items.append(.pomodoro)
         }
@@ -288,6 +310,67 @@ struct ContentView: View {
         }
 
         return items
+    }
+
+    private var activityContext: LiveActivityContext {
+        LiveActivityContext(
+            displayID: vm.screenUUID ?? NSScreen.main?.displayUUID,
+            isPresentationEnabled: !vm.hideOnClosed
+        )
+    }
+
+    /// Activities registered by installed extensions, in the shared center's
+    /// order and split around the built-in music activity: the ones the center
+    /// ranks above music go in front of it. Built-in activities registered by
+    /// BuiltinLiveActivitySource are drawn natively by this view instead.
+    private var extensionActivities: (beforeMusic: [LiveActivityItem], afterMusic: [LiveActivityItem]) {
+        let builtInNamespace = BuiltinLiveActivityID.music.namespace
+        let ordered = activityCenter.service.snapshot(in: activityContext).activities
+        guard ordered.contains(where: { $0.id.namespace != builtInNamespace }) else { return ([], []) }
+        let musicRank = ordered.firstIndex { $0.id == BuiltinLiveActivityID.music } ?? ordered.endIndex
+        var before: [LiveActivityItem] = []
+        var after: [LiveActivityItem] = []
+        for (rank, descriptor) in ordered.enumerated() where descriptor.id.namespace != builtInNamespace {
+            if rank < musicRank {
+                before.append(.extensionActivity(descriptor.id))
+            } else {
+                after.append(.extensionActivity(descriptor.id))
+            }
+        }
+        return (before, after)
+    }
+
+    /// An installed extension's tab is open in the notch. Its native controls
+    /// own pointer, scroll and drop gestures inside the tab.
+    private var isExtensionTabVisible: Bool {
+        guard vm.notchState == .open, notificationManager.activeNotification == nil,
+              let id = coordinator.selectedExtensionTabID else { return false }
+        return extensionTabs.tab(for: id, presentation: tabPresentation) != nil
+    }
+
+    private var tabPresentation: ExtensionTabPresentation { compactMode ? .compact : .regular }
+
+    private var workspaceLayout: NotchWorkspaceLayout {
+        NotchWorkspaceLayout(
+            compactMode: compactMode,
+            standardSize: vm.notchSize,
+            horizontalInset: openedInsets.top + 12,
+            topClearance: compactMode ? (vm.hasNotch ? displayClosedNotchHeight : 11) : max(38, displayClosedNotchHeight)
+        )
+    }
+
+    /// Compact mode always floats the tab switcher below the notch; the
+    /// standard layout does so only when the user asks for it.
+    private var usesFloatingTabs: Bool { compactMode || floatingTabsInStandardMode }
+
+    private var showsFloatingTabs: Bool {
+        vm.notchState == .open && usesFloatingTabs
+            && !coordinator.screenLocked
+            && notificationManager.activeNotification == nil
+            && meetingManager.alert == nil
+            && eyeBreakReminder.banner == nil
+            && !dailyPlanningManager.isPresenting
+            && coordinator.showsTabSelection
     }
 
     private var showsPomodoroActivity: Bool {
@@ -425,6 +508,8 @@ struct ContentView: View {
                 chinWidth += 2 * PomodoroLiveActivity.sideWidth + 20 + 2 * musicMargin.inner
             case .keepAwake:
                 chinWidth += (2 * max(0, displayClosedNotchHeight - 12) + 20)
+            case .extensionActivity:
+                chinWidth = max(chinWidth, extensionActivityWidth + 2 * cornerRadiusInsets.closed.bottom)
             }
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
@@ -681,22 +766,22 @@ struct ContentView: View {
                     }
                     .conditionalModifier(gesturesEnabled && !fallbackNoticeShown) { view in
                         view
-                            .panGesture(direction: .down) { translation, phase in
+                            .panGesture(direction: .down, enabled: !isExtensionTabVisible && !isHoveringTabs) { translation, phase in
                                 handleDownGesture(translation: translation, phase: phase)
                             }
                     }
                     .conditionalModifier(Defaults[.closeGestureEnabled] && gesturesEnabled && !fallbackNoticeShown) { view in
                         view
-                            .panGesture(direction: .up) { translation, phase in
+                            .panGesture(direction: .up, enabled: !isExtensionTabVisible && !isHoveringTabs) { translation, phase in
                                 handleUpGesture(translation: translation, phase: phase)
                             }
                     }
                     .conditionalModifier(Defaults[.enableHorizontalMediaGestures] && gesturesEnabled && !fallbackNoticeShown) { view in
                         view
-                            .panGesture(direction: .left) { translation, phase in
+                            .panGesture(direction: .left, enabled: !isExtensionTabVisible && !isHoveringTabs) { translation, phase in
                                 handleNextTrackGesture(translation: translation, phase: phase)
                             }
-                            .panGesture(direction: .right) { translation, phase in
+                            .panGesture(direction: .right, enabled: !isExtensionTabVisible && !isHoveringTabs) { translation, phase in
                                 handlePreviousTrackGesture(translation: translation, phase: phase)
                             }
                     }
@@ -745,6 +830,10 @@ struct ContentView: View {
                     .onChange(of: vm.isPopoverActive) { _, _ in
                         scheduleCloseIfNotHovering(overNotch: vm)
                     }
+                    .onReceive(extensionTabInput?.interactionChanges.eraseToAnyPublisher()
+                               ?? Empty<Void, Never>().eraseToAnyPublisher()) { _ in
+                        scheduleCloseIfNotHovering(overNotch: vm)
+                    }
                     .sensoryFeedback(hapticStrength.sensoryFeedback, trigger: haptics)
                     .contextMenu {
                         Button("Settings") {
@@ -767,6 +856,19 @@ struct ContentView: View {
                         //                    }
                         //                    .keyboardShortcut("E", modifiers: .command)
                     }
+                if showsFloatingTabs {
+                    // Hovering the detached strip counts as hovering the notch,
+                    // so moving down to switch tabs never closes it.
+                    TabSelectionView(presentation: .floating(maximumWidth: NotchWorkspaceLayout.compactContentWidth))
+                        .shadow(color: Defaults[.enableShadow] ? .black.opacity(0.45) : .clear, radius: 6, y: 2)
+                        .onHover { hovering in
+                            isHoveringTabs = hovering
+                            handleHover(hovering)
+                        }
+                        .onDisappear { isHoveringTabs = false }
+                        .padding(.top, NotchTabStripMetrics.floatingGap)
+                        .transition(.opacity)
+                }
                 if vm.chinHeight > 0 {
                     Rectangle()
                         .fill(Color.black.opacity(0.01))
@@ -774,11 +876,12 @@ struct ContentView: View {
                 }
             }
             .animation(StandardAnimations.open, value: isShowingPendingWorkflowNotification)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: showsFloatingTabs)
         }
         .padding(.bottom, 8)
         .frame(
             width: max(windowSize.width, vm.notchSize.width),
-            height: max(windowSize.height, vm.notchSize.height + shadowPadding),
+            height: max(windowSize.height, vm.notchSize.height + floatingTabStripReservation + shadowPadding),
             alignment: .top
         )
         .ignoresSafeArea(.all)
@@ -811,14 +914,14 @@ struct ContentView: View {
         .onChange(of: codexActivityManager.isShowingDetails) { _, _ in
             // Tab changes are handled by BoringViewModel; this covers the Codex toggle.
             if vm.notchState == .open {
-                vm.notchSize = notchOpenSize(for: coordinator.currentView)
+                vm.notchSize = notchOpenSize(for: coordinator.tabSelection)
             }
         }
         .onChange(of: pdfSummaryState.isPresented) { _, _ in
             // The PDF summary replaces the shelf at a taller size.
             if vm.notchState == .open {
                 withAnimation(animationSpring) {
-                    vm.notchSize = notchOpenSize(for: coordinator.currentView)
+                    vm.notchSize = notchOpenSize(for: coordinator.tabSelection)
                 }
             }
         }
@@ -848,7 +951,7 @@ struct ContentView: View {
                 }
 
                 dropInteraction.dropEvent = false
-                if !SharingStateManager.shared.preventNotchClose {
+                if !isExtensionTabVisible && !SharingStateManager.shared.preventNotchClose {
                     vm.close()
                 }
             }
@@ -949,6 +1052,10 @@ struct ContentView: View {
                                   PomodoroLiveActivity()
                               case .keepAwake:
                                   CaffeineLiveActivity()
+                              case .extensionActivity(let id):
+                                  if let activity = activityCenter.activity(for: id) {
+                                      extensionActivityView(activity)
+                                  }
                               }
                           }
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .recording) && vm.notchState == .closed && (recordingManager.isRecording || !recordingManager.isRecorderIdle) && Defaults[.enableScreenRecordingDetection] && !vm.hideOnClosed {
@@ -965,7 +1072,7 @@ struct ContentView: View {
                                Color.clear
                                    .frame(height: max(38, displayClosedNotchHeight))
                            } else {
-                               BoringHeader(albumArtNamespace: albumArtNamespace)
+                               BoringHeader(albumArtNamespace: albumArtNamespace, showsTabs: !usesFloatingTabs)
                                    .frame(height: max(38, displayClosedNotchHeight))
                                    .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
                            }
@@ -1038,6 +1145,10 @@ struct ContentView: View {
                             .id(meeting.eventID)
                     } else if let eyeBreak = eyeBreakReminder.banner {
                         EyeBreakExpandedView(banner: eyeBreak)
+                    } else if isExtensionTabVisible, let id = coordinator.selectedExtensionTabID {
+                        ExtensionTabContent(id: id, displayID: activityContext.displayID, presentation: tabPresentation)
+                            .frame(width: workspaceLayout.contentWidth, height: workspaceLayout.contentHeight)
+                            .clipped()
                     } else if codexActivityManager.isShowingDetails && coordinator.currentView == .music {
                         CodexActivityDetailsView()
                     } else if pdfSummaryState.isPresented && coordinator.currentView == .shelf {
@@ -1045,13 +1156,16 @@ struct ContentView: View {
                             .padding(.horizontal, 8)
                             .padding(.bottom, 12)
                             .transition(.opacity.combined(with: .move(edge: .trailing)))
-                    } else if Defaults[.compactMode] && !vm.shelfOpenedByDrag {
-                        // Player only — no tab switching, so currentView is
-                        // ignored here rather than offering a shelf the
-                        // compact layout has no room (or tab bar) for.
-                        // The exception is a file drag (vm.shelfOpenedByDrag),
-                        // which falls through to the Shelf below so the
-                        // drop has somewhere to land.
+                    } else if compactMode && coordinator.currentView == .shelf {
+                        // The shelf (picked from the floating tabs or opened by
+                        // a file drag) in the compact workspace's bounds.
+                        ShelfView(dropInteraction: vm.dropInteraction, animation: vm.animation, compact: true)
+                            .frame(width: workspaceLayout.contentWidth, height: workspaceLayout.contentHeight)
+                            .clipped()
+                    } else if compactMode {
+                        // The compact workspace only has the player, the shelf
+                        // and compact extension tabs; any other built-in tab
+                        // shows the player.
                         // 336 = Atoll's 420 base less 20%, which also lands
                         // within a few points of their Dynamic Island width
                         // (340) — the tighter of their two compact sizes.
@@ -1128,7 +1242,8 @@ struct ContentView: View {
                 .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
             }
         }
-        .onDrop(of: ShelfDropService.supportedContentTypes, delegate: GeneralDropTargetDelegate(isTargeted: $dropInteraction.generalDropTargeting))
+        .onDrop(of: isExtensionTabVisible ? [] : ShelfDropService.supportedContentTypes,
+                delegate: GeneralDropTargetDelegate(isTargeted: $dropInteraction.generalDropTargeting))
     }
 
     private func nowPlayingFallbackNotice(_ notice: NowPlayingFallbackNotice) -> some View {
@@ -1213,6 +1328,31 @@ struct ContentView: View {
             }
         }
         .frame(height: displayClosedNotchHeight, alignment: .center)
+    }
+
+    /// An extension's closed-notch activity, laid out around the camera by the
+    /// shared host. Its measured width sizes the chin.
+    private func extensionActivityView(_ activity: AnyNotchLiveActivity) -> some View {
+        let maximumWidth = windowSize.width - 2 * cornerRadiusInsets.closed.bottom
+        let viewContext = LiveActivityViewContext(
+            displayID: activityContext.displayID,
+            height: displayClosedNotchHeight,
+            maximumSideWidth: max(0, (maximumWidth - vm.closedNotchSize.width - 2 * liveActivityEdgeMargin) / 2),
+            isHovered: isHovering,
+            gestureProgress: gestureProgress
+        )
+        return NotchActivityHost(
+            contentID: activity.descriptor.id,
+            safeAreaWidth: vm.closedNotchSize.width,
+            height: viewContext.height,
+            maximumWidth: maximumWidth,
+            clearance: liveActivityEdgeMargin,
+            onWidthChange: { extensionActivityWidth = $0 }
+        ) {
+            activity.leading(context: viewContext)
+        } trailing: {
+            activity.trailing(context: viewContext)
+        }
     }
 
     @ViewBuilder
@@ -1528,7 +1668,8 @@ extension ContentView {
     private func scheduleCloseIfNotHovering(overNotch notchViewModel: BoringViewModel) {
         guard notchViewModel.notchState == .open,
               !isHovering,
-              !notchViewModel.isPopoverActive else { return }
+              !notchViewModel.isPopoverActive,
+              extensionTabInput?.keepsNotchOpen != true else { return }
         hoverTask?.cancel()
         hoverTask = Task {
             try? await Task.sleep(for: .milliseconds(hoverExitDelayMilliseconds))
@@ -1537,6 +1678,7 @@ extension ContentView {
                 if self.vm.notchState == .open,
                    !self.isHovering,
                    !self.vm.isPopoverActive,
+                   self.extensionTabInput?.keepsNotchOpen != true,
                    !SharingStateManager.shared.preventNotchClose {
                     self.vm.close()
                 }
@@ -1629,6 +1771,7 @@ extension ContentView {
 
                     if self.vm.notchState == .open,
                        !self.vm.isPopoverActive,
+                       self.extensionTabInput?.keepsNotchOpen != true,
                        !SharingStateManager.shared.preventNotchClose,
                        !self.dailyPlanningManager.isFinishingSession,
                        !self.dailyPlanningManager.isSavingConclusion {
@@ -1685,6 +1828,7 @@ extension ContentView {
 
     private func handleUpGesture(translation: CGFloat, phase: NSEvent.Phase) {
         guard vm.notchState == .open,
+              !isExtensionTabVisible,
               coordinator.currentView != .dailyPlanning,
               !vm.isHoveringCalendar,
               !vm.isHoveringTodos,
@@ -1779,6 +1923,7 @@ extension ContentView {
     }
 
     private var isHorizontalMediaGestureContext: Bool {
+        guard !isHoveringTabs else { return false }
         switch vm.notchState {
         case .closed:
             guard !vm.hideOnClosed else { return false }
@@ -1794,6 +1939,7 @@ extension ContentView {
             return coordinator.musicLiveActivityEnabled && (musicManager.isPlaying || !musicManager.isPlayerIdle)
 
         case .open:
+            guard coordinator.selectedExtensionTabID == nil else { return false }
             if Defaults[.compactMode] {
                 return !musicManager.isPlayerIdle && isHoveringMusicArea
             }

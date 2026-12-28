@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  BoringNotchSkyLightWindow.swift
 //  boringNotch
@@ -40,7 +43,9 @@ protocol NotchTextInputHosting: AnyObject {
     var keyboardInputOwner: NSTextView? { get set }
 }
 
-class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchTextInputHosting {
+class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchTextInputHosting, ExtensionTabInputHosting {
+    /// Native extension tab views claim keyboard focus only while their mount owns input.
+    let extensionTabInput = ExtensionTabInputScope()
     /// Level used while the notch is closed: just above the menu bar.
     static let baseLevel: NSWindow.Level = .mainMenu + 3
     /// Level used while the notch is open. Menu bar extras expand their panels at or around
@@ -291,6 +296,9 @@ class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchT
         }
     }
 
-    override var canBecomeKey: Bool { wantsKeyForTextInput || wantsKeyForCalendar || keyboardInputOwner != nil }
+    override var canBecomeKey: Bool {
+        wantsKeyForTextInput || wantsKeyForCalendar || keyboardInputOwner != nil
+            || extensionTabInput.allowsKey(in: self)
+    }
     override var canBecomeMain: Bool { false }
 }

@@ -247,8 +247,9 @@ final class BoringViewModel: NSObject, ObservableObject {
 
     /// Resizes the open notch when the tab (or the notes layout) changes; some tabs are taller.
     private func setupContentSizeObserver() {
-        Publishers.CombineLatest(
+        Publishers.CombineLatest3(
             coordinator.$currentView.removeDuplicates(),
+            coordinator.$selectedExtensionTabID.removeDuplicates(),
             coordinator.$notesLayoutState.removeDuplicates()
         )
         .receive(on: RunLoop.main)
@@ -260,7 +261,7 @@ final class BoringViewModel: NSObject, ObservableObject {
     }
 
     private func updateOpenNotchSize() {
-        let targetSize = notchOpenSize(for: coordinator.currentView)
+        let targetSize = notchOpenSize(for: coordinator.tabSelection)
         guard notchSize != targetSize else { return }
         withAnimation(.easeInOut(duration: 0.25)) {
             notchSize = targetSize
@@ -306,7 +307,7 @@ final class BoringViewModel: NSObject, ObservableObject {
         codex.isShowingDetails = coordinator.currentView == .music
             && !MusicManager.shared.isPlaying && codex.canShowDetails && codex.activeActivityCount > 0
 
-        self.notchSize = notchOpenSize(for: coordinator.currentView)
+        self.notchSize = notchOpenSize(for: coordinator.tabSelection)
         self.notchState = .open
         TabShortcutController.setOpen(true, for: self)
 

@@ -353,7 +353,7 @@ final class NotchWindowManager {
 
         if installContentView {
             window.contentView = FirstMouseHostingView(
-                rootView: ContentView()
+                rootView: ContentView(extensionTabInput: window.extensionTabInput)
                     .environmentObject(viewModel)
             )
         }
@@ -395,7 +395,7 @@ final class NotchWindowManager {
     private func resizeWindow(_ window: NSWindow, to notchSize: CGSize) {
         let targetWindowSize = CGSize(
             width: max(windowSize.width, notchSize.width),
-            height: max(windowSize.height, notchSize.height + shadowPadding)
+            height: max(windowSize.height, notchSize.height + floatingTabStripReservation + shadowPadding)
         )
         guard abs(window.frame.width - targetWindowSize.width) > 0.5
             || abs(window.frame.height - targetWindowSize.height) > 0.5
@@ -479,7 +479,7 @@ final class NotchWindowManager {
                     if viewModel.notchState == .closed {
                         viewModel.close()
                     } else {
-                        viewModel.notchSize = notchOpenSize(for: coordinator.currentView)
+                        viewModel.notchSize = notchOpenSize(for: coordinator.tabSelection)
                     }
                 }
             }
@@ -523,7 +523,7 @@ final class NotchWindowManager {
                 if primaryViewModel.notchState == .closed {
                     primaryViewModel.close()
                 } else {
-                    primaryViewModel.notchSize = notchOpenSize(for: coordinator.currentView)
+                    primaryViewModel.notchSize = notchOpenSize(for: coordinator.tabSelection)
                 }
             }
         }

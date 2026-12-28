@@ -35,6 +35,8 @@ enum LiveActivityItem: Identifiable, Equatable {
     /// Keep Awake is holding off display sleep (PR 1311).
     case keepAwake
     case codex
+    /// An activity an installed extension registered with LiveActivityCenter.
+    case extensionActivity(LiveActivityID)
 
     var id: String {
         switch self {
@@ -46,6 +48,7 @@ enum LiveActivityItem: Identifiable, Equatable {
         case .pomodoro: "pomodoro"
         case .keepAwake: "keepAwake"
         case .codex: "codex"
+        case .extensionActivity(let id): "extension-\(id)"
         }
     }
 }
