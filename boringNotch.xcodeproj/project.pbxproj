@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		65B3BC979DEDE129170A99DE /* MeetingAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4831EAE291F51A0908720271 /* MeetingAlert.swift */; };
+		B7F793C8CDFE6CC1F3C869DC /* MicrophoneActivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 102A2290B2ADF5FC045BE265 /* MicrophoneActivityMonitor.swift */; };
+		9F5924E207CF695F6CF3CA8A /* MeetingAlertManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99141D2387A43B220C0A55F2 /* MeetingAlertManager.swift */; };
 		9F863D755FAFA8C0E868DA94 /* WeatherManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51BD2ACBC2C9632FA0F635A2 /* WeatherManager.swift */; };
 		9C94578F71BE3B610E5BB196 /* BoringWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54DE0BC1E67413743D90F88 /* BoringWeather.swift */; };
 		622B009AA0801645453D6963 /* SystemStatsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2872A6F6D9A5E62BB37A4EB /* SystemStatsModels.swift */; };
@@ -219,6 +222,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		4831EAE291F51A0908720271 /* MeetingAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingAlert.swift; sourceTree = "<group>"; };
+		102A2290B2ADF5FC045BE265 /* MicrophoneActivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneActivityMonitor.swift; sourceTree = "<group>"; };
+		99141D2387A43B220C0A55F2 /* MeetingAlertManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingAlertManager.swift; sourceTree = "<group>"; };
 		51BD2ACBC2C9632FA0F635A2 /* WeatherManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherManager.swift; sourceTree = "<group>"; };
 		D54DE0BC1E67413743D90F88 /* BoringWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringWeather.swift; sourceTree = "<group>"; };
 		C2872A6F6D9A5E62BB37A4EB /* SystemStatsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemStatsModels.swift; sourceTree = "<group>"; };
@@ -731,6 +737,8 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				102A2290B2ADF5FC045BE265 /* MicrophoneActivityMonitor.swift */,
+				99141D2387A43B220C0A55F2 /* MeetingAlertManager.swift */,
 				51BD2ACBC2C9632FA0F635A2 /* WeatherManager.swift */,
 				1CC24E1A86A68DA246E20180 /* SystemStatsManager.swift */,
 				EAD59E0575D63D39D621D2CB /* BluetoothAccessoryManager.swift */,
@@ -866,6 +874,7 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				4831EAE291F51A0908720271 /* MeetingAlert.swift */,
 				C2872A6F6D9A5E62BB37A4EB /* SystemStatsModels.swift */,
 				C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */,
 				11F748812ECB07A400F841DB /* MusicControlButton.swift */,
@@ -1152,6 +1161,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				65B3BC979DEDE129170A99DE /* MeetingAlert.swift in Sources */,
+				B7F793C8CDFE6CC1F3C869DC /* MicrophoneActivityMonitor.swift in Sources */,
+				9F5924E207CF695F6CF3CA8A /* MeetingAlertManager.swift in Sources */,
 				9F863D755FAFA8C0E868DA94 /* WeatherManager.swift in Sources */,
 				9C94578F71BE3B610E5BB196 /* BoringWeather.swift in Sources */,
 				622B009AA0801645453D6963 /* SystemStatsModels.swift in Sources */,

@@ -88,6 +88,10 @@ struct SettingsView: View {
                         MediaSettingsView()
                     case .notifications:
                         NotificationSettingsView()
+                    case .liveActivities:
+                        LiveActivitySettingsView()
+                case .liveActivities:
+                    LiveActivitySettingsView()
                     case .calendar:
                         CalendarSettings()
                     case .osd:
