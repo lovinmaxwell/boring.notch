@@ -27,6 +27,9 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case stats
     case clipboard
     case timer
+    /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
+    /// presented, never as a tab.
+    case dailyPlanning
 
     var id: String { self.rawValue }
 
@@ -55,6 +58,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .clipboard
         case "timer", "Timer":
             self = .timer
+        case "dailyPlanning":
+            self = .dailyPlanning
         default:
             return nil
         }
@@ -78,6 +83,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Clipboard"
         case .timer:
             "Timer"
+        case .dailyPlanning:
+            "Planning"
         }
     }
 
@@ -99,6 +106,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "doc.on.clipboard"
         case .timer:
             "timer"
+        case .dailyPlanning:
+            "sun.horizon"
         }
     }
 
@@ -122,6 +131,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.clipboardHistoryEnabled]
         case .timer:
             return Defaults[.enablePomodoro]
+        case .dailyPlanning:
+            return false
         }
     }
 

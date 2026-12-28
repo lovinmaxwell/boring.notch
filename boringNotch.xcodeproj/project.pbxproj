@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DE3B20D9131943D44A04AF30 /* DailyReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F159A2F8F9A8A50EF6FD4BB6 /* DailyReminderService.swift */; };
+		90CEB70EF1FAA06397B0B401 /* DailyPlanningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 844DB19F79EDB3D9843C4D17 /* DailyPlanningView.swift */; };
+		41A938036CF4C27C71AE777D /* DailyPlanningSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A56D8B82F55497774B9A87 /* DailyPlanningSettingsView.swift */; };
+		C050257091C9438E73DC821F /* DailyPlanningManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC56B641666C6CAE69C7ADF8 /* DailyPlanningManager.swift */; };
+		1CBC9F36BFE1F37E704F994C /* DailyConclusionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1305F3C3CE4B8A2EDA6B45 /* DailyConclusionView.swift */; };
+		A82A38B43FC71F657778A558 /* DailyPlanningCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5AE50D836536153842865E9 /* DailyPlanningCore.swift */; };
+		61BA35A12E35FE2129B92805 /* DailyConclusionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B38A4B4402EB5EEDD9E8D7 /* DailyConclusionStore.swift */; };
 		41937FA56837973AD76CE3B1 /* CalendarTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD092104572D5BF311D247AE /* CalendarTimelineView.swift */; };
 		5EBC3DDBE7BC462D1B0D1F96 /* CalendarDayStackGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2284C777CF90B93230EBDA /* CalendarDayStackGeometry.swift */; };
 		39C26F9958A5830984901341 /* CalendarDayScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D8A07D2962DB3F358DD04C /* CalendarDayScrollView.swift */; };
@@ -253,6 +260,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F159A2F8F9A8A50EF6FD4BB6 /* DailyReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyReminderService.swift; sourceTree = "<group>"; };
+		844DB19F79EDB3D9843C4D17 /* DailyPlanningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanningView.swift; sourceTree = "<group>"; };
+		F5A56D8B82F55497774B9A87 /* DailyPlanningSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanningSettingsView.swift; sourceTree = "<group>"; };
+		DC56B641666C6CAE69C7ADF8 /* DailyPlanningManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanningManager.swift; sourceTree = "<group>"; };
+		2A1305F3C3CE4B8A2EDA6B45 /* DailyConclusionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyConclusionView.swift; sourceTree = "<group>"; };
+		B5AE50D836536153842865E9 /* DailyPlanningCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanningCore.swift; sourceTree = "<group>"; };
+		B9B38A4B4402EB5EEDD9E8D7 /* DailyConclusionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyConclusionStore.swift; sourceTree = "<group>"; };
 		AD092104572D5BF311D247AE /* CalendarTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTimelineView.swift; sourceTree = "<group>"; };
 		CC2284C777CF90B93230EBDA /* CalendarDayStackGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDayStackGeometry.swift; sourceTree = "<group>"; };
 		B0D8A07D2962DB3F358DD04C /* CalendarDayScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDayScrollView.swift; sourceTree = "<group>"; };
@@ -507,6 +521,36 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		45D9DA113B867138670B161D /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				B5AE50D836536153842865E9 /* DailyPlanningCore.swift */,
+				B9B38A4B4402EB5EEDD9E8D7 /* DailyConclusionStore.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		896DBAA492084AE49C082E0A /* DailyPlanning */ = {
+			isa = PBXGroup;
+			children = (
+				F159A2F8F9A8A50EF6FD4BB6 /* DailyReminderService.swift */,
+				844DB19F79EDB3D9843C4D17 /* DailyPlanningView.swift */,
+				F5A56D8B82F55497774B9A87 /* DailyPlanningSettingsView.swift */,
+				DC56B641666C6CAE69C7ADF8 /* DailyPlanningManager.swift */,
+				2A1305F3C3CE4B8A2EDA6B45 /* DailyConclusionView.swift */,
+				45D9DA113B867138670B161D /* Core */,
+			);
+			path = DailyPlanning;
+			sourceTree = "<group>";
+		};
+		6E3B782AC90F34A2B4C94105 /* features */ = {
+			isa = PBXGroup;
+			children = (
+				896DBAA492084AE49C082E0A /* DailyPlanning */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 		4CE583EDFB2A9F021911DF18 /* Todo */ = {
 			isa = PBXGroup;
 			children = (
@@ -903,6 +947,7 @@
 		14CEF4142C5CAED300855D72 /* boringNotch */ = {
 			isa = PBXGroup;
 			children = (
+				6E3B782AC90F34A2B4C94105 /* features */,
 				1CEB0A0027E0000000000001 /* MenuBar */,
 				11F748672EC9AC9600F841DB /* XPCHelperClient */,
 				116398942DF5D6B40052E6AF /* Providers */,
@@ -1263,6 +1308,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE3B20D9131943D44A04AF30 /* DailyReminderService.swift in Sources */,
+				90CEB70EF1FAA06397B0B401 /* DailyPlanningView.swift in Sources */,
+				41A938036CF4C27C71AE777D /* DailyPlanningSettingsView.swift in Sources */,
+				C050257091C9438E73DC821F /* DailyPlanningManager.swift in Sources */,
+				1CBC9F36BFE1F37E704F994C /* DailyConclusionView.swift in Sources */,
+				A82A38B43FC71F657778A558 /* DailyPlanningCore.swift in Sources */,
+				61BA35A12E35FE2129B92805 /* DailyConclusionStore.swift in Sources */,
 				41937FA56837973AD76CE3B1 /* CalendarTimelineView.swift in Sources */,
 				5EBC3DDBE7BC462D1B0D1F96 /* CalendarDayStackGeometry.swift in Sources */,
 				39C26F9958A5830984901341 /* CalendarDayScrollView.swift in Sources */,

@@ -31,6 +31,7 @@ struct ContentView: View {
     @ObservedObject var microphoneMonitor = MicrophoneActivityMonitor.shared
     /// Which entry of the closed-notch activity stack is on top.
     @State private var activityIndex: Int = 0
+    @ObservedObject var dailyPlanningManager = DailyPlanningManager.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     /// The notch opened by itself for a notification (notificationAutoExpand)
@@ -119,6 +120,10 @@ struct ContentView: View {
             return openedInsets.top
         }
 
+        if isShowingPendingWorkflowNotification {
+            return 12
+        }
+
         // For the closed notch, scale if enabled
         let baseClosedTop = cornerRadiusInsets.closed.top
         guard let scaleFactor else {
@@ -138,6 +143,8 @@ struct ContentView: View {
 
         if vm.notchState == .open {
             return openedInsets.bottom
+        } else if isShowingPendingWorkflowNotification {
+            return 12
         } else if let scaleFactor {
             return max(0, baseClosedBottom * scaleFactor)
         } else {
@@ -340,7 +347,9 @@ struct ContentView: View {
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
-        if shouldDisplayNowPlayingFallbackNotice {
+        if isShowingPendingWorkflowNotification {
+            chinWidth += 246
+        } else if shouldDisplayNowPlayingFallbackNotice {
             chinWidth = nowPlayingFallbackNoticeWidth
         } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications] {
@@ -425,6 +434,35 @@ struct ContentView: View {
             && musicManager.songDuration > 0
     }
 
+    private var isShowingPendingWorkflowNotification: Bool {
+        DailyWorkflowPresentationPolicy.shouldShowPendingPrompt(
+            hasPendingSession: dailyPlanningManager.isAwaitingPresentation,
+            isNotchClosed: vm.notchState == .closed,
+            isClosedOSDVisible: isShowingClosedNotchOSD,
+            isPowerNotificationVisible: isShowingPowerNotification,
+            isGreetingAnimationVisible: coordinator.helloAnimationRunning
+        )
+    }
+
+    private var isShowingClosedNotchOSD: Bool {
+        guard
+            vm.notchState == .closed,
+            coordinator.shouldShowSneakPeek(on: vm.screenUUID)
+        else {
+            return false
+        }
+
+        let type = coordinator.sneakPeekState(for: vm.screenUUID).type
+        return type != .music && type != .battery
+    }
+
+    private var isShowingPowerNotification: Bool {
+        coordinator.expandingView.type == .battery
+            && coordinator.expandingView.show
+            && vm.notchState == .closed
+            && Defaults[.showPowerStatusNotifications]
+    }
+
     var body: some View {
         @Bindable var dropInteraction = vm.dropInteraction
 
@@ -506,7 +544,7 @@ struct ContentView: View {
                             ? .black.opacity(0.7) : .clear, radius: 6
                     )
                     // Removed conditional bottom padding when using custom 0 notch to keep layout stable
-                    .opacity((isNotchHeightZero && vm.notchState == .closed) ? 0.01 : 1)
+                    .opacity((isNotchHeightZero && vm.notchState == .closed && !dailyPlanningManager.isAwaitingPresentation) ? 0.01 : 1)
 
                 mainLayout
                     // alignment: .top matters here — without it this frame
@@ -642,6 +680,7 @@ struct ContentView: View {
                         .frame(width: computedChinWidth, height: vm.chinHeight)
                 }
             }
+            .animation(StandardAnimations.open, value: isShowingPendingWorkflowNotification)
         }
         .padding(.bottom, 8)
         .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
@@ -760,6 +799,14 @@ struct ContentView: View {
                               gestureProgress: $gestureProgress
                           )
                               .transition(.opacity)
+                      } else if let session = dailyPlanningManager.pendingSession,
+                                isShowingPendingWorkflowNotification {
+                          DailyWorkflowNotificationView(
+                              session: session,
+                              notchWidth: vm.hasNotch ? vm.closedNotchSize.width + 10 : 0,
+                              height: max(32, displayClosedNotchHeight)
+                          )
+                          .transition(.opacity)
                       } else if capsLockManager.isOn && Defaults[.showCapsLockIndicator] && vm.notchState == .closed && !coordinator.shouldShowSneakPeek(on: vm.screenUUID) && !vm.hideOnClosed {
                           CapsLockIndicatorView()
                               .transition(.opacity)
@@ -791,9 +838,14 @@ struct ContentView: View {
                            // and the header spans the full notch width,
                            // which is what was stretching the whole panel
                            // out around a short message.
-                           BoringHeader(albumArtNamespace: albumArtNamespace)
-                               .frame(height: max(38, displayClosedNotchHeight))
-                               .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
+                           if dailyPlanningManager.isPresenting || dailyPlanningManager.isFinishingSession {
+                               Color.clear
+                                   .frame(height: max(38, displayClosedNotchHeight))
+                           } else {
+                               BoringHeader(albumArtNamespace: albumArtNamespace)
+                                   .frame(height: max(38, displayClosedNotchHeight))
+                                   .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
+                           }
                        }
                         // New case to enable compact notch on external displays
                         else if !vm.hasNotch {
@@ -853,7 +905,9 @@ struct ContentView: View {
                 VStack {
                     // An open notch with a live notification is showing the
                     // reply UI — the usual tabs can wait until it's dismissed.
-                    if let notification = notificationManager.activeNotification {
+                    if dailyPlanningManager.isPresenting || dailyPlanningManager.isFinishingSession {
+                        DailyPlanningView()
+                    } else if let notification = notificationManager.activeNotification {
                         NotificationExpandedView(notification: notification)
                             .id(notification.id)
                     } else if let meeting = meetingManager.alert {
@@ -897,6 +951,8 @@ struct ContentView: View {
                             )
                         case .clipboard:
                             ClipboardView()
+                        case .dailyPlanning:
+                            DailyPlanningView()
                         case .todos:
                             TodoView()
                         case .weather:
@@ -918,9 +974,12 @@ struct ContentView: View {
                     }
                 }
                 .transition(
-                    .scale(scale: 0.8, anchor: .top)
-                    .combined(with: .opacity)
-                    .animation(.smooth(duration: 0.35))
+                    dailyPlanningManager.isPresenting || dailyPlanningManager.isAwaitingPresentation
+                        || dailyPlanningManager.isFinishingSession
+                        ? .opacity
+                        : .scale(scale: 0.8, anchor: .top)
+                            .combined(with: .opacity)
+                            .animation(.smooth(duration: 0.35))
                 )
                 .zIndex(1)
                 .allowsHitTesting(vm.notchState == .open)
@@ -1356,10 +1415,10 @@ extension ContentView {
                 haptics.toggle()
             }
 
+            let hasPendingWorkflow = dailyPlanningManager.isAwaitingPresentation || dailyPlanningManager.isPresenting
             guard vm.notchState == .closed,
                   !shouldDisplayNowPlayingFallbackNotice,
-                  Defaults[.openNotchOnHover] else { return }
-
+                  hasPendingWorkflow || Defaults[.openNotchOnHover] else { return }
             hoverTask = Task {
                 try? await Task.sleep(for: .seconds(Defaults[.minimumHoverDuration]))
                 // Lyrics cover the top of other windows. Pointing there is no reason to open the notch.
@@ -1390,7 +1449,10 @@ extension ContentView {
 
                     if self.vm.notchState == .open,
                        !self.vm.isPopoverActive,
-                       !SharingStateManager.shared.preventNotchClose {
+                       !SharingStateManager.shared.preventNotchClose,
+                       !self.dailyPlanningManager.isFinishingSession,
+                       !self.dailyPlanningManager.isSavingConclusion {
+                        self.dailyPlanningManager.returnActiveSessionToPrompt()
                         self.vm.close()
                     }
                 }
@@ -1429,7 +1491,10 @@ extension ContentView {
     }
 
     private func handleUpGesture(translation: CGFloat, phase: NSEvent.Phase) {
-        guard vm.notchState == .open && !vm.isHoveringCalendar && !vm.isHoveringTodos else { return }
+        guard vm.notchState == .open,
+              coordinator.currentView != .dailyPlanning,
+              !vm.isHoveringCalendar,
+              !vm.isHoveringTodos else { return }
 
         withAnimation(animationSpring) {
             gestureProgress = (translation / Defaults[.gestureSensitivity]) * -20

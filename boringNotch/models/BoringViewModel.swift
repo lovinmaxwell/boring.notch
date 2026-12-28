@@ -246,6 +246,17 @@ final class BoringViewModel: NSObject, ObservableObject {
         // on the lock screen). Neutralizes every open() caller — hover, tap, gesture, drag, shortcut.
         guard !coordinator.screenLocked else { return false }
 
+        // Every opening route belongs to the pending/active workflow, regardless
+        // of which part of the notch was entered or which tab closing selected.
+        let workflow = DailyPlanningManager.shared
+        if workflow.isAwaitingPresentation {
+            if let screenUUID { coordinator.selectedScreenUUID = screenUUID }
+            workflow.activatePendingSession(requestPresentation: false)
+        }
+        if workflow.isPresenting || workflow.isFinishingSession {
+            coordinator.currentView = .dailyPlanning
+        }
+
         self.notchSize = notchOpenSize(for: coordinator.currentView)
         self.notchState = .open
         TabShortcutController.setOpen(true, for: self)

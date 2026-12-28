@@ -73,7 +73,8 @@ class SettingsWindowController: NSWindowController {
         window.delegate = self
     }
 
-    func showWindow() {
+    func showWindow(tab: SettingsTab? = nil) {
+        if let tab { SettingsNavigation.shared.requestedTab = tab }
         NSApp.applyDockIconPreference()
         
         // If window is already visible, bring it to front properly

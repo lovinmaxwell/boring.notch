@@ -35,7 +35,12 @@ extension SkyLightOperator {
     }
 }
 
-class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding {
+/// A notch window a text view can claim keyboard input from (PR 1438).
+protocol NotchTextInputHosting: AnyObject {
+    var keyboardInputOwner: NSTextView? { get set }
+}
+
+class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchTextInputHosting {
     /// Level used while the notch is closed: just above the menu bar.
     static let baseLevel: NSWindow.Level = .mainMenu + 3
     /// Level used while the notch is open. Menu bar extras expand their panels at or around
@@ -274,6 +279,17 @@ class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding {
         if !wantsKeyForCalendar && !wantsKeyForTextInput && isKeyWindow { resignKey() }
     }
 
-    override var canBecomeKey: Bool { wantsKeyForTextInput || wantsKeyForCalendar }
+    /// Text view that currently owns keyboard input (daily planning conclusion, PR 1438).
+    weak var keyboardInputOwner: NSTextView? {
+        didSet {
+            if keyboardInputOwner != nil {
+                makeKey()
+            } else if !wantsKeyForTextInput && !wantsKeyForCalendar && isKeyWindow {
+                resignKey()
+            }
+        }
+    }
+
+    override var canBecomeKey: Bool { wantsKeyForTextInput || wantsKeyForCalendar || keyboardInputOwner != nil }
     override var canBecomeMain: Bool { false }
 }

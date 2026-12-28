@@ -90,12 +90,12 @@ struct SettingsView: View {
                         NotificationSettingsView()
                     case .liveActivities:
                         LiveActivitySettingsView()
-                case .liveActivities:
-                    LiveActivitySettingsView()
                     case .calendar:
                         CalendarSettings()
                     case .calendarLayout:
                         CalendarLayoutSettings()
+                    case .dailyPlanning:
+                        DailyPlanningSettingsView()
                     case .osd:
                         OSDSettings()
                     case .battery:
@@ -149,6 +149,11 @@ struct SettingsView: View {
         }
         .onChange(of: sidebarSelection) {
             openSidebarSelection()
+        }
+        .onReceive(SettingsNavigation.shared.$requestedTab.compactMap { $0 }) { tab in
+            searchText = ""
+            sidebarSelection = .tab(tab)
+            SettingsNavigation.shared.requestedTab = nil
         }
         .onChange(of: isSearching) {
             if !isSearching {
@@ -226,4 +231,11 @@ struct SettingsView: View {
             }
         }
     }
+}
+
+/// Lets code outside the settings window open it on a given tab.
+@MainActor
+final class SettingsNavigation: ObservableObject {
+    static let shared = SettingsNavigation()
+    @Published var requestedTab: SettingsTab?
 }

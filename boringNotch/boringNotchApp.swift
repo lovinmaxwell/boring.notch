@@ -148,6 +148,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var quickShareService = QuickShareService.shared
     var closeNotchTask: Task<Void, Never>?
     private lazy var windowManager = NotchWindowManager(camera: camera)
+    var dailyWorkflowDismissTask: Task<Void, Never>?
     private var onboardingWindowController: NSWindowController?
     private var cancellables = Set<AnyCancellable>()
     private var screenLockedObserver: Any?
@@ -479,6 +480,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Reclaim blob files orphaned by a crash between trimming the history and deleting them.
         ClipboardStore.shared.collectGarbage()
 
+        Task { @MainActor [weak self] in
+            let manager = DailyPlanningManager.shared
+            manager.onNeedsPresentation = { [weak self] in
+                self?.presentDailyWorkflow()
+            }
+            manager.onDidFinish = { [weak self] in
+                self?.dismissDailyWorkflow()
+            }
+            manager.onOpenSettings = { [weak self] in
+                self?.vm.close()
+                self?.viewModels.values.forEach { $0.close() }
+                SettingsWindowController.shared.showWindow(tab: .dailyPlanning)
+            }
+            manager.start()
+        }
+
         if coordinator.firstLaunch {
             DispatchQueue.main.async {
                 self.showOnboardingWindow()
@@ -608,6 +625,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return values?.volumeIsReadOnly == true
     }
 
+    @MainActor
+    private func presentDailyWorkflow() {
+        guard DailyPlanningManager.shared.isPresenting else { return }
+
+        closeNotchTask?.cancel()
+        closeNotchTask = nil
+        dailyWorkflowDismissTask?.cancel()
+        dailyWorkflowDismissTask = nil
+        coordinator.currentView = .dailyPlanning
+
+        if Defaults[.displayMode] == .allDisplays {
+            let preferredViewModel = viewModels[coordinator.selectedScreenUUID] ?? viewModels.values.first
+            _ = preferredViewModel?.open()
+        } else {
+            _ = vm.open()
+        }
+    }
+
+    @MainActor
+    private func dismissDailyWorkflow() {
+        vm.close()
+        viewModels.values.forEach { $0.close() }
+
+        dailyWorkflowDismissTask?.cancel()
+        dailyWorkflowDismissTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 550_000_000)
+            guard !Task.isCancelled, let self else { return }
+
+            // The daily view stays empty until every notch window has finished closing.
+            self.coordinator.currentView = Defaults[.defaultNotchView]
+            DailyPlanningManager.shared.completeFinishingSession()
+            self.dailyWorkflowDismissTask = nil
+        }
+    }
+
     func playWelcomeSound() {
         let audioPlayer = AudioPlayer()
         audioPlayer.play(fileName: "boring", fileExtension: "m4a")
@@ -616,6 +668,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func screenConfigurationDidChange() {
         windowManager.screenConfigurationDidChange()
         LockScreenWidgetCoordinator.shared.refresh()
+
+        if DailyPlanningManager.shared.isPresenting {
+            Task { @MainActor in
+                self.presentDailyWorkflow()
+            }
+        }
     }
 
     @objc func togglePopover(_ sender: Any?) {
