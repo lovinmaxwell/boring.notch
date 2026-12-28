@@ -7,6 +7,8 @@ final class CaffeineManager: ObservableObject {
     static let shared = CaffeineManager()
 
     @Published private(set) var isActive: Bool = false
+    /// When a timed session (PR 1245's duration menu) or the safety timeout ends it.
+    @Published private(set) var endDate: Date?
 
     private var assertionID: IOPMAssertionID = .init(0)
     private var hasAssertion: Bool = false
@@ -15,6 +17,13 @@ final class CaffeineManager: ObservableObject {
 
     private init() {
         setupBatteryObserver()
+    }
+
+    /// Keeps the display awake for `duration`, or until the safety timeout if that is sooner.
+    func activate(for duration: TimeInterval) {
+        activate()
+        guard hasAssertion else { return }
+        startTimer(seconds: min(duration, safetyTimeout ?? duration))
     }
 
     func activate() {
@@ -46,20 +55,34 @@ final class CaffeineManager: ObservableObject {
 
         safetyTimer?.invalidate()
         safetyTimer = nil
+        endDate = nil
     }
 
     func toggle() {
         isActive ? deactivate() : activate()
     }
 
+    /// The configured safety timeout, or nil when it is set to Never.
+    private var safetyTimeout: TimeInterval? {
+        let timeout = Defaults[.caffeineSafetyTimeout].rawValue
+        return timeout > 0 ? timeout : nil
+    }
+
     private func startSafetyTimer() {
         safetyTimer?.invalidate()
-        let timeout = Defaults[.caffeineSafetyTimeout].rawValue
-        guard timeout > 0 else { return }
+        safetyTimer = nil
+        endDate = nil
+        guard let safetyTimeout else { return }
+        startTimer(seconds: safetyTimeout)
+    }
 
-        // Must be on main thread since we're already there (called from UI)
-        safetyTimer = Timer.scheduledTimer(withTimeInterval: timeout, repeats: false) { [weak self] _ in
-            self?.deactivate()
+    private func startTimer(seconds: TimeInterval) {
+        safetyTimer?.invalidate()
+        endDate = Date().addingTimeInterval(seconds)
+        safetyTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.deactivate()
+            }
         }
     }
 

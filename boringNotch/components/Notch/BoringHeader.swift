@@ -33,6 +33,26 @@ struct BoringHeader: View {
         return true
     }
 
+    private var caffeineCapsule: some View {
+        Capsule()
+            .fill(Color.black)
+            .frame(width: 30, height: 30)
+            .overlay {
+                Image(systemName: caffeineManager.isActive ? "cup.and.heat.waves.fill" : "cup.and.heat.waves")
+                    .foregroundColor(caffeineManager.isActive ? Color.effectiveAccent : .white)
+                    .padding()
+                    .imageScale(.medium)
+            }
+            .animation(.easeInOut(duration: 0.2), value: caffeineManager.isActive)
+    }
+
+    private var caffeineHelpText: String {
+        if let endDate = caffeineManager.endDate {
+            return String(localized: "Keep Awake: on until \(endDate.formatted(date: .omitted, time: .shortened))")
+        }
+        return String(localized: "Keep Awake: on")
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             // Left: tab selector
@@ -109,19 +129,30 @@ struct BoringHeader: View {
 
                         // Caffeine toggle — stays in place, filled icon + accent foreground when active
                         if Defaults[.caffeineEnabled] {
-                            Button(action: { caffeineManager.toggle() }) {
-                                Capsule()
-                                    .fill(Color.black)
-                                    .frame(width: 30, height: 30)
-                                    .overlay {
-                                        Image(systemName: caffeineManager.isActive ? "cup.and.heat.waves.fill" : "cup.and.heat.waves")
-                                            .foregroundColor(caffeineManager.isActive ? Color.effectiveAccent : .white)
-                                            .padding()
-                                            .imageScale(.medium)
-                                    }
+                            if caffeineManager.isActive {
+                                Button(action: { caffeineManager.deactivate() }) {
+                                    caffeineCapsule
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                                .help(caffeineHelpText)
+                            } else {
+                                // Duration menu from PR 1245; "Until turned off" still honours the safety timeout.
+                                Menu {
+                                    Button("5 minutes") { caffeineManager.activate(for: 5 * 60) }
+                                    Button("15 minutes") { caffeineManager.activate(for: 15 * 60) }
+                                    Button("30 minutes") { caffeineManager.activate(for: 30 * 60) }
+                                    Button("1 hour") { caffeineManager.activate(for: 60 * 60) }
+                                    Button("2 hours") { caffeineManager.activate(for: 2 * 60 * 60) }
+                                    Divider()
+                                    Button("Until turned off") { caffeineManager.activate() }
+                                } label: {
+                                    caffeineCapsule
+                                }
+                                .menuStyle(.borderlessButton)
+                                .menuIndicator(.hidden)
+                                .frame(width: 30, height: 30)
+                                .help("Keep Awake: off")
                             }
-                            .buttonStyle(PlainButtonStyle())
-                            .animation(.easeInOut(duration: 0.2), value: caffeineManager.isActive)
                         }
 
                         if Defaults[.settingsIconInNotch] {
