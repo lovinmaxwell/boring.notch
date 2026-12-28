@@ -65,15 +65,13 @@ The installed app stays available after you eject the disk image. Opening the ap
 > [!IMPORTANT]
 > Release builds are not notarized with Apple (macOS will warn you that Boring Notch is from an unidentified developer on first launch). This is expected behavior.
 >
-> You'll need to bypass this before the app will open. You only need to do this once. Use one of the methods below.
+> You'll need to allow the app before it will open. You only need to do this once. Use one of the methods below.
 
 ---
 
 #### Recommended: Terminal (Always Works)
 
-This is the quickest and easiest method. It only requires a single command and works consistently for all users. System Settings can sometimes fail and won't work for non-admin users.
-
-After moving Boring Notch to your Applications folder, run:
+After moving Boring Notch to Applications, open Terminal, paste this command, and press **Return**:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Boring Notch.app"
@@ -89,13 +87,14 @@ Then open the app normally.
 #### Alternative: System Settings
 
 > [!NOTE]
-> This method doesn't work for all users. If this doesn't work, use the Terminal method above.
+> This method does not work for everyone. If **Open Anyway** is unavailable or does not work, use the Terminal method above.
 
-1. Try to open the app — you'll see a security warning.
-2. Click **OK** to dismiss it.
-3. Open **System Settings** > **Privacy & Security**.
-4. Scroll to the bottom and click **Open Anyway** next to the Boring Notch warning.
-5. Confirm if prompted.
+1. Try to open Boring Notch from **Applications**, then dismiss the security warning.
+2. Open **System Settings** > **Privacy & Security**.
+3. Scroll to **Security** and click **Open Anyway** next to the Boring Notch warning.
+4. Confirm by clicking **Open**.
+
+During setup, choose **Start at Login** if you want Boring Notch to be ready automatically after restarting your Mac. You can change this later in **Settings** > **General**.
 
 ---
 

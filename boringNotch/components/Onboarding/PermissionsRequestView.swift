@@ -12,8 +12,30 @@ struct PermissionsRequestView: View {
     let title: LocalizedStringKey
     let description: LocalizedStringKey
     let privacyNote: LocalizedStringKey?
+    let allowButtonTitle: LocalizedStringKey
+    let skipButtonTitle: LocalizedStringKey
     let onAllow: () -> Void
     let onSkip: () -> Void
+
+    init(
+        icon: Image,
+        title: LocalizedStringKey,
+        description: LocalizedStringKey,
+        privacyNote: LocalizedStringKey?,
+        allowButtonTitle: LocalizedStringKey = "Allow Access",
+        skipButtonTitle: LocalizedStringKey = "Not Now",
+        onAllow: @escaping () -> Void,
+        onSkip: @escaping () -> Void
+    ) {
+        self.icon = icon
+        self.title = title
+        self.description = description
+        self.privacyNote = privacyNote
+        self.allowButtonTitle = allowButtonTitle
+        self.skipButtonTitle = skipButtonTitle
+        self.onAllow = onAllow
+        self.onSkip = onSkip
+    }
 
     var body: some View {
         VStack(spacing: 28) {
@@ -46,9 +68,9 @@ struct PermissionsRequestView: View {
             }
 
             HStack {
-                Button("Not Now") { onSkip() }
+                Button(skipButtonTitle) { onSkip() }
                     .buttonStyle(.bordered)
-                Button("Allow Access") { onAllow() }
+                Button(allowButtonTitle) { onAllow() }
                     .buttonStyle(.borderedProminent)
             }
             .padding(.top, 10)
