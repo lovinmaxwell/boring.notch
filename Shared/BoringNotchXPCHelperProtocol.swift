@@ -61,6 +61,8 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
     func systemMetrics(_ requestedMetrics: Int, with reply: @escaping (Data) -> Void)
     func isAccessibilityAuthorized(with reply: @escaping (Bool) -> Void)
     func migrateLegacyAppBundle(from sourcePath: String, to destinationPath: String, with reply: @escaping (Bool) -> Void)
+    /// Kills this user's orphaned adapters of the host app; takes no input.
+    func terminateOrphanedNowPlayingAdapters(with reply: @escaping (Int) -> Void)
     func requestAccessibilityAuthorization()
     func ensureAccessibilityAuthorization(_ promptIfNeeded: Bool, with reply: @escaping (Bool) -> Void)
     func currentKeyboardBrightness(with reply: @escaping (NSNumber?) -> Void)
