@@ -29,6 +29,8 @@ env:
 jobs:
   prepare:
     name: Prepare nightly metadata
+    # Publishing workflow: only runs in the upstream repository, never in forks.
+    if: github.repository == 'TheBoredTeam/boring.notch'
     runs-on: ubuntu-latest
     permissions:
       contents: read

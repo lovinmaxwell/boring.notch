@@ -25,6 +25,8 @@ env:
 jobs:
   preparation:
     name: Preparation
+    # Publishing workflow: only runs in the upstream repository, never in forks.
+    if: github.repository == 'TheBoredTeam/boring.notch'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.extract_version.outputs.version }}
