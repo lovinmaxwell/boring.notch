@@ -60,6 +60,14 @@ struct ContentView: View {
     @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.hapticStrength) var hapticStrength
     @Default(.menuBarCollisionBehavior) var menuBarCollisionBehavior
+    @Default(.useCustomBorderColor) var useCustomBorderColor
+    @Default(.customBorderColorData) var customBorderColorData
+    @Default(.notchBorderWidth) var notchBorderWidth
+    @Default(.cornerRadiusScaling) var cornerRadiusScaling
+
+    /// Delayed mirror of notchState == .closed so the border's shoulder curves only
+    /// appear after the close spring animation has mostly finished.
+    @State private var notchVisuallyClosedForCurves: Bool = true
 
     private var isMenuBarCollisionActive: Bool {
         vm.notchState == .closed
@@ -558,6 +566,36 @@ struct ContentView: View {
                             MuteIndicatorEdges(isNotchClosed: vm.notchState == .closed, shape: currentNotchShape)
                         }
                     }
+                    .overlay {
+                        if useCustomBorderColor {
+                            let borderStyle = StrokeStyle(
+                                lineWidth: CGFloat(notchBorderWidth),
+                                lineCap: .round,
+                                lineJoin: .round
+                            )
+                            // Non-notch displays (external monitors) have no physical camera cutout,
+                            // so the upper shoulder curves should never appear regardless of state.
+                            let screenHasNotch = vm.screenUUID
+                                .flatMap { NSScreen.screen(withUUID: $0) }
+                                .map { $0.safeAreaInsets.top > 0 } ?? false
+                            let showUpperCurves = cornerRadiusScaling || (screenHasNotch && notchVisuallyClosedForCurves)
+                            ZStack {
+                                NotchBorderShape(
+                                    topCornerRadius: topCornerRadius,
+                                    bottomCornerRadius: currentBottomCornerRadius,
+                                    topInset: showUpperCurves ? topCornerRadius : 0
+                                )
+                                .stroke(Color.effectiveBorder, style: borderStyle)
+
+                                if showUpperCurves {
+                                    NotchUpperCurvesShape(topCornerRadius: topCornerRadius)
+                                        .stroke(Color.effectiveBorder, style: borderStyle)
+                                }
+                            }
+                            // Offset the border 0.6pt outside the notch on every side.
+                            .padding(-0.6)
+                        }
+                    }
                     .shadow(
                         color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
                             ? .black.opacity(0.7) : .clear, radius: 6
@@ -648,6 +686,13 @@ struct ContentView: View {
                     .onChange(of: vm.notchState) { _, state in
                         if state == .open {
                             FloatingDropTargetController.shared.notchDidOpen()
+                            notchVisuallyClosedForCurves = false
+                        } else {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                                if vm.notchState == .closed {
+                                    notchVisuallyClosedForCurves = true
+                                }
+                            }
                         }
                     }
                     // A new notification always takes the front of the stack,

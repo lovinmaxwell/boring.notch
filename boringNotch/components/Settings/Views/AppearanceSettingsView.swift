@@ -23,10 +23,15 @@ struct AppearanceSettingsView: View {
     @Default(.glassLipThickness) private var glassLipThickness
     @State private var customAccentColor: Color = .accentColor
     @State private var selectedPresetColor: PresetAccentColor?
+    @Default(.useCustomBorderColor) private var useCustomBorderColor
+    @Default(.notchBorderWidth) private var notchBorderWidth
+    @State private var customBorderColor: Color = .accentColor
+    @State private var selectedBorderPresetColor: PresetAccentColor?
 
     var body: some View {
         Form {
             accentColorSection
+            notchBorderSection
             notchChromeSection
             #if DEBUG
                 if notchFinish == .liquidGlass {
@@ -151,6 +156,109 @@ struct AppearanceSettingsView: View {
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(.secondary)
                 .font(.caption)
+        }
+    }
+
+    private var notchBorderSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 16) {
+                Picker("Border color", selection: $useCustomBorderColor) {
+                    Text("Off").tag(false)
+                    Text("Custom").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .settingsSearchAnchor(SearchKey.notchBorder)
+
+                if useCustomBorderColor {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Color Presets")
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.secondary)
+
+                        HStack(spacing: 12) {
+                            ForEach(PresetAccentColor.allCases) { preset in
+                                AccentCircleButton(
+                                    isSelected: selectedBorderPresetColor == preset,
+                                    color: preset.color,
+                                    isMulticolor: false
+                                ) {
+                                    selectedBorderPresetColor = preset
+                                    customBorderColor = preset.color
+                                    saveCustomBorderColor(preset.color)
+                                }
+                            }
+                            Spacer()
+                        }
+
+                        Divider()
+                            .padding(.vertical, 4)
+
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Pick a Color")
+                                    .font(.body)
+                                Text("Choose any color")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            ColorPicker(selection: Binding(
+                                get: { customBorderColor },
+                                set: { newColor in
+                                    customBorderColor = newColor
+                                    selectedBorderPresetColor = nil
+                                    saveCustomBorderColor(newColor)
+                                }
+                            ), supportsOpacity: true) {
+                                ZStack {
+                                    Circle()
+                                        .fill(customBorderColor)
+                                        .frame(width: 32, height: 32)
+                                    if selectedBorderPresetColor == nil {
+                                        Circle()
+                                            .strokeBorder(.primary.opacity(0.3), lineWidth: 2)
+                                            .frame(width: 32, height: 32)
+                                    }
+                                }
+                            }
+                            .labelsHidden()
+                        }
+                        .settingsSearchAnchor(SearchKey.notchBorderColor)
+
+                        Divider()
+                            .padding(.vertical, 4)
+
+                        HStack {
+                            Text("Border width")
+                                .font(.body)
+                            Spacer()
+                            Slider(value: $notchBorderWidth, in: 0.25...2.0, step: 0.25)
+                                .frame(width: 160)
+                            Text(String(format: "%.2f pt", notchBorderWidth))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .frame(width: 50, alignment: .trailing)
+                        }
+                        .settingsSearchAnchor(SearchKey.notchBorderWidth)
+                        .onAppear {
+                            let snapped = (notchBorderWidth / 0.25).rounded() * 0.25
+                            notchBorderWidth = min(max(snapped, 0.25), 2.0)
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+        } header: {
+            Text("Notch border")
+        } footer: {
+            Text("Draw a colored outline around the notch shape.")
+                .multilineTextAlignment(.trailing)
+                .foregroundStyle(.secondary)
+                .font(.caption)
+        }
+        .onAppear {
+            loadCustomBorderColor()
         }
     }
 
@@ -362,6 +470,22 @@ struct AppearanceSettingsView: View {
         }
     }
 
+    private func saveCustomBorderColor(_ color: Color) {
+        let nsColor = NSColor(color)
+        if let colorData = try? NSKeyedArchiver.archivedData(withRootObject: nsColor, requiringSecureCoding: false) {
+            Defaults[.customBorderColorData] = colorData
+        }
+    }
+
+    private func loadCustomBorderColor() {
+        guard let colorData = Defaults[.customBorderColorData],
+              let nsColor = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: colorData)
+        else { return }
+        let color = Color(nsColor: nsColor)
+        customBorderColor = color
+        selectedBorderPresetColor = PresetAccentColor.allCases.first { colorsAreEqual(color, $0.color) }
+    }
+
     private func colorsAreEqual(_ color1: Color, _ color2: Color) -> Bool {
         let nsColor1 = NSColor(color1).usingColorSpace(.sRGB) ?? NSColor(color1)
         let nsColor2 = NSColor(color2).usingColorSpace(.sRGB) ?? NSColor(color2)
@@ -426,6 +550,9 @@ private struct DynamicGlassPreviewBackdrop: View {
 extension AppearanceSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case accentColor
+        case notchBorder
+        case notchBorderColor
+        case notchBorderWidth
         case alwaysShowTabs
         case settingsIcon
         case idleFace
@@ -435,6 +562,9 @@ extension AppearanceSettingsView {
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .accentColor: .init("Accent color", section: "Accent color")
+            case .notchBorder: .init("Border color", section: "Notch border", keywords: ["Outline"])
+            case .notchBorderColor: .init("Pick a Color", section: "Notch border", keywords: ["Border color", "Outline"], revealedBy: .notchBorder)
+            case .notchBorderWidth: .init("Border width", section: "Notch border", keywords: ["Outline"], revealedBy: .notchBorder)
             case .alwaysShowTabs: .init("Always show tabs", section: "Notch chrome")
             case .settingsIcon: .init("Show settings icon in notch", section: "Notch chrome")
             case .idleFace: .init("Show cool face animation while inactive", section: "Idle state")
