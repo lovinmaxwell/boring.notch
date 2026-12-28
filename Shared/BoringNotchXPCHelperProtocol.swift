@@ -12,6 +12,20 @@ enum BoringNotchAppBundleNames {
     static let current = "Boring Notch.app"
 }
 
+/// Read-only hardware readings for the Stats tab that the sandboxed app cannot
+/// take itself (SMC needs an IOKit user client).
+struct BNSystemMetricSelection: OptionSet, Sendable {
+    let rawValue: Int
+
+    static let gpu = BNSystemMetricSelection(rawValue: 1 << 0)
+    static let cpuTemperature = BNSystemMetricSelection(rawValue: 1 << 1)
+}
+
+struct BNSystemMetricPayload: Codable, Sendable, Equatable {
+    let gpuUsagePercent: Double?
+    let cpuTemperatureCelsius: Double?
+}
+
 @objc protocol BoringNotchXPCHelperLunarListener {
     func lunarEventDidUpdate(_ event: BNLunarBrightnessEvent)
     func lunarStreamDidStop(_ reason: String?)
@@ -44,6 +58,7 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
 
 @objc protocol BoringNotchXPCHelperProtocol {
     func readMenuBar(on display: CGRect, menuOwner: Int32, with reply: @escaping (_ items: [NSNumber]?, _ overflow: [NSNumber]?, _ menus: [NSNumber]) -> Void)
+    func systemMetrics(_ requestedMetrics: Int, with reply: @escaping (Data) -> Void)
     func isAccessibilityAuthorized(with reply: @escaping (Bool) -> Void)
     func migrateLegacyAppBundle(from sourcePath: String, to destinationPath: String, with reply: @escaping (Bool) -> Void)
     func requestAccessibilityAuthorization()

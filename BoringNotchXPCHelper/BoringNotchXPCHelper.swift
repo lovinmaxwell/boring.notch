@@ -29,6 +29,15 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         super.init()
     }
 
+    // MARK: - System Metrics
+
+    @objc func systemMetrics(_ requestedMetrics: Int, with reply: @escaping (Data) -> Void) {
+        let metrics = SystemMetricSampler.sample(
+            requesting: BNSystemMetricSelection(rawValue: requestedMetrics)
+        )
+        reply((try? JSONEncoder().encode(metrics)) ?? Data())
+    }
+
     deinit {
         var processToTerminate: Process?
         var taskToCancel: Task<Void, Never>?
@@ -582,6 +591,53 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
             }
             return nil
         }()
+    }
+}
+
+// MARK: - System Metrics
+
+// GPU sampling and the SMC temperature keys are adapted from Stats by
+// Serhiy Mytrovtsiy: https://github.com/exelban/stats (MIT License).
+// Everything here only reads: IORegistry properties and SMC read commands.
+private enum SystemMetricSampler {
+    static func sample(requesting selection: BNSystemMetricSelection) -> BNSystemMetricPayload {
+        BNSystemMetricPayload(
+            gpuUsagePercent: selection.contains(.gpu) ? gpuUsagePercent() : nil,
+            cpuTemperatureCelsius: selection.contains(.cpuTemperature)
+                ? SMCReadOnly.shared.averageCPUTemperature()
+                : nil
+        )
+    }
+
+    private static func gpuUsagePercent() -> Double? {
+        var iterator: io_iterator_t = 0
+        let result = IOServiceGetMatchingServices(
+            kIOMainPortDefault,
+            IOServiceMatching("IOAccelerator"),
+            &iterator
+        )
+        guard result == KERN_SUCCESS else { return nil }
+        defer { IOObjectRelease(iterator) }
+
+        var values: [Double] = []
+
+        while case let entry = IOIteratorNext(iterator), entry != 0 {
+            defer { IOObjectRelease(entry) }
+
+            guard
+                let statistics = IORegistryEntryCreateCFProperty(
+                    entry,
+                    "PerformanceStatistics" as CFString,
+                    kCFAllocatorDefault,
+                    0
+                )?.takeRetainedValue() as? [String: Any],
+                let usage = statistics["Device Utilization %"] as? NSNumber
+                    ?? statistics["GPU Activity(%)"] as? NSNumber
+            else { continue }
+            values.append(usage.doubleValue)
+        }
+
+        return values.max().map { min(max($0, 0), 100) }
     }
 }
 

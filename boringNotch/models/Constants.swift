@@ -605,6 +605,9 @@ extension Defaults.Keys {
 
     // MARK: System stats
     static let systemStatsEnabled = Key<Bool>("systemStatsEnabled", default: false)
+    /// Optional Stats tab gauges read through the XPC helper.
+    static let systemStatsShowGPU = Key<Bool>("systemStatsShowGPU", default: false)
+    static let systemStatsShowCPUTemperature = Key<Bool>("systemStatsShowCPUTemperature", default: false)
     static let showWeather = Key<Bool>("showWeather", default: false)
     static let hideCompletedReminders = Key<Bool>("hideCompletedReminders", default: true)
     static let sliderColor = Key<SliderColorEnum>(
