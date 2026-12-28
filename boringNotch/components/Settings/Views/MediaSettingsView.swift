@@ -233,6 +233,13 @@ struct MediaSettingsView: View {
                     }
                 }
                 .settingsSearchAnchor(SearchKey.lyrics)
+                Defaults.Toggle(key: .showLiveLyrics) {
+                    HStack {
+                        Text("Show flowing lyrics below artist name")
+                        customBadge(text: "Beta")
+                    }
+                }
+                .settingsSearchAnchor(SearchKey.liveLyrics)
                 Defaults.Toggle(key: .showRemainingTime) {
                     Text("Show remaining time instead of duration")
                 }
@@ -403,6 +410,7 @@ extension MediaSettingsView {
         case inactivityTimeout
         case fullScreenBehavior
         case lyrics
+        case liveLyrics
         case remainingTime
         case coloredSpectrogram
         case realtimeWaveform
@@ -425,6 +433,8 @@ extension MediaSettingsView {
                 .init("Media inactivity timeout", section: "Media playback live activity")
             case .fullScreenBehavior: .init("Full screen behavior", section: "Media playback live activity")
             case .lyrics: .init("Show lyrics below artist name", section: "Media controls")
+            case .liveLyrics:
+                .init("Show flowing lyrics below artist name", section: "Media controls", keywords: ["Karaoke"])
             case .remainingTime: .init("Show remaining time instead of duration", section: "Media controls")
             case .coloredSpectrogram: .init("Colored spectrogram", section: "Player appearance")
             case .realtimeWaveform: .init("Real-time audio waveform", section: "Player appearance")

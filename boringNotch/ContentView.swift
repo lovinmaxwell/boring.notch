@@ -1659,6 +1659,7 @@ extension ContentView {
               coordinator.currentView != .dailyPlanning,
               !vm.isHoveringCalendar,
               !vm.isHoveringTodos,
+              !vm.isHoveringLyrics,
               !vm.isScrollGestureActive else { return }
 
         withAnimation(animationSpring) {
@@ -1704,7 +1705,8 @@ extension ContentView {
         feedback: CGFloat,
         action: () -> Void
     ) {
-        guard isHorizontalMediaGestureContext else {
+        // Scrolling the lyrics strip must not skip the track.
+        guard isHorizontalMediaGestureContext, !vm.isHoveringLyrics else {
             resetHorizontalMediaGesture()
             return
         }

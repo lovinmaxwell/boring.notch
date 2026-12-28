@@ -32,6 +32,8 @@ final class BoringViewModel: NSObject, ObservableObject {
     @Published var shelfOpenedByDrag: Bool = false
     @Published var isHoveringCalendar: Bool = false
     @Published var isHoveringTodos: Bool = false
+    /// Scrolling untimed lyrics must not count as a swipe on the notch.
+    @Published var isHoveringLyrics: Bool = false
     /// Keeps the open notch alive while a popover is showing.
     @Published var isPopoverActive: Bool = false
     @Published private(set) var isScrollGestureActive: Bool = false

@@ -64,6 +64,8 @@ final class MusicManager: ObservableObject {
     private static let maxRuntimeRecoveryDelay: Duration = .seconds(60)
 
     private var controllerCancellables = Set<AnyCancellable>()
+    /// Kept apart from controllerCancellables, which is cleared on every controller switch.
+    private var lyricsSettingCancellable: AnyCancellable?
     private var averageColorTask: Task<Void, Never>?
     /// Position requested by the last seek; players keep reporting the old position for a moment afterwards.
     private var pendingSeek: (target: TimeInterval, requestedAt: Date)?
@@ -140,6 +142,7 @@ final class MusicManager: ObservableObject {
     init() {
         Self.migrateMediaControllerPreferenceIfNeeded()
         preferredMediaController = Defaults[.mediaController]
+        observeLyricsSetting()
 
         if preferredMediaController == .nowPlaying {
             activateFallback()
@@ -209,6 +212,8 @@ final class MusicManager: ObservableObject {
         controllerCancellables.removeAll()
         explicitContentLookupTask?.cancel()
         explicitContentLookupTask = nil
+        lyricsSettingCancellable?.cancel()
+        lyricsSettingCancellable = nil
         flipWorkItem?.cancel()
         transitionWorkItem?.cancel()
         (activeController as? any NowPlayingRuntimeControlling)?.stopRuntimeStream()
@@ -796,6 +801,24 @@ final class MusicManager: ObservableObject {
     }
 
     // MARK: - Lyrics
+    /// Lyrics are otherwise fetched only on track change, so a setting turned
+    /// on mid-song would show nothing until the next track.
+    private func observeLyricsSetting() {
+        lyricsSettingCancellable = Defaults.publisher(keys: .enableLyrics, .showLiveLyrics, options: [])
+            .sink { [weak self] _ in
+                Task { @MainActor in
+                    guard let self, !self.isDestroyed else { return }
+                    self.fetchLyricsIfAvailable(
+                        bundleIdentifier: self.bundleIdentifier,
+                        title: self.songTitle,
+                        artist: self.artistName,
+                        album: self.album,
+                        duration: self.songDuration
+                    )
+                }
+            }
+    }
+
     private func fetchLyricsIfAvailable(
         bundleIdentifier: String?,
         title: String,
@@ -803,7 +826,8 @@ final class MusicManager: ObservableObject {
         album: String,
         duration: TimeInterval
     ) {
-        guard Defaults[.enableLyrics] || Defaults[.showClosedNotchLyrics], !title.isEmpty else {
+        guard Defaults[.enableLyrics] || Defaults[.showClosedNotchLyrics] || Defaults[.showLiveLyrics],
+              !title.isEmpty else {
             Task { @MainActor in
                 lyricsService.clearLyrics()
             }
