@@ -284,7 +284,8 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         newPlaybackState.title = payload.title ?? (diff ? self.playbackState.title : "")
         newPlaybackState.artist = payload.artist ?? (diff ? self.playbackState.artist : "")
         newPlaybackState.album = payload.album ?? (diff ? self.playbackState.album : "")
-        newPlaybackState.duration = payload.duration ?? (diff ? self.playbackState.duration : 0)
+        newPlaybackState.duration = payload.durationMicros.map { $0 / 1_000_000 }
+            ?? (diff ? self.playbackState.duration : 0)
 
         newPlaybackState.updatePosition(from: payload, isDiff: diff, previous: self.playbackState)
 

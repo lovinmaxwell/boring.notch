@@ -115,6 +115,10 @@ struct MediaSettingsView: View {
                         Text("Smooth").tag(0.1)
                     }
                 }
+                Defaults.Toggle(key: .showClosedNotchLyrics) {
+                    Text("Show lyrics in closed notch")
+                }
+                .disabled(!coordinator.musicLiveActivityEnabled)
                 Toggle("Show sneak peek on playback changes", isOn: $enableSneakPeek)
                     .settingsSearchAnchor(SearchKey.sneakPeek)
                 Picker("Sneak Peek Style", selection: $sneakPeekStyles) {

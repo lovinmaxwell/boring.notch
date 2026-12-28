@@ -803,7 +803,7 @@ final class MusicManager: ObservableObject {
         album: String,
         duration: TimeInterval
     ) {
-        guard Defaults[.enableLyrics], !title.isEmpty else {
+        guard Defaults[.enableLyrics] || Defaults[.showClosedNotchLyrics], !title.isEmpty else {
             Task { @MainActor in
                 lyricsService.clearLyrics()
             }

@@ -34,6 +34,7 @@ struct ContentView: View {
     /// The notch opened by itself for a notification (notificationAutoExpand)
     /// and should close again when that notification is gone.
     @State private var isNotificationAutoOpened = false
+    @State private var hasLyricsBelowNotch = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
 
     @State private var gestureProgress: CGFloat = .zero
@@ -706,6 +707,7 @@ struct ContentView: View {
                                   MusicLiveActivity()
                                       .frame(alignment: .center)
                                       .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.18 : 1.0)
+                                      .closedNotchLyrics(isBelowNotch: $hasLyricsBelowNotch)
                               case .pomodoro:
                                   PomodoroLiveActivity()
                               }
@@ -1192,6 +1194,11 @@ extension ContentView {
         }
     }
 
+    private var isPointerBelowNotch: Bool {
+        guard let screenFrame = getScreenFrame(vm.screenUUID) else { return false }
+        return NSEvent.mouseLocation.y < screenFrame.maxY - displayClosedNotchHeight
+    }
+
     private func handleHover(_ hovering: Bool) {
         if coordinator.firstLaunch { return }
         hoverTask?.cancel()
@@ -1235,6 +1242,10 @@ extension ContentView {
 
             hoverTask = Task {
                 try? await Task.sleep(for: .seconds(Defaults[.minimumHoverDuration]))
+                // Lyrics cover the top of other windows. Pointing there is no reason to open the notch.
+                while !Task.isCancelled, hasLyricsBelowNotch, isPointerBelowNotch {
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
                 guard !Task.isCancelled else { return }
 
                 await MainActor.run {
