@@ -269,8 +269,8 @@ struct MusicControlsView: View {
             (id: slot == .none ? "none-\(index)" : slot.rawValue, slot: slot)
         }
         return HStack(spacing: 6) {
-            ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
-                slotView(for: slot)
+            ForEach(slots, id: \.id) { item in
+                slotView(for: item.slot)
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)
