@@ -26,6 +26,7 @@ struct Strings {
     static let showInFinder = String(localized: "Show in Finder", comment: "Context menu item: Show in Finder")
     static let quickLook = String(localized: "Quick Look", comment: "Context menu item: Quick Look")
     static let share = String(localized: "Share…", comment: "Context menu item: Share…")
+    static let summarizePDF = String(localized: "Summarize PDF with Apple Intelligence", comment: "Context menu item: Summarize PDF with Apple Intelligence")
     static let imageActions = String(localized: "Image Actions", comment: "Context menu item: Image Actions")
     static let removeBackground = String(localized: "Remove Background", comment: "Context menu item: Remove Background")
     static let convertImage = String(localized: "Convert Image…", comment: "Context menu item: Convert Image…")
@@ -42,6 +43,7 @@ enum ContextMenuAction: String {
     case quickLook
     case open
     case share
+    case summarizePDF
     case rename
     case showInFinder
     case copyPath
@@ -181,6 +183,11 @@ static func present(
 
     menu.addItem(NSMenuItem.separator())
     addMenuItem(title: Strings.share, contextAction: .share)
+
+    if AppleIntelligencePDFSummaryState.isEnabled,
+       selectedFileURLs.contains(where: AppleIntelligencePDFDropHandler.isPDF) {
+        addMenuItem(title: Strings.summarizePDF, contextAction: .summarizePDF)
+    }
 
     // Add image processing options for image files grouped under "Image Actions"
     let imageURLs = selectedFileURLs.filter { ImageProcessingService.shared.isImageFile($0) }
@@ -384,6 +391,11 @@ private final class MenuActionTarget: NSObject {
 
         case .share?:
             onShare(view)
+
+        case .summarizePDF?:
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            BoringViewCoordinator.shared.currentView = .shelf
+            AppleIntelligencePDFSummaryState.shared.summarize(selected.compactMap(\.fileURL))
 
         case .rename?:
             let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)

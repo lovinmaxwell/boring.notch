@@ -17,6 +17,7 @@ struct ShelfSettingsView: View {
     @Default(.floatingDropTarget) var floatingDropTarget: Bool
     @Default(.floatingDropTargetShakeTrigger) var floatingDropTargetShakeTrigger: Bool
     @Default(.floatingDropTargetShakeSensitivity) var floatingDropTargetShakeSensitivity
+    @Default(.appleIntelligencePDFSummary) var appleIntelligencePDFSummary: Bool
     @StateObject private var quickShareService = QuickShareService.shared
 
     private var selectedProvider: QuickShareProvider? {
@@ -90,6 +91,38 @@ struct ShelfSettingsView: View {
                 Text("Drop target")
             } footer: {
                 Text("Shows a target beside the pointer while dragging files or text. Dropped items are added to the shelf, and the target closes when the pointer leaves.")
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+            }
+            .disabled(!boringShelf)
+
+            Section {
+                Defaults.Toggle(key: .appleIntelligencePDFSummary) {
+                    Text("Summarize PDFs with Apple Intelligence")
+                }
+                .disabled(!PDFAppleIntelligenceSummaryService.isSupportedOS)
+                .onChange(of: appleIntelligencePDFSummary) { _, enabled in
+                    if !enabled { AppleIntelligencePDFSummaryState.shared.dismiss() }
+                }
+                .settingsSearchAnchor(SearchKey.appleIntelligencePDFSummary)
+                if appleIntelligencePDFSummary,
+                   PDFAppleIntelligenceSummaryService.isSupportedOS,
+                   let reason = PDFAppleIntelligenceSummaryService.unavailabilityReason() {
+                    Text(reason)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Apple Intelligence")
+            } footer: {
+                Group {
+                    if PDFAppleIntelligenceSummaryService.isSupportedOS {
+                        Text("Adds a shelf tile and a context-menu item that summarize PDFs, with follow-up questions. Text is processed by the on-device model and never leaves your Mac.")
+                    } else {
+                        Text("Requires macOS 26 or later with Apple Intelligence.")
+                    }
+                }
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(.secondary)
                     .font(.caption)
@@ -172,6 +205,7 @@ extension ShelfSettingsView {
         case copyOnDrag
         case removeAfterDragging
         case newerItemsInFront
+        case appleIntelligencePDFSummary
         case quickShareService
 
         static let tab = SettingsTab.shelf
@@ -184,6 +218,11 @@ extension ShelfSettingsView {
             case .copyOnDrag: .init("Copy items on drag", section: "General")
             case .removeAfterDragging: .init("Remove from shelf after dragging", section: "General")
             case .newerItemsInFront: .init("Keep newer shelf items in front", section: "General")
+            case .appleIntelligencePDFSummary: .init(
+                "Summarize PDFs with Apple Intelligence",
+                section: "Apple Intelligence",
+                keywords: ["PDF", "summary", "AI"]
+            )
             case .quickShareService: .init("Quick Share Service", section: "Quick Share")
             }
         }

@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DFCFB33B3D004B791E51C169 /* AppleIntelligencePDFSummaryOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49077A3C595FF0E99B73F2 /* AppleIntelligencePDFSummaryOverlay.swift */; };
+		E5EF874BDAD9BC9B81D0BF68 /* AppleIntelligencePDFDropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCECB1F9C1715AAB7537892E /* AppleIntelligencePDFDropView.swift */; };
+		D1B4721C2F75D3E0884788B5 /* PDFAppleIntelligenceSummaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A68F2D255862FA5CDC4CF93 /* PDFAppleIntelligenceSummaryService.swift */; };
 		BEDF600E072972BC56964080 /* EyeBreakReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06BC3DB0C2B01A8F433EFD9C /* EyeBreakReminderManager.swift */; };
 		D4265313F3B74F5DDC77960E /* ScreenTimeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E747BF38587C112BB6DE9333 /* ScreenTimeModels.swift */; };
 		B0774522EC20CBD2DDABC825 /* ScreenTimeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D89C209296CA30C24E15F76 /* ScreenTimeManager.swift */; };
@@ -277,6 +280,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8E49077A3C595FF0E99B73F2 /* AppleIntelligencePDFSummaryOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligencePDFSummaryOverlay.swift; sourceTree = "<group>"; };
+		DCECB1F9C1715AAB7537892E /* AppleIntelligencePDFDropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligencePDFDropView.swift; sourceTree = "<group>"; };
+		6A68F2D255862FA5CDC4CF93 /* PDFAppleIntelligenceSummaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFAppleIntelligenceSummaryService.swift; sourceTree = "<group>"; };
 		06BC3DB0C2B01A8F433EFD9C /* EyeBreakReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EyeBreakReminderManager.swift; sourceTree = "<group>"; };
 		E747BF38587C112BB6DE9333 /* ScreenTimeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTimeModels.swift; sourceTree = "<group>"; };
 		7D89C209296CA30C24E15F76 /* ScreenTimeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTimeManager.swift; sourceTree = "<group>"; };
@@ -695,6 +701,7 @@
 		1113ABBF2E80E27000EC13B2 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				6A68F2D255862FA5CDC4CF93 /* PDFAppleIntelligenceSummaryService.swift */,
 				273F91E8543AAA29018A8753 /* FloatingDropTargetPlacement.swift */,
 				EADD43669770081AAAC9C527 /* FloatingDropTargetController.swift */,
 				1194E87B2EA19E09009C82D6 /* ImageProcessingService.swift */,
@@ -724,6 +731,8 @@
 		1113ABC42E80E27000EC13B2 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				8E49077A3C595FF0E99B73F2 /* AppleIntelligencePDFSummaryOverlay.swift */,
+				DCECB1F9C1715AAB7537892E /* AppleIntelligencePDFDropView.swift */,
 				5BF6E1B1BB840140D27877B2 /* ShelfDropWell.swift */,
 				ABFB0F46C5F4B65BC2C96502 /* FloatingDropTargetPanel.swift */,
 				11F747CD2EC75CEA00F841DB /* DragPreviewView.swift */,
@@ -1375,6 +1384,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DFCFB33B3D004B791E51C169 /* AppleIntelligencePDFSummaryOverlay.swift in Sources */,
+				E5EF874BDAD9BC9B81D0BF68 /* AppleIntelligencePDFDropView.swift in Sources */,
+				D1B4721C2F75D3E0884788B5 /* PDFAppleIntelligenceSummaryService.swift in Sources */,
 				BEDF600E072972BC56964080 /* EyeBreakReminderManager.swift in Sources */,
 				D4265313F3B74F5DDC77960E /* ScreenTimeModels.swift in Sources */,
 				B0774522EC20CBD2DDABC825 /* ScreenTimeManager.swift in Sources */,

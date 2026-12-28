@@ -20,6 +20,7 @@ struct ContentView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var codexActivityManager = CodexActivityManager.shared
+    @ObservedObject var pdfSummaryState = AppleIntelligencePDFSummaryState.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var networkModel = NetworkStatusViewModel.shared
     @ObservedObject var recordingManager = ScreenRecordingManager.shared
@@ -741,6 +742,14 @@ struct ContentView: View {
                 vm.notchSize = notchOpenSize(for: coordinator.currentView)
             }
         }
+        .onChange(of: pdfSummaryState.isPresented) { _, _ in
+            // The PDF summary replaces the shelf at a taller size.
+            if vm.notchState == .open {
+                withAnimation(animationSpring) {
+                    vm.notchSize = notchOpenSize(for: coordinator.currentView)
+                }
+            }
+        }
         .onChange(of: codexActivityManager.activeActivityCount) { _, count in
             if count > 0 { activityIndex = 0 }
         }
@@ -959,6 +968,11 @@ struct ContentView: View {
                         EyeBreakExpandedView(banner: eyeBreak)
                     } else if codexActivityManager.isShowingDetails && coordinator.currentView == .music {
                         CodexActivityDetailsView()
+                    } else if pdfSummaryState.isPresented && coordinator.currentView == .shelf {
+                        AppleIntelligencePDFSummaryOverlay()
+                            .padding(.horizontal, 8)
+                            .padding(.bottom, 12)
+                            .transition(.opacity.combined(with: .move(edge: .trailing)))
                     } else if Defaults[.compactMode] && !vm.shelfOpenedByDrag {
                         // Player only — no tab switching, so currentView is
                         // ignored here rather than offering a shelf the

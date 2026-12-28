@@ -35,6 +35,9 @@ var openNotchSize: CGSize {
 /// Codex conversation details (PR 1724) replace the player and need more height.
 let codexOpenNotchSize: CGSize = .init(width: 640, height: 320)
 
+/// The Apple Intelligence PDF summary (PR 1145) replaces the shelf and needs more height.
+let pdfSummaryOpenNotchHeight: CGFloat = 340
+
 /// The stacked-days calendar layout (PR 1528) needs a taller open notch on the calendar tab.
 let calendarDayStackHeight: CGFloat = 310
 
@@ -53,6 +56,8 @@ func notchOpenSize(for view: NotchViews) -> CGSize {
         return BoringViewCoordinator.shared.notesLayoutState.preferredSize
     case .music where CodexActivityManager.shared.isShowingDetails:
         return .init(width: openNotchSize.width, height: max(openNotchSize.height, codexOpenNotchSize.height))
+    case .shelf where AppleIntelligencePDFSummaryState.shared.isPresented:
+        return .init(width: openNotchSize.width, height: max(openNotchSize.height, pdfSummaryOpenNotchHeight))
     default:
         return openNotchSize
     }

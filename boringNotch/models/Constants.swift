@@ -712,6 +712,8 @@ extension Defaults.Keys {
     static let expandedDragDetection = Key<Bool>("expandedDragDetection", default: true)
     static let expandedDragDetectionHeight = Key<Double>("expandedDragDetectionHeight", default: Double(openNotchSize.height))
     static let reverseShelfOrdering = Key<Bool>("reverseShelfOrdering", default: false)
+    /// Shelf tile and context-menu item that summarize PDFs with on-device Apple Intelligence (macOS 26+).
+    static let appleIntelligencePDFSummary = Key<Bool>("appleIntelligencePDFSummary", default: false)
     // Keep the stored key names for compatibility with existing preferences.
     static let floatingDropTarget = Key<Bool>("floatingShelf", default: true)
     static let floatingDropTargetShakeTrigger = Key<Bool>("floatingShelfShakeTrigger", default: true)
