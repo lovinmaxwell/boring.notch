@@ -214,7 +214,7 @@ final class BoringViewCoordinator: ObservableObject {
                 Task { @MainActor in
                     guard let self = self else { return }
                     if !change.newValue && self.currentView == .stats {
-                        self.currentView = .home
+                        self.currentView = self.resolveDefaultView()
                     }
                 }
             }
@@ -233,7 +233,7 @@ final class BoringViewCoordinator: ObservableObject {
 
         // Clipboard history and the Pomodoro timer: drop off their tab the moment the
         // feature is switched off.
-        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .systemStatsEnabled] {
+        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro] {
             Defaults.publisher(key)
                 .sink { [weak self] _ in
                     Task { @MainActor in self?.normalizeCurrentViewIfNeeded() }
