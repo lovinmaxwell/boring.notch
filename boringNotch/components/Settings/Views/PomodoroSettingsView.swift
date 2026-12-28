@@ -19,9 +19,11 @@ struct PomodoroSettingsView: View {
                 Defaults.Toggle(key: .enablePomodoro) {
                     Text("Enable focus timer")
                 }
+                .settingsSearchAnchor(SearchKey.enableTimer)
                 Defaults.Toggle(key: .pomodoroShowInClosedNotch) {
                     Text("Show countdown in closed notch")
                 }
+                .settingsSearchAnchor(SearchKey.closedNotchCountdown)
                 .disabled(!enablePomodoro)
             } header: {
                 Text("General")
@@ -37,6 +39,7 @@ struct PomodoroSettingsView: View {
                 Stepper(value: $focusMinutes, in: 1...120) {
                     Text("Focus: \(focusMinutes) min", comment: "Focus session length in minutes.")
                 }
+                .settingsSearchAnchor(SearchKey.durations)
                 Stepper(value: $shortBreakMinutes, in: 1...60) {
                     Text("Short break: \(shortBreakMinutes) min", comment: "Short break length in minutes.")
                 }
@@ -54,6 +57,7 @@ struct PomodoroSettingsView: View {
                 Defaults.Toggle(key: .pomodoroAutoStartNext) {
                     Text("Automatically start the next phase")
                 }
+                .settingsSearchAnchor(SearchKey.autoStart)
                 Defaults.Toggle(key: .pomodoroPlaySound) {
                     Text("Play a sound when a phase ends")
                 }
@@ -64,5 +68,25 @@ struct PomodoroSettingsView: View {
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Timer")
+    }
+}
+
+extension PomodoroSettingsView {
+    enum SearchKey: String, SettingsSearchKey {
+        case enableTimer
+        case closedNotchCountdown
+        case durations
+        case autoStart
+
+        static let tab = SettingsTab.timer
+
+        var definition: SettingsSearchDefinition<Self> {
+            switch self {
+            case .enableTimer: .init("Enable focus timer", section: "General")
+            case .closedNotchCountdown: .init("Show countdown in closed notch", section: "General")
+            case .durations: .init("Focus duration", section: "Durations")
+            case .autoStart: .init("Automatically start the next phase", section: "Behavior")
+            }
+        }
     }
 }

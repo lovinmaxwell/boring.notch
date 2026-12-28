@@ -74,7 +74,7 @@ extension SettingsTab {
         case .media: MediaSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
-        case .timer: []
+        case .timer: PomodoroSettingsView.SearchKey.entries
         case .mirror: WebcamSettingsView.SearchKey.entries
         case .battery: BatterySettingsView.SearchKey.entries
         case .osd: OSDSettings.SearchKey.entries
