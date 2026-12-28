@@ -174,10 +174,10 @@ struct CompactHomeView: View {
             max(slotLimit, MusicControlButton.minSlotCount),
             MusicControlButton.maxSlotCount
         )
-        return slotConfig
+        return Array(slotConfig
             .padded(to: sanitizedLimit, filler: .none)
-            .prefix(sanitizedLimit)
-            .map { $0 }
+            .prefix(sanitizedLimit))
+            .hidingFavorite(unless: musicManager.canFavoriteTrack)
     }
 
     private var transport: some View {

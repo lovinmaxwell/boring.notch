@@ -282,14 +282,14 @@ struct MusicControlsView: View {
             MusicControlButton.maxSlotCount
         )
         let padded = slotConfig.padded(to: sanitizedLimit, filler: .none)
-        let result = Array(padded.prefix(sanitizedLimit))
+        var result = Array(padded.prefix(sanitizedLimit))
         // If calendar and camera are both visible alongside music, hide the edge slots
         let shouldHideEdges = Defaults[.showCalendar] && Defaults[.showMirror] && vm.camera.cameraAvailable && vm.camera.isSessionRunning
         if shouldHideEdges && result.count >= 5 {
-            return Array(result.dropFirst().dropLast())
+            result = Array(result.dropFirst().dropLast())
         }
 
-        return result
+        return result.hidingFavorite(unless: musicManager.canFavoriteTrack)
     }
 
     private func slotView(for slot: MusicControlButton) -> some View {
@@ -404,8 +404,6 @@ struct FavoriteControlButton: View {
         HoverButton(icon: iconName, iconColor: iconColor, scale: .medium) {
             MusicManager.shared.toggleFavoriteTrack()
         }
-        .disabled(!musicManager.canFavoriteTrack)
-        .opacity(musicManager.canFavoriteTrack ? 1 : 0.35)
     }
 
     private var iconName: String {
@@ -498,6 +496,13 @@ extension Array where Element == MusicControlButton {
     func padded(to length: Int, filler: MusicControlButton) -> [MusicControlButton] {
         if count >= length { return self }
         return self + Array(repeating: filler, count: length - count)
+    }
+
+    /// Drops the favorite slot while the current player can't read or change
+    /// favorites (Spotify exposes no like state to AppleScript or Now Playing),
+    /// so the row closes up instead of showing a dead heart.
+    func hidingFavorite(unless canFavorite: Bool) -> [MusicControlButton] {
+        canFavorite ? self : filter { $0 != .favorite }
     }
 }
 
