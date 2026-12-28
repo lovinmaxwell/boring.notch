@@ -389,6 +389,8 @@ final class MusicManager: ObservableObject {
             YouTubeMusicController(
                 configuration: YouTubeMusicConfiguration.default.withLoopbackPort(Defaults[.pearAPIPort]) ?? .default
             )
+        case .kaset:
+            KasetController()
         }
     }
 

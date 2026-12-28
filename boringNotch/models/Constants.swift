@@ -219,6 +219,7 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
     case appleMusic
     case spotify
     case youtubeMusic
+    case kaset
 
     var id: String { self.rawValue }
 
@@ -228,6 +229,7 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
         case "appleMusic", "Apple Music": self = .appleMusic
         case "spotify", "Spotify": self = .spotify
         case "youtubeMusic", "YouTube Music": self = .youtubeMusic
+        case "kaset", "Kaset": self = .kaset
         default: return nil
         }
     }
@@ -255,6 +257,8 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
             "Spotify"
         case .youtubeMusic:
             "YouTube Music"
+        case .kaset:
+            "Kaset"
         }
     }
 

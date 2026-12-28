@@ -41,6 +41,13 @@ final class AudioCaptureManager: ObservableObject {
         kAudioHardwareBadObjectError,
         kAudioHardwareUnknownPropertyError
     ]
+    /// Sources that render their audio in a separate WebKit helper process (com.apple.WebKit.GPU),
+    /// not in their own process. A process tap on their main app therefore captures silence, which
+    /// would show as a flat waveform. Skip real-time capture for these so the visualizer keeps its
+    /// synthetic animation instead. (Kaset is a WKWebView YouTube Music client.)
+    private static let audioUncapturableBundleIdentifiers: Set<String> = [
+        MediaAppBundleID.kaset
+    ]
 
     @Published private(set) var isCapturing: Bool = false
 
@@ -199,6 +206,18 @@ final class AudioCaptureManager: ObservableObject {
               enabled, isPlaying,
               let resolvedDisplayBundleID = displayBundleID,
               !resolvedDisplayBundleID.isEmpty else {
+            audioProcessObserver = nil
+            stopCaptureAsync()
+            return
+        }
+        // Sources that render audio out-of-process (WKWebView apps) have nothing of their own to
+        // tap; leave capture off so the visualizer keeps its synthetic animation.
+        let candidateCaptureBundleIDs = captureBundleIDs.isEmpty
+            ? [resolvedDisplayBundleID]
+            : captureBundleIDs
+        guard candidateCaptureBundleIDs.contains(where: {
+            !Self.audioUncapturableBundleIdentifiers.contains($0)
+        }) else {
             audioProcessObserver = nil
             stopCaptureAsync()
             return

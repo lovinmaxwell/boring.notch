@@ -8767,6 +8767,17 @@
         }
       }
     },
+    "Connects to the Kaset app (native YouTube Music client) via AppleScript." : {
+      "comment" : "Onboarding description of the Kaset music source.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connects to the Kaset app (native YouTube Music client) via AppleScript."
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "cs" : {
@@ -37109,6 +37120,18 @@
     },
     "In %lld days" : {
       "localizations" : {}
+    },
+    "Kaset" : {
+      "comment" : "Kaset service name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaset"
+          }
+        }
+      },
+      "shouldTranslate" : false
     },
     "L %@" : {
       "comment" : "Weather: low temperature, e.g. \"L 8°\"",
