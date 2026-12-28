@@ -236,6 +236,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard installationLocationAllowsLaunch() else { return }
         didCompleteLaunch = true
+        // Starts listening for accessory connections when enabled in Settings.
+        _ = BluetoothAccessoryManager.shared
         SettingsWindowController.shared.setCamera(camera)
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()

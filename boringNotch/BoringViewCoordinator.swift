@@ -21,6 +21,7 @@ enum SneakContentType {
     case download
     case recording // Added recording type 
     case pomodoro
+    case bluetooth
 }
 
 struct SneakPeekState {

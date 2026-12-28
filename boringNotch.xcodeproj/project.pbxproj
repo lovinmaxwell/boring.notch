@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D35B5CD87886328EAE585477 /* BluetoothAccessoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD59E0575D63D39D621D2CB /* BluetoothAccessoryManager.swift */; };
 		67460EC003193F28AF1F0D79 /* LiquidGlassLip.metal in Sources */ = {isa = PBXBuildFile; fileRef = 429669865E44EC5C3046D5EC /* LiquidGlassLip.metal */; };
 		B477DFCF90A63E8660E91993 /* NotchSurfaceBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC137E20642B566EC902A825 /* NotchSurfaceBackground.swift */; };
 		2FBF7859FAAB3226B7C1817D /* NotchGlassControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0FAE3BCAC0B6D83DF16C76 /* NotchGlassControl.swift */; };
@@ -213,6 +214,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		EAD59E0575D63D39D621D2CB /* BluetoothAccessoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothAccessoryManager.swift; sourceTree = "<group>"; };
 		429669865E44EC5C3046D5EC /* LiquidGlassLip.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = LiquidGlassLip.metal; sourceTree = "<group>"; };
 		DC137E20642B566EC902A825 /* NotchSurfaceBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchSurfaceBackground.swift; sourceTree = "<group>"; };
 		EB0FAE3BCAC0B6D83DF16C76 /* NotchGlassControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchGlassControl.swift; sourceTree = "<group>"; };
@@ -701,6 +703,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				EAD59E0575D63D39D621D2CB /* BluetoothAccessoryManager.swift */,
 				FAF97A2447F350AB599CED8B /* PomodoroManager.swift */,
 				2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */,
 				1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */,
@@ -1118,6 +1121,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D35B5CD87886328EAE585477 /* BluetoothAccessoryManager.swift in Sources */,
 				67460EC003193F28AF1F0D79 /* LiquidGlassLip.metal in Sources */,
 				B477DFCF90A63E8660E91993 /* NotchSurfaceBackground.swift in Sources */,
 				2FBF7859FAAB3226B7C1817D /* NotchGlassControl.swift in Sources */,

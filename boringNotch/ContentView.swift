@@ -285,6 +285,7 @@ struct ContentView: View {
         case hello
         case nowPlayingFallback
         case batteryStatus
+        case bluetoothStatus
         case osd(SneakContentType)
         case activities([LiveActivityItem])
         case face
@@ -298,6 +299,9 @@ struct ContentView: View {
            coordinator.expandingView.type == .battery,
            Defaults[.showPowerStatusNotifications] {
             return .batteryStatus
+        }
+        if showBluetoothActivity {
+            return .bluetoothStatus
         }
         if coordinator.shouldShowSneakPeek(on: vm.screenUUID) {
             return .osd(coordinator.sneakPeekState(for: vm.screenUUID).type)
@@ -316,6 +320,11 @@ struct ContentView: View {
         return .idle
     }
 
+    private var showBluetoothActivity: Bool {
+        coordinator.expandingView.show && coordinator.expandingView.type == .bluetooth
+            && vm.notchState == .closed && Defaults[.showBluetoothAccessories]
+    }
+
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
@@ -328,6 +337,8 @@ struct ContentView: View {
             && vm.notchState == .closed
         {
             chinWidth = networkModel.preferredNotificationWidth
+        } else if showBluetoothActivity {
+            chinWidth = 640
         } else if vm.notchState == .closed, !vm.hideOnClosed, !isNotchNarrow, let activity = selectedActivity {
             // Sized for whichever activity is actually on top, not for
             // whichever happens to exist — otherwise swiping to music while a
@@ -685,6 +696,9 @@ struct ContentView: View {
                             centerWidth: vm.closedNotchSize.width + 10
                         )
                         .frame(height: displayClosedNotchHeight, alignment: .center)
+                        } else if showBluetoothActivity {
+                            BluetoothAccessoryView()
+                                .transition(.opacity.combined(with: .scale(scale: 0.9)))
                         } else if sneakPeekShowing && inlineOSD && (sneakPeekType != .music) && (sneakPeekType != .battery) && vm.notchState == .closed {
                            InlineOSD(
                               type: sneakPeekBinding.type,
