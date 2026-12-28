@@ -237,12 +237,12 @@ struct NowPlayingPayload: Decodable, Sendable {
     let title: String?
     let artist: String?
     let album: String?
-    let durationMicros: Double?
-    let elapsedTimeMicros: Double?
+    let duration: Double?
+    let elapsedTime: Double?
     let shuffleMode: Int?
     let repeatMode: Int?
     let artworkData: String?
-    let timestampEpochMicros: Double?
+    let timestamp: String?
     let playbackRate: Double?
     let playing: Bool?
     let parentApplicationBundleIdentifier: String?
