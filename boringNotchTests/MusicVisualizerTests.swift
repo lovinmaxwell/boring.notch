@@ -43,8 +43,11 @@ final class MusicVisualizerTests: XCTestCase {
         view.setFrameSize(NSSize(width: 18, height: 22))
         view.setPlaying(true)
 
+        // Playing bars animate their height as a fraction of the full 14 pt bar,
+        // so a taller view caps them at 14 pt and centres them vertically.
         for bar in view.layer?.sublayers ?? [] {
-            XCTAssertEqual(bar.bounds.height, 14)
+            XCTAssertLessThanOrEqual(bar.bounds.height, 14)
+            XCTAssertGreaterThanOrEqual(bar.bounds.height, 14 * 0.3 - 0.001)
             XCTAssertEqual(bar.position.y, 11)
         }
     }
