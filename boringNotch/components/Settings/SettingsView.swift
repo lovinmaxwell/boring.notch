@@ -100,6 +100,8 @@ struct SettingsView: View {
                         NotesSettings()
                     case .keepAwake:
                         KeepAwake()
+                    case .codex:
+                        CodexActivitySettingsView()
                     case .osd:
                         OSDSettings()
                     case .battery:
@@ -118,8 +120,6 @@ struct SettingsView: View {
                         PomodoroSettingsView()
                     case .mirror:
                         WebcamSettingsView(camera: camera)
-                case .stats:
-                    SystemStatsSettingsView()
                     case .shortcuts:
                         ShortcutsSettingsView()
                     case .about:

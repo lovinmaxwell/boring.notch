@@ -32,6 +32,9 @@ var openNotchSize: CGSize {
     )
 }
 
+/// Codex conversation details (PR 1724) replace the player and need more height.
+let codexOpenNotchSize: CGSize = .init(width: 640, height: 320)
+
 /// The stacked-days calendar layout (PR 1528) needs a taller open notch on the calendar tab.
 let calendarDayStackHeight: CGFloat = 310
 
@@ -48,6 +51,8 @@ func notchOpenSize(for view: NotchViews) -> CGSize {
         return .init(width: openNotchSize.width, height: max(openNotchSize.height, calendarDayStackHeight))
     case .notes:
         return BoringViewCoordinator.shared.notesLayoutState.preferredSize
+    case .music where CodexActivityManager.shared.isShowingDetails:
+        return .init(width: openNotchSize.width, height: max(openNotchSize.height, codexOpenNotchSize.height))
     default:
         return openNotchSize
     }

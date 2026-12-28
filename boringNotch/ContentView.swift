@@ -19,6 +19,7 @@ struct ContentView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
+    @ObservedObject var codexActivityManager = CodexActivityManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var networkModel = NetworkStatusViewModel.shared
     @ObservedObject var recordingManager = ScreenRecordingManager.shared
@@ -222,10 +223,13 @@ struct ContentView: View {
             items.append(.notification(notification))
         }
 
+        if codexActivityManager.isEnabled && codexActivityManager.activeActivityCount > 0 {
+            items.append(.codex)
+        }
+
         if let meeting = meetingManager.alert {
             items.append(.meeting(meeting))
         }
-
         if microphoneMonitor.isMicrophoneActive {
             items.append(.microphone)
         }
@@ -293,7 +297,7 @@ struct ContentView: View {
         vm.notchState == .open
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
-            && !Defaults[.compactMode]
+            && (!Defaults[.compactMode] || codexActivityManager.isShowingDetails)
     }
 
     /// The activity currently on top of the stack — what the chin has to be
@@ -370,7 +374,7 @@ struct ContentView: View {
             // notification is still in the stack leaves the chin at the
             // notification's width.
             switch activity {
-            case .notification:
+            case .notification, .codex:
                 chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
             case .meeting:
                 // Glyph on one wing, "in 2 min" on the other; the text side
@@ -713,6 +717,18 @@ struct ContentView: View {
                 SystemStatsManager.shared.endObserving()
             }
         }
+        .onChange(of: codexActivityManager.canShowDetails) { _, available in
+            if !available { codexActivityManager.isShowingDetails = false }
+        }
+        .onChange(of: codexActivityManager.isShowingDetails) { _, _ in
+            // Tab changes are handled by BoringViewModel; this covers the Codex toggle.
+            if vm.notchState == .open {
+                vm.notchSize = notchOpenSize(for: coordinator.currentView)
+            }
+        }
+        .onChange(of: codexActivityManager.activeActivityCount) { _, count in
+            if count > 0 { activityIndex = 0 }
+        }
         .onChange(of: dropInteraction.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 
@@ -824,6 +840,8 @@ struct ContentView: View {
                                   MeetingLiveActivity(alert: meeting)
                               case .microphone:
                                   MicrophoneLiveActivity()
+                              case .codex:
+                                  CodexLiveActivityView()
                               case .music:
                                   MusicLiveActivity()
                                       .frame(alignment: .center)
@@ -920,6 +938,8 @@ struct ContentView: View {
                     } else if let meeting = meetingManager.alert {
                         MeetingExpandedView(alert: meeting)
                             .id(meeting.eventID)
+                    } else if codexActivityManager.isShowingDetails && coordinator.currentView == .music {
+                        CodexActivityDetailsView()
                     } else if Defaults[.compactMode] && !vm.shelfOpenedByDrag {
                         // Player only — no tab switching, so currentView is
                         // ignored here rather than offering a shelf the

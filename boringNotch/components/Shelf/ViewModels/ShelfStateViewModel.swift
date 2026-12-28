@@ -118,25 +118,25 @@ final class ShelfStateViewModel: ObservableObject {
 
     func cleanupInvalidItems() {
         cleanupTask?.cancel()
+        let snapshot = items
         cleanupTask = Task { [weak self] in
-            guard let self else { return }
-            var keep: [ShelfItem] = []
-            for item in self.items {
+            var invalid: [ShelfItem] = []
+            for item in snapshot {
                 guard !Task.isCancelled else { return }
-                switch item.kind {
-                case .file(let data):
-                    let bookmark = Bookmark(data: data)
-                    if await bookmark.validate() {
-                        keep.append(item)
-                    } else {
-                        item.cleanupStoredData()
-                    }
-                default:
-                    keep.append(item)
+                if case .file(let data) = item.kind, !(await Bookmark(data: data).validate()) {
+                    invalid.append(item)
                 }
             }
-            guard !Task.isCancelled else { return }
-            await MainActor.run { self.items = keep }
+            guard !Task.isCancelled, let self, !invalid.isEmpty else { return }
+            // Validation suspends; only remove the same unchanged invalid items (PR 1724).
+            // Preserve files added, removed, or refreshed while validation ran.
+            let stale = self.items.filter { current in
+                invalid.contains { $0.id == current.id && $0.kind == current.kind }
+            }
+            guard !stale.isEmpty else { return }
+            stale.forEach { $0.cleanupStoredData() }
+            let staleIDs = Set(stale.map(\.id))
+            self.items.removeAll { staleIDs.contains($0.id) }
         }
     }
 

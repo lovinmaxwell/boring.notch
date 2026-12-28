@@ -298,6 +298,12 @@ final class BoringViewModel: NSObject, ObservableObject {
             coordinator.currentView = .dailyPlanning
         }
 
+        let codex = CodexActivityManager.shared
+        // Select once per opening; clicks inside the panel preserve manual choices.
+        // Playing media wins, then genuinely running tasks, otherwise the player.
+        codex.isShowingDetails = coordinator.currentView == .music
+            && !MusicManager.shared.isPlaying && codex.canShowDetails && codex.activeActivityCount > 0
+
         self.notchSize = notchOpenSize(for: coordinator.currentView)
         self.notchState = .open
         TabShortcutController.setOpen(true, for: self)
