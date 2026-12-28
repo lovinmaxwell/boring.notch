@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		317E2F27CBDF6D3163B7799A /* ClipboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86CE60168A8EDCD24F856DE5 /* ClipboardView.swift */; };
+		6E8E84ABEAE632E9C63BBDFB /* ClipboardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F16CA11CD5A3CD4950116BA /* ClipboardStore.swift */; };
+		0699C21D27F1E6FF2D6FB5A9 /* ClipboardPersistenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDFE18BCF67B07F9F994FD5 /* ClipboardPersistenceService.swift */; };
+		741BE643E633899297070D01 /* ClipboardMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0624A63F9A4CE50BE772AB0 /* ClipboardMonitor.swift */; };
+		C65497FE94F0A8BDB2A47790 /* ClipboardActionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E55F96A01D42AB667F9B334 /* ClipboardActionService.swift */; };
+		19D75C245080C483D6DA7656 /* ClipboardItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D814FB81CC1C87133FF7AA22 /* ClipboardItem.swift */; };
 		6A8AF1C81FF4C1415ADCBC4F /* PomodoroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5012AADEC8FBDC79B257A4 /* PomodoroView.swift */; };
 		B35F18247FA5880E5FCE8357 /* PomodoroManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF97A2447F350AB599CED8B /* PomodoroManager.swift */; };
 		EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */; };
@@ -204,6 +210,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		86CE60168A8EDCD24F856DE5 /* ClipboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardView.swift; sourceTree = "<group>"; };
+		4F16CA11CD5A3CD4950116BA /* ClipboardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardStore.swift; sourceTree = "<group>"; };
+		7FDFE18BCF67B07F9F994FD5 /* ClipboardPersistenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardPersistenceService.swift; sourceTree = "<group>"; };
+		F0624A63F9A4CE50BE772AB0 /* ClipboardMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardMonitor.swift; sourceTree = "<group>"; };
+		6E55F96A01D42AB667F9B334 /* ClipboardActionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardActionService.swift; sourceTree = "<group>"; };
+		D814FB81CC1C87133FF7AA22 /* ClipboardItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardItem.swift; sourceTree = "<group>"; };
 		CD5012AADEC8FBDC79B257A4 /* PomodoroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroView.swift; sourceTree = "<group>"; };
 		FAF97A2447F350AB599CED8B /* PomodoroManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroManager.swift; sourceTree = "<group>"; };
 		2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRecordingManager.swift; sourceTree = "<group>"; };
@@ -409,6 +421,51 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		13183F9FB3E0176917FE1740 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				86CE60168A8EDCD24F856DE5 /* ClipboardView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		EA6045349F86B424792B944C /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				4F16CA11CD5A3CD4950116BA /* ClipboardStore.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		E4695B1C61F13DA24B071C97 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				7FDFE18BCF67B07F9F994FD5 /* ClipboardPersistenceService.swift */,
+				F0624A63F9A4CE50BE772AB0 /* ClipboardMonitor.swift */,
+				6E55F96A01D42AB667F9B334 /* ClipboardActionService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		7FEB1215F5299A3DD86D3D73 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D814FB81CC1C87133FF7AA22 /* ClipboardItem.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C40733DD93CA8C8A9A60EA3E /* Clipboard */ = {
+			isa = PBXGroup;
+			children = (
+				13183F9FB3E0176917FE1740 /* Views */,
+				EA6045349F86B424792B944C /* ViewModels */,
+				E4695B1C61F13DA24B071C97 /* Services */,
+				7FEB1215F5299A3DD86D3D73 /* Models */,
+			);
+			path = Clipboard;
+			sourceTree = "<group>";
+		};
 		1B5DB9732C71DE6BC78600ED /* Pomodoro */ = {
 			isa = PBXGroup;
 			children = (
@@ -616,6 +673,7 @@
 		1471639B2C5D362F0068B555 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				C40733DD93CA8C8A9A60EA3E /* Clipboard */,
 				1B5DB9732C71DE6BC78600ED /* Pomodoro */,
 				11985BDF2F37A3C800F81585 /* OSD */,
 				B141C23B2CA5F50900AC8CC8 /* Onboarding */,
@@ -1051,6 +1109,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				317E2F27CBDF6D3163B7799A /* ClipboardView.swift in Sources */,
+				6E8E84ABEAE632E9C63BBDFB /* ClipboardStore.swift in Sources */,
+				0699C21D27F1E6FF2D6FB5A9 /* ClipboardPersistenceService.swift in Sources */,
+				741BE643E633899297070D01 /* ClipboardMonitor.swift in Sources */,
+				C65497FE94F0A8BDB2A47790 /* ClipboardActionService.swift in Sources */,
+				19D75C245080C483D6DA7656 /* ClipboardItem.swift in Sources */,
 				6A8AF1C81FF4C1415ADCBC4F /* PomodoroView.swift in Sources */,
 				B35F18247FA5880E5FCE8357 /* PomodoroManager.swift in Sources */,
 				EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */,

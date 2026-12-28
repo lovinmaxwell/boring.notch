@@ -206,6 +206,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         LunarManager.shared.configureLunarOSD(hide: false)
         XPCHelperClient.shared.shutdown()
         ScreenRecordingManager.shared.stopMonitoring()
+        // Stop capturing before the final write, then flush the debounced snapshot — without
+        // this the last captures before quit are lost.
+        ClipboardMonitor.shared.stop()
+        ClipboardPersistenceService.shared.flush()
 
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers.removeAll()
@@ -216,12 +220,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func onScreenLocked(_ notification: Notification) {
+        // Don't record anything while the login window is up.
+        ClipboardMonitor.shared.stop()
         windowManager.screenLocked()
         LockScreenWidgetCoordinator.shared.screenDidLock()
     }
 
     @MainActor
     func onScreenUnlocked(_ notification: Notification) {
+        ClipboardMonitor.shared.startIfEnabled()
         windowManager.screenUnlocked()
         LockScreenWidgetCoordinator.shared.screenDidUnlock()
     }
@@ -428,6 +435,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.windowManager.setupDragDetectors()
             }
         }
+
+        ClipboardMonitor.shared.startIfEnabled()
+        // Reclaim blob files orphaned by a crash between trimming the history and deleting them.
+        ClipboardStore.shared.collectGarbage()
 
         if coordinator.firstLaunch {
             DispatchQueue.main.async {

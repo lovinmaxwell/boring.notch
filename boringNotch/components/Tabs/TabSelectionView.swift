@@ -10,6 +10,8 @@ import SwiftUI
 
 struct TabSelectionView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @Default(.boringShelf) var shelfEnabled
+    @Default(.clipboardHistoryEnabled) var clipboardEnabled
     @Namespace var animation
 
     /// Only tabs the user has switched on in Settings; the music tab is always

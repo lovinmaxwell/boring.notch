@@ -63,6 +63,7 @@ final class BoringViewCoordinator: ObservableObject {
                 if ShelfStateViewModel.shared.isEmpty || !Defaults[.openShelfByDefault] {
                     currentView = resolveDefaultView()
                 }
+                normalizeCurrentViewIfNeeded()
             }
         }
     }
@@ -95,6 +96,7 @@ final class BoringViewCoordinator: ObservableObject {
     private var osdReplacementCancellable: AnyCancellable?
     private var boringShelfCancellable: AnyCancellable?
     private var showCalendarCancellable: AnyCancellable?
+    private var tabAvailabilityCancellables = Set<AnyCancellable>()
     private var osdSourceCancellables: [AnyCancellable] = []
     private var notificationLiveActivityCancellable: AnyCancellable?
     private var uiEventCancellable: AnyCancellable?
@@ -217,6 +219,16 @@ final class BoringViewCoordinator: ObservableObject {
                     }
                 }
             }
+
+        // Clipboard history and the Pomodoro timer: drop off their tab the moment the
+        // feature is switched off.
+        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro] {
+            Defaults.publisher(key)
+                .sink { [weak self] _ in
+                    Task { @MainActor in self?.normalizeCurrentViewIfNeeded() }
+                }
+                .store(in: &tabAvailabilityCancellables)
+        }
 
         // Observe changes to the notification live activity toggle; it owns
         // the notification watcher lifecycle.
@@ -476,5 +488,11 @@ final class BoringViewCoordinator: ObservableObject {
 
     func showEmpty() {
         currentView = resolveDefaultView()
+    }
+
+    /// Falls back to Home when the selected tab's feature has been turned off, so disabling a
+    /// feature while its tab is showing cannot strand the notch on a view with no tab button.
+    func normalizeCurrentViewIfNeeded() {
+        if !currentView.isEnabled { currentView = .music }
     }
 }

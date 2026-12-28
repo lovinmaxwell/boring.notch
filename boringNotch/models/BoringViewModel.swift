@@ -278,6 +278,9 @@ final class BoringViewModel: NSObject, ObservableObject {
         } else if !coordinator.openLastTabByDefault {
             coordinator.currentView = coordinator.resolveDefaultView()
         }
+
+        // The branches above can land on a tab whose feature is disabled.
+        coordinator.normalizeCurrentViewIfNeeded()
     }
 
     func closeHello() {

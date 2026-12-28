@@ -96,6 +96,8 @@ struct SettingsView: View {
                         BatterySettingsView()
                     case .shelf:
                         ShelfSettingsView()
+                    case .clipboard:
+                        ClipboardSettings()
                     case .timer:
                         PomodoroSettingsView()
                     case .mirror:
