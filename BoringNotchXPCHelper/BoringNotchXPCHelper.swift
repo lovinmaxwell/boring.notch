@@ -497,6 +497,27 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         reply(ok)
     }
 
+    // MARK: - Clipboard history paste
+
+    @objc func postPasteKeystroke(with reply: @escaping (Bool) -> Void) {
+        guard AXIsProcessTrusted() else {
+            reply(false)
+            return
+        }
+        let vKey: CGKeyCode = 0x09 // kVK_ANSI_V
+        let source = CGEventSource(stateID: .combinedSessionState)
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: false) else {
+            reply(false)
+            return
+        }
+        down.flags = .maskCommand
+        up.flags = .maskCommand
+        down.post(tap: .cghidEventTap)
+        up.post(tap: .cghidEventTap)
+        reply(true)
+    }
+
     // MARK: - Private helpers for DisplayServices / IOKit access
     // This is a write-based capability probe, not a read-only discovery API.
     // The client requests selection only while built-in brightness is enabled.

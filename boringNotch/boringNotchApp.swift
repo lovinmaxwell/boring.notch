@@ -453,6 +453,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        // Opens the notch straight to clipboard history (or closes it if already showing).
+        KeyboardShortcuts.onKeyDown(for: .openClipboardHistory) { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, Defaults[.clipboardHistoryEnabled] else { return }
+
+                let mouseLocation = NSEvent.mouseLocation
+                var viewModel = self.vm
+                if Defaults[.displayMode] == .allDisplays,
+                   let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }),
+                   let uuid = screen.displayUUID,
+                   let screenViewModel = self.viewModels[uuid] {
+                    viewModel = screenViewModel
+                }
+                self.closeNotchTask?.cancel()
+                self.closeNotchTask = nil
+
+                if viewModel.notchState == .open && self.coordinator.currentView == .clipboard {
+                    viewModel.close()
+                } else {
+                    _ = viewModel.open()
+                    self.coordinator.currentView = .clipboard
+                }
+            }
+        }
+
         // Sync notch height with real value on app launch if mode is matchRealNotchSize
         syncNotchHeightIfNeeded()
 
@@ -522,9 +547,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func selectTab(at index: Int) {
         let tabs = NotchViews.enabledViews
         guard coordinator.tabsVisible, !tabs.isEmpty else { return }
-        withAnimation(.smooth) {
-            coordinator.currentView = tabs[min(index, tabs.count - 1)]
-        }
+        coordinator.selectTab(tabs[min(index, tabs.count - 1)])
     }
 
     /// Steps through `tabs` by `offset`, wrapping around at either end.

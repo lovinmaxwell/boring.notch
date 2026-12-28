@@ -577,6 +577,8 @@ extension Defaults.Keys {
     static let isMirrored = Key<Bool>("isMirrored", default: true)
     static let mirrorShape = Key<MirrorShapeEnum>("mirrorShape", default: MirrorShapeEnum.rectangle)
     static let mirrorCameraID = Key<String?>("mirrorCameraID", default: nil)
+    /// A Camera tab in the open notch with a larger preview from the mirror camera (PR 1792).
+    static let showCameraTab = Key<Bool>("showCameraTab", default: false)
     static let settingsIconInNotch = Key<Bool>("settingsIconInNotch", default: true)
     static let showMicrophoneButtonInNotch = Key<Bool>("showMicrophoneButtonInNotch", default: true)
     static let showMuteIndicator = Key<Bool>("showMuteIndicator", default: true)
@@ -624,6 +626,11 @@ extension Defaults.Keys {
     static let enableGestures = Key<Bool>("enableGestures", default: true)
     static let enableHorizontalMediaGestures = Key<Bool>("enableHorizontalMediaGestures", default: false)
     static let closeGestureEnabled = Key<Bool>("closeGestureEnabled", default: true)
+    /// Two-finger horizontal swipe on the open notch switches tabs, which slide in the
+    /// direction of travel (PR 1792).
+    static let enableTabSwipeGesture = Key<Bool>("enableTabSwipeGesture", default: false)
+    /// Clicking anywhere outside the open notch closes it (PR 1792).
+    static let closeNotchOnClickOutside = Key<Bool>("closeNotchOnClickOutside", default: false)
     static let gestureSensitivity = Key<CGFloat>("gestureSensitivity", default: 200.0)
 
     // MARK: Media playback
@@ -789,6 +796,9 @@ extension Defaults.Keys {
     static let clipboardCaptureImages = Key<Bool>("clipboardCaptureImages", default: true)
     static let clipboardCaptureFiles = Key<Bool>("clipboardCaptureFiles", default: true)
     static let clipboardIgnoreConcealed = Key<Bool>("clipboardIgnoreConcealed", default: true)
+    /// Clicking an entry also presses ⌘V in the frontmost app through the XPC helper,
+    /// which needs Accessibility permission (PR 1792).
+    static let clipboardPasteOnClick = Key<Bool>("clipboardPasteOnClick", default: false)
 
     // MARK: Todos
     static let showTodosTab = Key<Bool>("showTodosTab", default: true)

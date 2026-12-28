@@ -5832,6 +5832,9 @@
         }
       }
     },
+    "Camera access is off.\nClick to open System Settings." : {
+      "comment" : "Camera tab permission denied"
+    },
     "Camera Access Required" : {
       "comment" : "Camera permission alert title",
       "localizations" : {
@@ -5902,6 +5905,9 @@
           }
         }
       }
+    },
+    "Camera unavailable.\nClick to retry." : {
+      "comment" : "Camera tab failure"
     },
     "Cancel" : {
       "comment" : "Cancel button title",
@@ -7907,6 +7913,9 @@
           }
         }
       }
+    },
+    "Clipboard" : {
+
     },
     "Close" : {
       "extractionState" : "stale",
@@ -21484,6 +21493,9 @@
         }
       }
     },
+    "No camera found" : {
+      "comment" : "Camera tab no camera"
+    },
     "No Compatible Apps Found" : {
       "comment" : "Context menu item: No Compatible Apps Found",
       "localizations" : {
@@ -23371,6 +23383,9 @@
           }
         }
       }
+    },
+    "Open Clipboard History:" : {
+
     },
     "Open in Calendar" : {
       "localizations" : {
@@ -32492,6 +32507,9 @@
           }
         }
       }
+    },
+    "Starting camera…" : {
+      "comment" : "Camera tab starting"
     },
     "System" : {
       "localizations" : {
