@@ -108,6 +108,8 @@ struct SettingsView: View {
                         OSDSettings()
                     case .battery:
                         BatterySettingsView()
+                    case .capture:
+                        CaptureSettingsView()
                     case .shelf:
                         ShelfSettingsView()
                     case .todos:

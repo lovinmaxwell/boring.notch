@@ -24,6 +24,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case clipboard
     case timer
     case screenTime
+    case capture
     case mirror
     case battery
     case osd
@@ -59,6 +60,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .clipboard: "Clipboard"
         case .timer: "Timer"
         case .screenTime: "Screen Time"
+        case .capture: "Capture"
         case .mirror: "Mirror"
         case .battery: "Battery"
         case .osd: "OSD"
@@ -89,6 +91,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .clipboard: .system("doc.on.clipboard")
         case .timer: .system("timer")
         case .screenTime: .system("hourglass")
+        case .capture: .system("camera.viewfinder")
         case .mirror: .system("video")
         case .battery: .system("battery.100.bolt")
         case .osd: .system("dial.medium.fill")
@@ -122,6 +125,7 @@ extension SettingsTab {
         case .clipboard: ClipboardSettings.SearchKey.entries
         case .timer: PomodoroSettingsView.SearchKey.entries
         case .screenTime: ScreenTimeSettings.SearchKey.entries
+        case .capture: CaptureSettingsView.SearchKey.entries
         case .mirror: WebcamSettingsView.SearchKey.entries
         case .battery: BatterySettingsView.SearchKey.entries
         case .osd: OSDSettings.SearchKey.entries

@@ -29,6 +29,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case notes
     case timer
     case screenTime
+    /// Screenshots, OCR, colour picker and GIF recording (PR 1552).
+    case capture
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
     case dailyPlanning
@@ -64,6 +66,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .timer
         case "screenTime":
             self = .screenTime
+        case "capture":
+            self = .capture
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -93,6 +97,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Timer"
         case .screenTime:
             "Screen Time"
+        case .capture:
+            "Capture"
         case .dailyPlanning:
             "Planning"
         }
@@ -120,6 +126,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "timer"
         case .screenTime:
             "hourglass"
+        case .capture:
+            "camera.viewfinder"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -149,6 +157,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.enablePomodoro]
         case .screenTime:
             return Defaults[.screenTimeEnabled]
+        case .capture:
+            return Defaults[.captureEnabled]
         case .dailyPlanning:
             return false
         }

@@ -1020,6 +1020,8 @@ struct ContentView: View {
                                     isHoveringMusicArea: $isHoveringMusicArea
                                 )
                             }
+                        case .capture:
+                            CaptureView()
                         }
                     }
                 }
