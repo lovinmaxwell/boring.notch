@@ -41,6 +41,8 @@ struct ContentView: View {
     @State private var haptics: Bool = false
 
     @ObservedObject var notchAvoidance = NotchAvoidanceController.shared
+    @State private var albumArtOpacity: Double = 1.0
+    @State private var albumArtFadeTask: Task<Void, Never>?
 
     @Namespace var albumArtNamespace
 
@@ -68,6 +70,7 @@ struct ContentView: View {
     @Default(.musicLiveActivityMargin) private var musicLiveActivityMarginSetting
     private var musicMargin: MusicLiveActivityMargin { .init(musicLiveActivityMarginSetting) }
     @Default(.showClockWithoutNotch) var showClockWithoutNotch
+    @Default(.albumArtDisplayMode) var albumArtDisplayMode
 
     // Use standardized animations from StandardAnimations enum
     private let animationSpring = StandardAnimations.interactive
@@ -844,8 +847,9 @@ struct ContentView: View {
                 return base
             }()
 
-            Image(nsImage: musicManager.albumArt)
-                .resizable().scaledToFit()
+            currentAlbumArtImage
+                .resizable()
+                .aspectRatio(contentMode: .fit)
                 .clipShape(
                     RoundedRectangle(
                         cornerRadius: closedCornerRadius)
@@ -857,6 +861,7 @@ struct ContentView: View {
                 )
                 // Only ever outwards: the center section would cover the art's inner edge.
                 .offset(x: min(0, artVerticalInset - (musicMargin.outer - cornerRadiusInsets.closed.top)))
+                .opacity(albumArtDisplayMode == .fade ? albumArtOpacity : 1.0)
 
             Rectangle()
                 .fill(.black)
@@ -931,6 +936,68 @@ struct ContentView: View {
         )
         // The closed notch already adds its own horizontal padding around every activity.
         .padding(.horizontal, musicMargin.outer - cornerRadiusInsets.closed.bottom)
+        .onAppear {
+            refreshAlbumArtFade()
+        }
+        .onChange(of: musicManager.songTitle) { _, _ in
+            refreshAlbumArtFade()
+        }
+        .onChange(of: vm.notchState) { _, _ in
+            refreshAlbumArtFade()
+        }
+        .onChange(of: isHovering) { _, _ in
+            refreshAlbumArtFade()
+        }
+        .onChange(of: albumArtDisplayMode) { _, _ in
+            refreshAlbumArtFade()
+        }
+    }
+
+    private var currentAlbumArtImage: Image {
+        if albumArtDisplayMode == .appIcon,
+           let bundleID = musicManager.bundleIdentifier,
+           !bundleID.isEmpty {
+            return appIcon(for: bundleID)
+        }
+        return Image(nsImage: musicManager.albumArt)
+    }
+
+    private func refreshAlbumArtFade() {
+        guard albumArtDisplayMode == .fade else {
+            albumArtFadeTask?.cancel()
+            albumArtFadeTask = nil
+            if albumArtOpacity != 1.0 {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    albumArtOpacity = 1.0
+                }
+            }
+            return
+        }
+
+        if vm.notchState != .closed || isHovering {
+            albumArtFadeTask?.cancel()
+            albumArtFadeTask = nil
+            withAnimation(.easeInOut(duration: 0.3)) {
+                albumArtOpacity = 1.0
+            }
+            return
+        }
+
+        scheduleAlbumArtFade()
+    }
+
+    private func scheduleAlbumArtFade() {
+        albumArtFadeTask?.cancel()
+        withAnimation(.easeInOut(duration: 0.3)) {
+            albumArtOpacity = 1.0
+        }
+        albumArtFadeTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+            if Task.isCancelled { return }
+            withAnimation(.easeInOut(duration: 1.0)) {
+                albumArtOpacity = 0.0
+            }
+        }
     }
 
     @ViewBuilder

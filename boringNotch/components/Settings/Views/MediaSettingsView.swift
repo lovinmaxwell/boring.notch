@@ -18,6 +18,7 @@ struct MediaSettingsView: View {
     @Default(.sneakPeekStyles) var sneakPeekStyles
     @Default(.sneakPeekDuration) var sneakPeekDuration
     @Default(.sneakPeekAlwaysVisible) var sneakPeekAlwaysVisible
+    @Default(.albumArtDisplayMode) var albumArtDisplayMode
     @Default(.sliderColor) var sliderColor
 
     @Default(.pearAPIPort) private var pearAPIPort
@@ -160,6 +161,11 @@ struct MediaSettingsView: View {
                     }
                 }
                 .settingsSearchAnchor(SearchKey.inactivityTimeout)
+                Picker("Album art display", selection: $albumArtDisplayMode) {
+                    ForEach(AlbumArtDisplayMode.allCases) { mode in
+                        Text(mode.localizedString).tag(mode)
+                    }
+                }
                 Picker(
                     selection: $hideNotchOption,
                     label:
