@@ -77,7 +77,7 @@ struct ExtensionsSettingsView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Install an extension from a ZIP or bundle")
 
-                if let documentation = URL(string: "https://github.com/TheBoredTeam/boring.notch/blob/main/docs/extensions.md") {
+                if let documentation = URL(string: "https://github.com/TheBoredTeam/boring.notch/blob/dev/docs/extensions.md") {
                     Link("Build an extension", destination: documentation)
                 }
             } footer: {

@@ -895,7 +895,7 @@ struct ContentView: View {
             anchor: .top
         )
         .animation(.smooth, value: gestureProgress)
-        .background(dragDetector)
+        .background(alignment: .top) { dragDetector }
         .preferredColorScheme(.dark)
         .environmentObject(vm)
         .environment(\.notchUsesGlass, notchSurface != .black)
@@ -1611,8 +1611,11 @@ struct ContentView: View {
         @Bindable var dropInteraction = vm.dropInteraction
 
         if Defaults[.boringShelf] && vm.notchState == .closed && !shouldDisplayNowPlayingFallbackNotice && !coordinator.screenLocked {
+            // The window also reserves room for a detached tab strip; a drag
+            // passing below the notch area must not open the shelf.
             Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity)
+                .frame(height: max(0, windowSize.height - floatingTabStripReservation))
                 .contentShape(Rectangle())
         .onDrop(of: ShelfDropService.supportedContentTypes, isTargeted: $dropInteraction.dragDetectorTargeting) { providers in
             dropInteraction.dropEvent = true
