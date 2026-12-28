@@ -21,7 +21,8 @@ struct YouTubeMusicConfiguration: Sendable {
     func withLoopbackPort(_ port: Int) -> Self? {
         guard Self.validPorts.contains(port) else { return nil }
         return Self(baseURL: "http://localhost:\(port)", bundleIdentifier: bundleIdentifier,
-                    reconnectDelay: reconnectDelay, updateInterval: updateInterval)
+                    reconnectDelay: reconnectDelay, updateInterval: updateInterval,
+                    idleUpdateInterval: idleUpdateInterval)
     }
 
     static let `default` = YouTubeMusicConfiguration(

@@ -110,7 +110,7 @@ final class PearConnectionTests: XCTestCase {
 
     private func makeController(_ http: PearHTTPProbe, baseURL: String = "http://localhost:26538", reconnectDelay: ClosedRange<TimeInterval> = 0.02...0.08, fetchArtwork: @escaping (URL) async throws -> Data = { _ in Data() }) -> YouTubeMusicController {
         PearURLProtocol.handler = { await http.respond($0) }
-        let configuration = YouTubeMusicConfiguration(baseURL: baseURL, bundleIdentifier: "fixture.pear", reconnectDelay: reconnectDelay, updateInterval: 0.01)
+        let configuration = YouTubeMusicConfiguration(baseURL: baseURL, bundleIdentifier: "fixture.pear", reconnectDelay: reconnectDelay, updateInterval: 0.01, idleUpdateInterval: 0.01)
         return YouTubeMusicController(
             configuration: configuration, observeEnvironment: false, startAutomatically: false,
             makeHTTPClient: { baseURL in
