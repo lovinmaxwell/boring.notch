@@ -848,7 +848,6 @@ extension ContentView {
 
             guard vm.notchState == .closed,
                   !shouldDisplayNowPlayingFallbackNotice,
-                  !coordinator.shouldShowSneakPeek(on: vm.screenUUID),
                   Defaults[.openNotchOnHover] else { return }
 
             hoverTask = Task {
@@ -858,9 +857,7 @@ extension ContentView {
                 await MainActor.run {
                     guard self.vm.notchState == .closed,
                           self.isHovering,
-                          !self.shouldDisplayNowPlayingFallbackNotice,
-                          !self.coordinator.shouldShowSneakPeek(on: self.vm.screenUUID) else { return }
-
+                          !self.shouldDisplayNowPlayingFallbackNotice else { return }
                     self.doOpen()
                 }
             }
