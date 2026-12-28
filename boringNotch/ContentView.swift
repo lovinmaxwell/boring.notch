@@ -30,6 +30,7 @@ struct ContentView: View {
     @ObservedObject var notificationManager = SystemNotificationManager.shared
     @ObservedObject var meetingManager = MeetingAlertManager.shared
     @ObservedObject var microphoneMonitor = MicrophoneActivityMonitor.shared
+    @ObservedObject var eyeBreakReminder = EyeBreakReminderManager.shared
     /// Which entry of the closed-notch activity stack is on top.
     @State private var activityIndex: Int = 0
     @ObservedObject var dailyPlanningManager = DailyPlanningManager.shared
@@ -223,6 +224,11 @@ struct ContentView: View {
             items.append(.notification(notification))
         }
 
+        // A break lasts seconds, so it goes ahead of everything that can wait.
+        if let eyeBreak = eyeBreakReminder.banner {
+            items.append(.eyeBreak(eyeBreak))
+        }
+
         if codexActivityManager.isEnabled && codexActivityManager.activeActivityCount > 0 {
             items.append(.codex)
         }
@@ -286,6 +292,7 @@ struct ContentView: View {
         // stretching it to the full panel height surrounds two lines of text
         // with empty black.
         if meetingManager.alert != nil { return 118 }
+        if eyeBreakReminder.banner != nil { return 118 }
         return Defaults[.compactMode] ? nil : vm.notchSize.height
     }
 
@@ -297,6 +304,7 @@ struct ContentView: View {
         vm.notchState == .open
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
+            && eyeBreakReminder.banner == nil
             && (!Defaults[.compactMode] || codexActivityManager.isShowingDetails)
     }
 
@@ -376,9 +384,9 @@ struct ContentView: View {
             switch activity {
             case .notification, .codex:
                 chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
-            case .meeting:
-                // Glyph on one wing, "in 2 min" on the other; the text side
-                // is the wider of the two.
+            case .meeting, .eyeBreak:
+                // Glyph on one wing, "in 2 min" (or the break countdown) on
+                // the other; the text side is the wider of the two.
                 chinWidth += (2 * max(44, 2.4 * max(0, displayClosedNotchHeight - 12)) + 20)
             case .microphone:
                 chinWidth += (2 * max(0, displayClosedNotchHeight - 12) + 20)
@@ -647,6 +655,13 @@ struct ContentView: View {
                         if newID != nil { activityIndex = 0 }
                         handleNotificationAutoExpand(newID: newID)
                     }
+                    // A starting eye break comes to the front of the stack.
+                    .onChange(of: eyeBreakReminder.banner != nil) { _, hasBreak in
+                        guard hasBreak,
+                              let index = liveActivities.firstIndex(where: { if case .eyeBreak = $0 { true } else { false } })
+                        else { return }
+                        activityIndex = index
+                    }
                     // Activities disappear on their own (a notification
                     // expires, music stops). Keep the selection in range so
                     // the stack falls back to whatever is left instead of
@@ -838,6 +853,8 @@ struct ContentView: View {
                                   NotificationLiveActivity(notification: notification)
                               case .meeting(let meeting):
                                   MeetingLiveActivity(alert: meeting)
+                              case .eyeBreak(let eyeBreak):
+                                  EyeBreakLiveActivity(banner: eyeBreak)
                               case .microphone:
                                   MicrophoneLiveActivity()
                               case .codex:
@@ -938,6 +955,8 @@ struct ContentView: View {
                     } else if let meeting = meetingManager.alert {
                         MeetingExpandedView(alert: meeting)
                             .id(meeting.eventID)
+                    } else if let eyeBreak = eyeBreakReminder.banner {
+                        EyeBreakExpandedView(banner: eyeBreak)
                     } else if codexActivityManager.isShowingDetails && coordinator.currentView == .music {
                         CodexActivityDetailsView()
                     } else if Defaults[.compactMode] && !vm.shelfOpenedByDrag {

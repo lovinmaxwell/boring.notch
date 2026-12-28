@@ -773,6 +773,15 @@ extension Defaults.Keys {
 
     // MARK: Menu Bar Collision Detection
     static let menuBarCollisionBehavior = Key<MenuBarCollisionBehavior>("menuBarCollisionBehavior", default: .off)
+
+    // MARK: Wellness
+    /// 20-20-20 eye-break reminders in the closed notch. Off by default.
+    static let eyeBreakEnabled = Key<Bool>("eyeBreakEnabled", default: false)
+    static let eyeBreakIntervalMinutes = Key<Int>("eyeBreakIntervalMinutes", default: 20)
+    static let eyeBreakDurationSeconds = Key<Int>("eyeBreakDurationSeconds", default: 20)
+    static let eyeBreakSnoozeMinutes = Key<Int>("eyeBreakSnoozeMinutes", default: 5)
+    static let eyeBreakSoundEnabled = Key<Bool>("eyeBreakSoundEnabled", default: true)
+    static let eyeBreakPauseMediaOnPopup = Key<Bool>("eyeBreakPauseMediaOnPopup", default: false)
     
     // MARK: Media Controller
     static let mediaController = Key<MediaControllerType>("mediaController", default: defaultMediaController)

@@ -100,6 +100,8 @@ struct SettingsView: View {
                         NotesSettings()
                     case .keepAwake:
                         KeepAwake()
+                    case .wellness:
+                        WellnessSettings()
                     case .codex:
                         CodexActivitySettingsView()
                     case .osd:
