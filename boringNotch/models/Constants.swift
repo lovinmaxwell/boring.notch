@@ -529,6 +529,14 @@ enum CaffeineTimeoutOption: Double, CaseIterable, Identifiable, Defaults.Seriali
 extension CaptureDestination: Defaults.Serializable {}
 extension ColorFormat: Defaults.Serializable {}
 
+/// A website pinned to the Dock tab (PR 1109).
+struct DockItem: Codable, Hashable, Identifiable, Defaults.Serializable {
+    var id = UUID()
+    var name: String
+    var url: URL
+    var imageURL: URL?
+}
+
 extension Defaults.Keys {
     // MARK: General
     static let appLanguage = Key<AppLanguage>("appLanguage", default: .system)
@@ -923,6 +931,12 @@ extension Defaults.Keys {
     static var defaultMediaController: MediaControllerType {
         .nowPlaying
     }
+
+    // MARK: Dock (PR 1109)
+    static let dockItems = Key<[DockItem]>("dockItems", default: [])
+    static let showDock = Key<Bool>("showDock", default: false)
+    static let showDockLabels = Key<Bool>("showDockLabels", default: false)
+    static let dockMaxItemsPerColumn = Key<Int>("dockMaxItemsPerColumn", default: 3)
 
     static let didClearLegacyURLCacheV1 = Key<Bool>("didClearLegacyURLCache_v1", default: false)
 

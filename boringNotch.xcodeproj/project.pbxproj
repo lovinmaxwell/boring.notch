@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6B0EBC280793E67FA980A539 /* DockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 951173180C0470DEAA2CA155 /* DockView.swift */; };
+		8663151356A029B629BF03FD /* DockItemCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F589C8EC16B2C23F629C8E2 /* DockItemCell.swift */; };
+		D4AFEC733B96646207A43B27 /* DockFavicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = E63E139B40D8EC605612E843 /* DockFavicon.swift */; };
 		5D5254580AC17E862499A244 /* LastFMModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26D46A808F4137DF57F4276E /* LastFMModels.swift */; };
 		0189EF46D0490144E2C0F96B /* LastFMManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914BE3BE11D1EB34171235B6 /* LastFMManager.swift */; };
 		5484B18CE955C9005C566114 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 369647EAE524910322473BBE /* KeychainStore.swift */; };
@@ -294,6 +297,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		951173180C0470DEAA2CA155 /* DockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockView.swift; sourceTree = "<group>"; };
+		2F589C8EC16B2C23F629C8E2 /* DockItemCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockItemCell.swift; sourceTree = "<group>"; };
+		E63E139B40D8EC605612E843 /* DockFavicon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFavicon.swift; sourceTree = "<group>"; };
 		26D46A808F4137DF57F4276E /* LastFMModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMModels.swift; sourceTree = "<group>"; };
 		914BE3BE11D1EB34171235B6 /* LastFMManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMManager.swift; sourceTree = "<group>"; };
 		369647EAE524910322473BBE /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
@@ -589,6 +595,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		DECAF961105AFE606A2FE13B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				951173180C0470DEAA2CA155 /* DockView.swift */,
+				2F589C8EC16B2C23F629C8E2 /* DockItemCell.swift */,
+				E63E139B40D8EC605612E843 /* DockFavicon.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AB2F3E6C98E86364785A24DD /* Dock */ = {
+			isa = PBXGroup;
+			children = (
+				DECAF961105AFE606A2FE13B /* Views */,
+			);
+			path = Dock;
+			sourceTree = "<group>";
+		};
 		7A8E104A8F676B2CF3A8A23A /* ScreenTime */ = {
 			isa = PBXGroup;
 			children = (
@@ -928,6 +952,7 @@
 		1471639B2C5D362F0068B555 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				AB2F3E6C98E86364785A24DD /* Dock */,
 				7A8E104A8F676B2CF3A8A23A /* ScreenTime */,
 				506F46C3EA67AF16F623CFD2 /* Capture */,
 				4CE583EDFB2A9F021911DF18 /* Todo */,
@@ -1426,6 +1451,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6B0EBC280793E67FA980A539 /* DockView.swift in Sources */,
+				8663151356A029B629BF03FD /* DockItemCell.swift in Sources */,
+				D4AFEC733B96646207A43B27 /* DockFavicon.swift in Sources */,
 				5D5254580AC17E862499A244 /* LastFMModels.swift in Sources */,
 				0189EF46D0490144E2C0F96B /* LastFMManager.swift in Sources */,
 				5484B18CE955C9005C566114 /* KeychainStore.swift in Sources */,

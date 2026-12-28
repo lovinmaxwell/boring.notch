@@ -1116,6 +1116,8 @@ struct ContentView: View {
                             BatteryInfoPageView()
                         case .bibleVerse:
                             BibleVersePanelView()
+                        case .dock:
+                            DockView()
                         case .notifications:
                             NotificationHistoryView()
                         case .camera:
