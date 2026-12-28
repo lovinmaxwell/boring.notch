@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */; };
+		51CC12E7C13AC7EEE6B5D5D7 /* NetworkActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */; };
 		A0D104A10000000000000001 /* AudioProcessObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D104A20000000000000002 /* AudioProcessObserver.swift */; };
 		07FE456E7AEA085D9FCA6D97 /* MeetingLinkDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B2A5E5F4D28F1DD9CD0B09 /* MeetingLinkDetector.swift */; };
 		110029272E84FD4C00035A57 /* TemporaryFileStorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110029262E84FD4C00035A57 /* TemporaryFileStorageService.swift */; };
@@ -195,6 +197,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusViewModel.swift; sourceTree = "<group>"; };
+		1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkActivityManager.swift; sourceTree = "<group>"; };
 		A0D104A20000000000000002 /* AudioProcessObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioProcessObserver.swift; sourceTree = "<group>"; };
 		0268933F488E47DFB58E48CF /* VisualEffectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectView.swift; sourceTree = "<group>"; };
 		033B8885979E4EA1A78E8ADC /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
@@ -609,6 +613,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */,
 				1A45B49F2FB21CA20061EA48 /* CapsLockManager.swift */,
 				11DB26652EDD0BE1001EA0CF /* LyricsService.swift */,
 				11DB26672EDD0BE2001EA0CF /* ExplicitContentService.swift */,
@@ -736,6 +741,7 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */,
 				11F748812ECB07A400F841DB /* MusicControlButton.swift */,
 				118D1FD02E98FF5F00A2FF63 /* SharingStateManager.swift */,
 				1163988E2DF5CC870052E6AF /* CalendarModel.swift */,
@@ -1016,6 +1022,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */,
+				51CC12E7C13AC7EEE6B5D5D7 /* NetworkActivityManager.swift in Sources */,
 				115C12EC2ED3D003009754CA /* OpenNotchOSD.swift in Sources */,
 				14C08BB92C8DE4B1000F8AA0 /* BoringCalendar.swift in Sources */,
 				5955950D2E900ED800C66711 /* ApplicationRelauncher.swift in Sources */,

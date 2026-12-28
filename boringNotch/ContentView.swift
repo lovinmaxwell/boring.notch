@@ -20,6 +20,7 @@ struct ContentView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
+    @ObservedObject var networkModel = NetworkStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var capsLockManager = CapsLockManager.shared
@@ -279,6 +280,10 @@ struct ContentView: View {
         } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications] {
             chinWidth = 640
+        } else if coordinator.expandingView.type == .network && coordinator.expandingView.show
+            && vm.notchState == .closed
+        {
+            chinWidth = networkModel.preferredNotificationWidth
         } else if vm.notchState == .closed, !vm.hideOnClosed, !isNotchNarrow, let activity = selectedActivity {
             // Sized for whichever activity is actually on top, not for
             // whichever happens to exist — otherwise swiping to music while a
@@ -587,6 +592,17 @@ struct ContentView: View {
                     } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
                         && vm.notchState == .closed && Defaults[.showPowerStatusNotifications] {
                         PowerStatusNotice(notchWidth: vm.closedNotchSize.width, height: displayClosedNotchHeight)
+                    } else if coordinator.expandingView.type == .network && coordinator.expandingView.show
+                        && vm.notchState == .closed
+                    {
+                        BoringNetworkActivityView(
+                            statusText: networkModel.statusText,
+                            symbolName: networkModel.symbolName,
+                            isConnected: networkModel.isConnected,
+                            textWidth: networkModel.textWidth,
+                            centerWidth: vm.closedNotchSize.width + 10
+                        )
+                        .frame(height: displayClosedNotchHeight, alignment: .center)
                         } else if sneakPeekShowing && inlineOSD && (sneakPeekType != .music) && (sneakPeekType != .battery) && vm.notchState == .closed {
                            InlineOSD(
                               type: sneakPeekBinding.type,
