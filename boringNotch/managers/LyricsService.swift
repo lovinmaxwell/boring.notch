@@ -296,15 +296,23 @@ final class LyricsService: ObservableObject {
     }
 
     private func resolveLyrics(for request: LyricsRequest) async -> LyricsPayload? {
+        // Native Apple Music lyrics are plain text unless they carry LRC timestamps.
+        // Plain native text is kept as the fallback while the web providers are
+        // checked for synchronized lyrics, which the line view prefers.
+        var nativeFallback: LyricsPayload?
         if request.bundleIdentifier?.contains(MediaAppBundleID.appleMusic) == true,
            let nativeLyrics = await fetchAppleMusicLyrics() {
-            NSLog("Lyrics: using native Apple Music lyrics")
-            return nativeLyrics
+            if !parseLRC(nativeLyrics.plain).isEmpty {
+                NSLog("Lyrics: using native Apple Music synchronized lyrics")
+                return LyricsPayload(plain: nativeLyrics.plain, synced: nativeLyrics.plain)
+            }
+            nativeFallback = nativeLyrics
         }
 
         guard !normalizedMatchValue(request.artist).isEmpty else {
-            NSLog("Lyrics: skipping web providers until artist metadata is available")
-            return nil
+            if nativeFallback != nil { NSLog("Lyrics: using native Apple Music lyrics") }
+            else { NSLog("Lyrics: skipping web providers until artist metadata is available") }
+            return nativeFallback
         }
 
         let providers: [(String, () async -> LyricsLookupResult)] = [
@@ -318,6 +326,11 @@ final class LyricsService: ObservableObject {
             let result = await fetchLyricsWithRetry(provider: provider, operation: lookup)
             switch result {
             case let .found(payload):
+                if nativeFallback != nil,
+                   payload.synced.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    // A plain web result adds nothing over the native text.
+                    continue
+                }
                 NSLog("Lyrics: using %@ result", provider)
                 return payload
             case .notFound:
@@ -328,7 +341,8 @@ final class LyricsService: ObservableObject {
                 return nil
             }
         }
-        return nil
+        if nativeFallback != nil { NSLog("Lyrics: using native Apple Music lyrics") }
+        return nativeFallback
     }
 
     // MARK: - Native Apple Music
