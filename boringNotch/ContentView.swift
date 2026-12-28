@@ -57,7 +57,7 @@ struct ContentView: View {
             && !vm.hideOnClosed
     }
 
-    private var shouldHideNowPlayingForMenuBar: Bool {
+    var shouldHideNowPlayingForMenuBar: Bool {
         isMenuBarCollisionActive && menuBarCollisionBehavior == .hide
     }
 
@@ -626,23 +626,19 @@ struct ContentView: View {
                               .padding(.trailing, 8)
                           }
                            // Old sneak peek music
-                           else if sneakPeekType == .music {
-                               if vm.notchState == .closed && !vm.hideOnClosed && !shouldHideNowPlayingForMenuBar && sneakPeekStyle == .standard {
-                                   HStack(alignment: .center) {
-                                       Image(systemName: "music.note")
-                                       GeometryReader { geo in
-                                           MarqueeText(musicManager.songTitle + " - " + musicManager.artistName, color: Defaults[.playerColorTinting] ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6) : .gray, delayDuration: 1.0, frameWidth: geo.size.width)
-                                       }
-                                   }
-                                   .foregroundStyle(.gray)
-                                   .padding(.bottom, 10)
-                                   .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.18 : 1.0)
+                           else if coordinator.sneakPeekState(for: vm.screenUUID).type == .music {
+                               if vm.notchState == .closed && !vm.hideOnClosed && !shouldHideNowPlayingForMenuBar && Defaults[.sneakPeekStyles] == .standard {
+                                   standardMusicPeek()
+                                       .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.18 : 1.0)
                                }
                            }
+                       } else if showingPersistentStandardPeek && !shouldHideNowPlayingForMenuBar {
+                           standardMusicPeek()
+                               .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.18 : 1.0)
                        }
                         }
                       }
-                      .conditionalModifier((sneakPeekShowing && (sneakPeekType == .music) && vm.notchState == .closed && !vm.hideOnClosed && !shouldHideNowPlayingForMenuBar && sneakPeekStyle == .standard) || (sneakPeekShowing && (sneakPeekType != .music) && (vm.notchState == .closed))) { view in
+                      .conditionalModifier(showingStandardPeekLine) { view in
                           view
                               .fixedSize()
                       }
@@ -765,9 +761,9 @@ struct ContentView: View {
 
     /// True while the song-change peek is expanding the closed pill inline.
     private var showingInlineMusicPeek: Bool {
-        coordinator.expandingView.show
-            && coordinator.expandingView.type == .music
-            && Defaults[.sneakPeekStyles] == .inline
+        guard Defaults[.sneakPeekStyles] == .inline else { return false }
+        return (coordinator.expandingView.show && coordinator.expandingView.type == .music)
+            || showingPersistentMusicPeek
     }
 
     /// Width of the black centre section of the closed music pill.
@@ -838,19 +834,14 @@ struct ContentView: View {
                     // vertically centered, so top-aligned labels sat visibly
                     // high against it.
                     HStack(alignment: .center) {
-                        if coordinator.expandingView.show
-                            && coordinator.expandingView.type == .music {
+                        if showingInlineMusicPeek {
                             MarqueeText(
                                 musicManager.songTitle,
                                 color: coloredSpectrogram
                                     ? Color(nsColor: musicManager.avgColor) : Color.gray,
                                 delayDuration: 0.4,
-                                frameWidth: inlineMusicPeekLabelWidth
-                            )
-                            .opacity(
-                                (coordinator.expandingView.show
-                                    && inlineSneakPeekStyle)
-                                    ? 1 : 0
+                                frameWidth: inlineMusicPeekLabelWidth,
+                                loops: !showingPersistentMusicPeek
                             )
                             Spacer(minLength: vm.closedNotchSize.width)
                             // Song Artist
@@ -862,12 +853,6 @@ struct ContentView: View {
                                     coloredSpectrogram
                                         ? Color(nsColor: musicManager.avgColor)
                                         : Color.gray
-                                )
-                                .opacity(
-                                    (coordinator.expandingView.show
-                                        && coordinator.expandingView.type == .music
-                                        && inlineSneakPeekStyle)
-                                        ? 1 : 0
                                 )
                         }
                     }
