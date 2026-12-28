@@ -931,6 +931,8 @@ extension Defaults.Keys {
 enum CalendarTabLayout: String, CaseIterable, Identifiable, Defaults.Serializable {
     /// The day dial (or week strip) above the day's event list.
     case dial
+    /// The day dial stacked vertically beside the day's event list (PR 958).
+    case verticalDial
     /// A scrollable, time-scaled timeline with a month switcher (PR 1524).
     case timeline
     /// Vertically stacked day timelines in a taller notch (PR 1528).
@@ -941,6 +943,7 @@ enum CalendarTabLayout: String, CaseIterable, Identifiable, Defaults.Serializabl
     var localizedName: LocalizedStringKey {
         switch self {
         case .dial: "Day dial and events"
+        case .verticalDial: "Vertical day dial"
         case .timeline: "Timeline"
         case .dayStack: "Stacked days"
         }

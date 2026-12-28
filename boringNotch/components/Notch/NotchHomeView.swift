@@ -701,6 +701,9 @@ struct NotchCalendarView: View {
             case .dial:
                 CalendarView()
                     .frame(width: mirrorShowing ? 170 : 215)
+            case .verticalDial:
+                CalendarView(dialAxis: .vertical)
+                    .frame(width: mirrorShowing ? 215 : 300)
             }
         }
             .onHover { hovering in
