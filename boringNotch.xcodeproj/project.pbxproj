@@ -561,6 +561,8 @@
 				02806B35E563EDC2AABA250B /* ScreenTimeView.swift */,
 			);
 			path = ScreenTime;
+			sourceTree = "<group>";
+		};
 		506F46C3EA67AF16F623CFD2 /* Capture */ = {
 			isa = PBXGroup;
 			children = (
