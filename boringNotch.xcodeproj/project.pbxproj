@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9F863D755FAFA8C0E868DA94 /* WeatherManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51BD2ACBC2C9632FA0F635A2 /* WeatherManager.swift */; };
+		9C94578F71BE3B610E5BB196 /* BoringWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54DE0BC1E67413743D90F88 /* BoringWeather.swift */; };
 		622B009AA0801645453D6963 /* SystemStatsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2872A6F6D9A5E62BB37A4EB /* SystemStatsModels.swift */; };
 		2652F6AEB92D8F59D92C0B9F /* SystemStatsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CC24E1A86A68DA246E20180 /* SystemStatsManager.swift */; };
 		05CEE6DAAB6ADF9E76B04AA7 /* SystemStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58CCB829DFE5516D493FE067 /* SystemStatsView.swift */; };
@@ -217,6 +219,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		51BD2ACBC2C9632FA0F635A2 /* WeatherManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherManager.swift; sourceTree = "<group>"; };
+		D54DE0BC1E67413743D90F88 /* BoringWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringWeather.swift; sourceTree = "<group>"; };
 		C2872A6F6D9A5E62BB37A4EB /* SystemStatsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemStatsModels.swift; sourceTree = "<group>"; };
 		1CC24E1A86A68DA246E20180 /* SystemStatsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemStatsManager.swift; sourceTree = "<group>"; };
 		58CCB829DFE5516D493FE067 /* SystemStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemStatsView.swift; sourceTree = "<group>"; };
@@ -435,6 +439,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		FA59E74630200B75C4F334F1 /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+				D54DE0BC1E67413743D90F88 /* BoringWeather.swift */,
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
 		36439675B6F8083D25D532B3 /* SystemStats */ = {
 			isa = PBXGroup;
 			children = (
@@ -695,6 +707,7 @@
 		1471639B2C5D362F0068B555 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				FA59E74630200B75C4F334F1 /* Weather */,
 				36439675B6F8083D25D532B3 /* SystemStats */,
 				C40733DD93CA8C8A9A60EA3E /* Clipboard */,
 				1B5DB9732C71DE6BC78600ED /* Pomodoro */,
@@ -718,6 +731,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				51BD2ACBC2C9632FA0F635A2 /* WeatherManager.swift */,
 				1CC24E1A86A68DA246E20180 /* SystemStatsManager.swift */,
 				EAD59E0575D63D39D621D2CB /* BluetoothAccessoryManager.swift */,
 				FAF97A2447F350AB599CED8B /* PomodoroManager.swift */,
@@ -1138,6 +1152,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9F863D755FAFA8C0E868DA94 /* WeatherManager.swift in Sources */,
+				9C94578F71BE3B610E5BB196 /* BoringWeather.swift in Sources */,
 				622B009AA0801645453D6963 /* SystemStatsModels.swift in Sources */,
 				2652F6AEB92D8F59D92C0B9F /* SystemStatsManager.swift in Sources */,
 				05CEE6DAAB6ADF9E76B04AA7 /* SystemStatsView.swift in Sources */,

@@ -848,6 +848,9 @@ struct ContentView: View {
                             )
                         case .clipboard:
                             ClipboardView()
+                        case .weather:
+                            WeatherView()
+                                .environmentObject(vm)
                         case .stats:
                             SystemStatsView()
                         case .timer:

@@ -3,6 +3,7 @@
 //  boringNotch
 //
 //  Created by Richard Kunkli on 2024. 10. 17..
+//  Modified by Arsh Anwar
 //
 
 import SwiftUI
@@ -541,6 +542,7 @@ extension Defaults.Keys {
 
     // MARK: System stats
     static let systemStatsEnabled = Key<Bool>("systemStatsEnabled", default: false)
+    static let showWeather = Key<Bool>("showWeather", default: false)
     static let hideCompletedReminders = Key<Bool>("hideCompletedReminders", default: true)
     static let sliderColor = Key<SliderColorEnum>(
         "sliderUseAlbumArtColor",
