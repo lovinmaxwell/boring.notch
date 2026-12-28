@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		391E8D6FEE1BB3AFB1D3A356 /* UnlockAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E084526478D830E8A134D179 /* UnlockAnimation.swift */; };
 		5F713876B10BF3F8245CF162 /* Todo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A47A91DBE78D867C24C0176 /* Todo.swift */; };
 		C35A9C4254083D77D8AACACC /* TodoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8CE81CFE383B23D0E84B545 /* TodoStore.swift */; };
 		A253615DDFB7F0F7D8213A84 /* TodoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2AB35C5A132B306D063D05B /* TodoView.swift */; };
@@ -233,6 +234,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E084526478D830E8A134D179 /* UnlockAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockAnimation.swift; sourceTree = "<group>"; };
 		4A47A91DBE78D867C24C0176 /* Todo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Todo.swift; sourceTree = "<group>"; };
 		F8CE81CFE383B23D0E84B545 /* TodoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoStore.swift; sourceTree = "<group>"; };
 		E2AB35C5A132B306D063D05B /* TodoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoView.swift; sourceTree = "<group>"; };
@@ -897,6 +899,7 @@
 		14D570B72C5E98960011E668 /* animations */ = {
 			isa = PBXGroup;
 			children = (
+				E084526478D830E8A134D179 /* UnlockAnimation.swift */,
 				14D570B82C5E98A20011E668 /* drop.swift */,
 				14A7E5872C64A89C008C1BE9 /* HelloAnimation.swift */,
 			);
@@ -1202,6 +1205,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				391E8D6FEE1BB3AFB1D3A356 /* UnlockAnimation.swift in Sources */,
 				5F713876B10BF3F8245CF162 /* Todo.swift in Sources */,
 				C35A9C4254083D77D8AACACC /* TodoStore.swift in Sources */,
 				A253615DDFB7F0F7D8213A84 /* TodoView.swift in Sources */,

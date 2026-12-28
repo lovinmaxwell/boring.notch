@@ -365,6 +365,10 @@ struct NotchSettingsView: View {
                 Text("Show notch on lock screen")
             }
             .settingsSearchAnchor(SearchKey.showOnLockScreen)
+            Defaults.Toggle(key: .enableUnlockAnimation) {
+                Text("Lock animation on unlock")
+            }
+            .settingsSearchAnchor(SearchKey.unlockAnimation)
             Defaults.Toggle(key: .hideFromScreenRecording) {
                 Text("Hide from screen recording")
             }
@@ -400,6 +404,7 @@ extension NotchSettingsView {
         case extendHoverArea
         case hideTitleBar
         case showOnLockScreen
+        case unlockAnimation
         case hideFromScreenRecording
         case hideNonNotchedFromMissionControl
 
@@ -427,6 +432,7 @@ extension NotchSettingsView {
             case .extendHoverArea: .init("Extend hover area", section: "Window")
             case .hideTitleBar: .init("Hide title bar", section: "Window")
             case .showOnLockScreen: .init("Show notch on lock screen", section: "Window")
+            case .unlockAnimation: .init("Lock animation on unlock", section: "Window")
             case .hideFromScreenRecording: .init("Hide from screen recording", section: "Window")
             case .hideNonNotchedFromMissionControl:
                 .init("Hide windows on non-notch displays from Mission Control", section: "Window")

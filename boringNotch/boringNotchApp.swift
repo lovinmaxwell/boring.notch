@@ -152,6 +152,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cancellables = Set<AnyCancellable>()
     private var screenLockedObserver: Any?
     private var screenUnlockedObserver: Any?
+    private var screenWakeObserver: Any?
     private var observers: [Any] = []
     private var activeDisplayObserver: NSObjectProtocol?
     private var displayModeTask: Task<Void, Never>?
@@ -194,6 +195,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let observer = screenUnlockedObserver {
             DistributedNotificationCenter.default().removeObserver(observer)
             screenUnlockedObserver = nil
+        }
+        if let observer = screenWakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+            screenWakeObserver = nil
         }
         MainActor.assumeIsolated {
             MusicManager.shared.destroy()
@@ -310,6 +315,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil, queue: .main) { [weak self] notification in
                 Task { @MainActor in
                     self?.onScreenUnlocked(notification)
+                }
+        }
+
+        // Safety net for a wake without an unlock event (no password required): the notch
+        // must not stay delegated to the SkyLight space above other apps.
+        screenWakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    self?.windowManager.screenWoke()
                 }
         }
 

@@ -62,20 +62,200 @@ final class NotchWindowManager {
 
     func screenLocked() {
         isScreenLocked = true
-        if !Defaults[.showOnLockScreen] {
-            cleanupWindows()
-        } else {
+        let coordinator = BoringViewCoordinator.shared
+        let wantLockShowcase = Defaults[.enableUnlockAnimation]
+            && !coordinator.firstLaunch
+            && !coordinator.helloAnimationRunning
+
+        if Defaults[.showOnLockScreen] || wantLockShowcase {
+            // 1. Lock down BEFORE the notch is presented over the lock screen, so there's never
+            //    a frame where a live, openable notch shows: this gates open(), renders only the
+            //    lock (+ soundwave), and force-closes any open notch.
+            withAnimation(.smooth(duration: 0.4)) {
+                coordinator.screenLocked = true
+                primaryViewModel.close()
+                contexts.values.forEach { $0.viewModel.close() }
+            }
+            // 2. Kill AppKit-level mouse routing + tear down the global drag-to-open monitors.
+            setNotchWindowsIgnoreMouse(true)
+            cleanupDragDetectors()
+            // 3. Present the notch over the lock screen.
             enableSkyLightOnAllWindows()
+        } else {
+            // Feature off and not showing on the lock screen → destroy the notch.
+            coordinator.screenLocked = false
+            cleanupWindows()
         }
     }
 
     func screenUnlocked() {
         isScreenLocked = false
-        if !Defaults[.showOnLockScreen] {
-            adjustWindowPosition(changeAlpha: true)
-            setupDragDetectors()
+        let coordinator = BoringViewCoordinator.shared
+
+        // True iff screenLocked() kept the notch window alive over the lock screen. If so it is
+        // moved back to the desktop space; otherwise it was destroyed on lock and is rebuilt.
+        let windowWasKeptAlive = coordinator.screenLocked
+
+        // 1. Re-enable interactivity FIRST so the morph runs on a live, controllable notch.
+        setNotchWindowsIgnoreMouse(false)
+
+        // 2. Clear lock state and hand off to the open morph atomically.
+        let willMorph = Defaults[.enableUnlockAnimation]
+            && !coordinator.firstLaunch
+            && !coordinator.helloAnimationRunning
+        if willMorph {
+            withAnimation(.smooth(duration: 0.45)) {
+                coordinator.unlockAnimationRunning = true
+                coordinator.screenLocked = false
+            }
         } else {
+            coordinator.screenLocked = false
+        }
+
+        // 3. The kept-alive window was SkyLight-delegated and would swallow desktop clicks under
+        //    the notch; once the morph is over, swap it for a pristine window.
+        if windowWasKeptAlive {
             disableSkyLightOnAllWindows()
+            let swapDelay: Double = willMorph ? 2.4 : 0.3
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(swapDelay))
+                self.seamlesslyRebuildNotchWindows()
+            }
+        } else {
+            adjustWindowPosition(changeAlpha: true)
+        }
+
+        // 4. Rebuild the drag detectors torn down on lock.
+        setupDragDetectors()
+    }
+
+    /// Safety net: the screen woke without an unlock event (sleep/wake with no password), so the
+    /// notch must not stay delegated to the SkyLight space above other apps.
+    func screenWoke() {
+        let coordinator = BoringViewCoordinator.shared
+        guard !isScreenLocked, coordinator.screenLocked else { return }
+        coordinator.screenLocked = false
+        setNotchWindowsIgnoreMouse(false)
+        disableSkyLightOnAllWindows()
+        setupDragDetectors()
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.3))
+            self.seamlesslyRebuildNotchWindows()
+        }
+    }
+
+    /// While locked, make the notch window(s) ignore mouse events so clicks/hover route straight
+    /// to the lock screen behind — belt-and-suspenders to SwiftUI's `allowsHitTesting`.
+    private func setNotchWindowsIgnoreMouse(_ ignore: Bool) {
+        if Defaults[.displayMode] == .allDisplays {
+            contexts.values.forEach { $0.window?.ignoresMouseEvents = ignore }
+        } else {
+            primaryWindow?.ignoresMouseEvents = ignore
+        }
+    }
+
+    /// Retire each SkyLight-tainted notch window by moving its live content onto a brand-new,
+    /// never-delegated window, bridged by a snapshot so no frame is blank (PR 1346).
+    ///
+    /// SkyLight delegation on lock leaves server-side state on the window that survives
+    /// undelegation; its transparent margins then swallow desktop clicks under the notch. A
+    /// fresh window is the reliable cure. The live NSHostingView is reused so animations keep
+    /// their phase, and a static snapshot sits beneath it while its surface re-hosts.
+    private func seamlesslyRebuildNotchWindows() {
+        func snapshotView(of view: NSView) -> NSImageView {
+            let bounds = view.bounds
+            let imageView = NSImageView(frame: bounds)
+            imageView.imageScaling = .scaleNone
+            imageView.wantsLayer = true
+            imageView.autoresizingMask = [.width, .height]
+            if bounds.width > 0, bounds.height > 0, let rep = view.bitmapImageRepForCachingDisplay(in: bounds) {
+                view.cacheDisplay(in: bounds, to: rep)
+                let image = NSImage(size: bounds.size)
+                image.addRepresentation(rep)
+                imageView.image = image
+            }
+            return imageView
+        }
+
+        func bridgeReparent(from oldWindow: NSWindow, bind viewModel: BoringViewModel, on screen: NSScreen)
+            -> (window: NSWindow, observer: Any, snapshot: NSImageView)?
+        {
+            guard let liveView = oldWindow.contentView else { return nil }
+
+            let created = createBoringNotchWindow(for: screen, with: viewModel, installContentView: false)
+            let newWindow = created.window
+            newWindow.alphaValue = 1
+            let frame = screen.frame
+            newWindow.setFrameOrigin(NSPoint(
+                x: frame.origin.x + (frame.width / 2) - newWindow.frame.width / 2,
+                y: frame.origin.y + frame.height - newWindow.frame.height
+            ))
+
+            let container = NotchPassthroughContainerView(frame: NSRect(origin: .zero, size: newWindow.frame.size))
+            container.wantsLayer = true
+            container.autoresizesSubviews = true
+            let snapshot = snapshotView(of: liveView)
+            snapshot.frame = container.bounds
+            container.addSubview(snapshot)
+            newWindow.contentView = container
+
+            newWindow.orderFrontRegardless()
+            NotchSpaceManager.shared.notchSpace.windows.insert(newWindow)
+            container.layoutSubtreeIfNeeded()
+            newWindow.displayIfNeeded()
+            CATransaction.flush()
+
+            liveView.frame = container.bounds
+            liveView.autoresizingMask = [.width, .height]
+            container.addSubview(liveView, positioned: .above, relativeTo: snapshot)
+            liveView.layoutSubtreeIfNeeded()
+            liveView.layer?.layoutIfNeeded()
+            CATransaction.flush()
+            return (newWindow, created.screenChangeObserver, snapshot)
+        }
+
+        func finish(old: NSWindow, snapshot: NSImageView) {
+            NSDisableScreenUpdates()
+            old.orderOut(nil)
+            NotchSpaceManager.shared.notchSpace.windows.remove(old)
+            old.close()
+            snapshot.removeFromSuperview()
+            NSEnableScreenUpdates()
+        }
+
+        var pending: [(old: NSWindow, snapshot: NSImageView)] = []
+        if Defaults[.displayMode] == .allDisplays {
+            for uuid in Array(contexts.keys) {
+                guard let context = contexts[uuid],
+                      let oldWindow = context.window,
+                      let screen = oldWindow.screen ?? NSScreen.screen(withUUID: uuid),
+                      let replaced = bridgeReparent(from: oldWindow, bind: context.viewModel, on: screen)
+                else { continue }
+                if let observer = context.screenChangeObserver {
+                    NotificationCenter.default.removeObserver(observer)
+                }
+                contexts[uuid]?.window = replaced.window
+                contexts[uuid]?.screenChangeObserver = replaced.observer
+                pending.append((oldWindow, replaced.snapshot))
+            }
+        } else if let oldWindow = primaryWindow,
+                  let screen = oldWindow.screen
+                    ?? NSScreen.screen(withUUID: BoringViewCoordinator.shared.selectedScreenUUID)
+                    ?? NSScreen.main,
+                  let replaced = bridgeReparent(from: oldWindow, bind: primaryViewModel, on: screen) {
+            if let observer = windowScreenDidChangeObserver {
+                NotificationCenter.default.removeObserver(observer)
+            }
+            primaryWindow = replaced.window
+            windowScreenDidChangeObserver = replaced.observer
+            pending.append((oldWindow, replaced.snapshot))
+        }
+
+        guard !pending.isEmpty else { return }
+        DispatchQueue.main.async {
+            pending.forEach { finish(old: $0.old, snapshot: $0.snapshot) }
+            self.setupDragDetectors()
+            BoringViewCoordinator.shared.applyOSDSources()
         }
     }
 
@@ -143,23 +323,34 @@ final class NotchWindowManager {
         BoringViewCoordinator.shared.applyOSDSources()
     }
 
-    private func createBoringNotchWindow(for screen: NSScreen, with viewModel: BoringViewModel) -> (window: NSWindow, screenChangeObserver: Any) {
+    /// - Parameter installContentView: when `false`, the window is created bare (no hosting view,
+    ///   not ordered front, not in `notchSpace`); the caller supplies the content and ordering.
+    ///   See `seamlesslyRebuildNotchWindows`.
+    private func createBoringNotchWindow(
+        for screen: NSScreen,
+        with viewModel: BoringViewModel,
+        installContentView: Bool = true
+    ) -> (window: NSWindow, screenChangeObserver: Any) {
         let rect = NSRect(x: 0, y: 0, width: windowSize.width, height: windowSize.height)
         let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel, .utilityWindow, .hudWindow]
 
         let window = BoringNotchSkyLightWindow(contentRect: rect, styleMask: styleMask, backing: .buffered, defer: false)
 
-        // Enable SkyLight only when screen is locked
+        // Enable SkyLight only when screen is locked; a window born during lock must also be
+        // non-interactive (no opening the notch on the lock screen).
         if isScreenLocked {
             window.enableSkyLight()
+            window.ignoresMouseEvents = true
         } else {
             window.disableSkyLight()
         }
 
-        window.contentView = NSHostingView(
-            rootView: ContentView()
-                .environmentObject(viewModel)
-        )
+        if installContentView {
+            window.contentView = NSHostingView(
+                rootView: ContentView()
+                    .environmentObject(viewModel)
+            )
+        }
         viewModel.onVisibleFrameChange = { [weak window] frame in
             window?.visibleNotchFrame = frame
         }
@@ -167,8 +358,10 @@ final class NotchWindowManager {
         // Keep the open notch above other menu bar extras' expanded panels
         window.observeNotchState(of: viewModel)
 
-        window.orderFrontRegardless()
-        NotchSpaceManager.shared.notchSpace.windows.insert(window)
+        if installContentView {
+            window.orderFrontRegardless()
+            NotchSpaceManager.shared.notchSpace.windows.insert(window)
+        }
 
         // Observe when the window's screen changes so we can update drag detectors.
         let observer = NotificationCenter.default.addObserver(
@@ -439,5 +632,16 @@ final class NotchWindowManager {
     func cleanup() {
         cleanupDragDetectors()
         cleanupWindows()
+    }
+}
+
+/// A notch-window content view that never claims a click for itself. It only returns hits on its
+/// subviews (the live notch hosting view); a point that lands on nothing but the container returns
+/// `nil`, so the transparent margins pass desktop clicks through exactly as when the
+/// `NSHostingView` is the window's content view. Used by `seamlesslyRebuildNotchWindows`.
+final class NotchPassthroughContainerView: NSView {
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        return hit === self ? nil : hit
     }
 }
