@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		41937FA56837973AD76CE3B1 /* CalendarTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD092104572D5BF311D247AE /* CalendarTimelineView.swift */; };
+		5EBC3DDBE7BC462D1B0D1F96 /* CalendarDayStackGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2284C777CF90B93230EBDA /* CalendarDayStackGeometry.swift */; };
+		39C26F9958A5830984901341 /* CalendarDayScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D8A07D2962DB3F358DD04C /* CalendarDayScrollView.swift */; };
 		EE1C459DF5E973A7D31421BB /* HomeCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA86DD63384D46C85780A417 /* HomeCalendarView.swift */; };
 		290A02F1930915B9C0D094C8 /* HomeCalendarTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE8BDC60458DBC4025FD066E /* HomeCalendarTimelineView.swift */; };
 		10468FD0702CCAFF5DD2419F /* HomeCalendarScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D287517953E43E3D4C38022 /* HomeCalendarScrollView.swift */; };
@@ -250,6 +253,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		AD092104572D5BF311D247AE /* CalendarTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTimelineView.swift; sourceTree = "<group>"; };
+		CC2284C777CF90B93230EBDA /* CalendarDayStackGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDayStackGeometry.swift; sourceTree = "<group>"; };
+		B0D8A07D2962DB3F358DD04C /* CalendarDayScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDayScrollView.swift; sourceTree = "<group>"; };
 		DA86DD63384D46C85780A417 /* HomeCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeCalendarView.swift; sourceTree = "<group>"; };
 		AE8BDC60458DBC4025FD066E /* HomeCalendarTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeCalendarTimelineView.swift; sourceTree = "<group>"; };
 		8D287517953E43E3D4C38022 /* HomeCalendarScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeCalendarScrollView.swift; sourceTree = "<group>"; };
@@ -851,6 +857,9 @@
 		14C08BB72C8DE49E000F8AA0 /* Calendar */ = {
 			isa = PBXGroup;
 			children = (
+				AD092104572D5BF311D247AE /* CalendarTimelineView.swift */,
+				CC2284C777CF90B93230EBDA /* CalendarDayStackGeometry.swift */,
+				B0D8A07D2962DB3F358DD04C /* CalendarDayScrollView.swift */,
 				DA86DD63384D46C85780A417 /* HomeCalendarView.swift */,
 				AE8BDC60458DBC4025FD066E /* HomeCalendarTimelineView.swift */,
 				8D287517953E43E3D4C38022 /* HomeCalendarScrollView.swift */,
@@ -1254,6 +1263,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				41937FA56837973AD76CE3B1 /* CalendarTimelineView.swift in Sources */,
+				5EBC3DDBE7BC462D1B0D1F96 /* CalendarDayStackGeometry.swift in Sources */,
+				39C26F9958A5830984901341 /* CalendarDayScrollView.swift in Sources */,
 				EE1C459DF5E973A7D31421BB /* HomeCalendarView.swift in Sources */,
 				290A02F1930915B9C0D094C8 /* HomeCalendarTimelineView.swift in Sources */,
 				10468FD0702CCAFF5DD2419F /* HomeCalendarScrollView.swift in Sources */,

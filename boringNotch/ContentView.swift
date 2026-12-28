@@ -588,6 +588,11 @@ struct ContentView: View {
                     .onReceive(NotificationCenter.default.publisher(for: .sharingDidFinish)) { _ in
                         scheduleCloseIfNotHovering(overNotch: vm)
                     }
+                    .onChange(of: coordinator.currentView) { _, view in
+                        // The stacked-days calendar (PR 1528) is taller than the other tabs.
+                        guard vm.notchState == .open else { return }
+                        withAnimation(.smooth(duration: 0.2)) { vm.notchSize = notchOpenSize(for: view) }
+                    }
                     .onChange(of: vm.notchState) { _, state in
                         if state == .open {
                             FloatingDropTargetController.shared.notchDidOpen()

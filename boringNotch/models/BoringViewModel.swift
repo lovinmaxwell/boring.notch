@@ -246,7 +246,7 @@ final class BoringViewModel: NSObject, ObservableObject {
         // on the lock screen). Neutralizes every open() caller — hover, tap, gesture, drag, shortcut.
         guard !coordinator.screenLocked else { return false }
 
-        self.notchSize = openNotchSize
+        self.notchSize = notchOpenSize(for: coordinator.currentView)
         self.notchState = .open
         TabShortcutController.setOpen(true, for: self)
 

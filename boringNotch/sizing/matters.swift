@@ -32,7 +32,23 @@ var openNotchSize: CGSize {
     )
 }
 
-var windowSize: CGSize { .init(width: openNotchSize.width, height: openNotchSize.height + shadowPadding) }
+/// The stacked-days calendar layout (PR 1528) needs a taller open notch on the calendar tab.
+let calendarDayStackHeight: CGFloat = 310
+
+private var usesDayStackCalendar: Bool {
+    Defaults[.calendarTabLayout] == .dayStack && NotchViews.calendar.isEnabled
+}
+
+/// Open size for a tab: the configured size, or taller for the stacked-days calendar.
+func notchOpenSize(for view: NotchViews) -> CGSize {
+    guard view == .calendar, usesDayStackCalendar else { return openNotchSize }
+    return .init(width: openNotchSize.width, height: max(openNotchSize.height, calendarDayStackHeight))
+}
+
+var windowSize: CGSize {
+    let tallest = usesDayStackCalendar ? max(openNotchSize.height, calendarDayStackHeight) : openNotchSize.height
+    return .init(width: openNotchSize.width, height: tallest + shadowPadding)
+}
 
 extension Comparable {
     func clamped(to range: ClosedRange<Self>) -> Self {

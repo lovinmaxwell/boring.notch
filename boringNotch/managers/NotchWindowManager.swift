@@ -437,7 +437,7 @@ final class NotchWindowManager {
                     if viewModel.notchState == .closed {
                         viewModel.close()
                     } else {
-                        viewModel.notchSize = openNotchSize
+                        viewModel.notchSize = notchOpenSize(for: coordinator.currentView)
                     }
                 }
             }
@@ -481,7 +481,7 @@ final class NotchWindowManager {
                 if primaryViewModel.notchState == .closed {
                     primaryViewModel.close()
                 } else {
-                    primaryViewModel.notchSize = openNotchSize
+                    primaryViewModel.notchSize = notchOpenSize(for: coordinator.currentView)
                 }
             }
         }

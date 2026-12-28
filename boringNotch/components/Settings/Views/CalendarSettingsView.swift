@@ -304,18 +304,31 @@ func lighterColor(from nsColor: NSColor, amount: CGFloat = 0.14) -> Color {
 
 struct CalendarLayoutSettings: View {
     @Default(.calendarTimelineScale) private var homeScale
-    @Default(.calendarTimelineLayout) private var timelineLayout
+    @Default(.calendarTabLayout) private var layout
+    @Default(.calendarPaneTimelineScale) private var calendarScale
 
     var body: some View {
         Form {
             Section {
-                Toggle("Time-scaled calendar", isOn: $timelineLayout)
-                    .settingsSearchAnchor(SearchKey.timelineLayout)
+                Picker("Calendar tab layout", selection: $layout) {
+                    ForEach(CalendarTabLayout.allCases) { option in
+                        Text(option.localizedName).tag(option)
+                    }
+                }
+                .settingsSearchAnchor(SearchKey.layout)
             } footer: {
-                Text("Shows the calendar tab as a scrollable day timeline with a month switcher instead of the day dial and event list.")
+                Text("Timeline shows a scrollable, time-scaled day with a month switcher. Stacked days shows several day timelines in a taller notch.")
             }
-            if timelineLayout {
+            .onChange(of: layout) {
+                NotificationCenter.default.post(name: Notification.Name.notchHeightChanged, object: nil)
+            }
+            switch layout {
+            case .dial:
+                EmptyView()
+            case .timeline:
                 scaleSection("Home timeline", scale: $homeScale)
+            case .dayStack:
+                scaleSection("Calendar pane", scale: $calendarScale)
             }
         }
         .navigationTitle("Calendar Layout")
@@ -354,13 +367,13 @@ struct CalendarLayoutSettings: View {
 
 extension CalendarLayoutSettings {
     enum SearchKey: String, SettingsSearchKey {
-        case timelineLayout
+        case layout
 
         static let tab = SettingsTab.calendarLayout
 
         var definition: SettingsSearchDefinition<Self> {
             switch self {
-            case .timelineLayout: .init("Time-scaled calendar")
+            case .layout: .init("Calendar tab layout")
             }
         }
     }

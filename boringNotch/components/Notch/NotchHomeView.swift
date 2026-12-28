@@ -653,7 +653,7 @@ struct NotchHomeView: View {
 struct NotchCalendarView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
-    @Default(.calendarTimelineLayout) private var timelineLayout
+    @Default(.calendarTabLayout) private var layout
     @Default(.showMonthOnHome) private var showMonthOnHome
 
     private var mirrorShowing: Bool {
@@ -662,11 +662,15 @@ struct NotchCalendarView: View {
 
     var body: some View {
         Group {
-            if timelineLayout {
+            switch layout {
+            case .timeline:
                 HomeCalendarView()
                     .frame(width: mirrorShowing ? 190 : showMonthOnHome ? 240 : 315)
                     .onDisappear { vm.isHoveringCalendar = false }
-            } else {
+            case .dayStack:
+                CalendarTimelineView()
+                    .onDisappear { vm.isHoveringCalendar = false }
+            case .dial:
                 CalendarView()
                     .frame(width: mirrorShowing ? 170 : 215)
             }

@@ -719,8 +719,8 @@ extension Defaults.Keys {
     /// Off leaves just the calendar itself.
     static let showCalendarEvents = Key<Bool>("showCalendarEvents", default: true)
     static let calendarTimelineScale = Key<Double>("calendarTimelineScale", default: 1.0)
-    /// Calendar tab layout: false = day dial + event list, true = PR 1524's time-scaled timeline.
-    static let calendarTimelineLayout = Key<Bool>("calendarTimelineLayout", default: false)
+    static let calendarPaneTimelineScale = Key<Double>("calendarPaneTimelineScale", default: 1.0)
+    static let calendarTabLayout = Key<CalendarTabLayout>("calendarTabLayout", default: .dial)
     static let weekStartDay = Key<WeekStartDay>("weekStartDay", default: .system)
     static let joinMeetingOnEventTap = Key<Bool>("joinMeetingOnEventTap", default: true)
     /// What fills the calendar on a day with no events. Defaults to the original message.
@@ -780,4 +780,24 @@ extension Defaults.Keys {
     }
 
     static let didClearLegacyURLCacheV1 = Key<Bool>("didClearLegacyURLCache_v1", default: false)
+}
+
+/// What the calendar tab shows.
+enum CalendarTabLayout: String, CaseIterable, Identifiable, Defaults.Serializable {
+    /// The day dial (or week strip) above the day's event list.
+    case dial
+    /// A scrollable, time-scaled timeline with a month switcher (PR 1524).
+    case timeline
+    /// Vertically stacked day timelines in a taller notch (PR 1528).
+    case dayStack
+
+    var id: String { rawValue }
+
+    var localizedName: LocalizedStringKey {
+        switch self {
+        case .dial: "Day dial and events"
+        case .timeline: "Timeline"
+        case .dayStack: "Stacked days"
+        }
+    }
 }
