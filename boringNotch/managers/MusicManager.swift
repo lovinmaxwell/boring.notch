@@ -66,6 +66,7 @@ final class MusicManager: ObservableObject {
     /// Position requested by the last seek; players keep reporting the old position for a moment afterwards.
     private var pendingSeek: (target: TimeInterval, requestedAt: Date)?
     private var debounceIdleTask: Task<Void, Never>?
+    private var trackCommandTask: Task<Void, Never>?
     private var availabilityTask: Task<Void, Never>?
     private var runtimeFailureTask: Task<Void, Never>?
     private var runtimeRecoveryTask: Task<Void, Never>?
@@ -151,6 +152,7 @@ final class MusicManager: ObservableObject {
 
     deinit {
         debounceIdleTask?.cancel()
+        trackCommandTask?.cancel()
         availabilityTask?.cancel()
         runtimeFailureTask?.cancel()
         runtimeRecoveryTask?.cancel()
@@ -165,6 +167,8 @@ final class MusicManager: ObservableObject {
         isDestroyed = true
 
         debounceIdleTask?.cancel()
+        trackCommandTask?.cancel()
+        trackCommandTask = nil
         availabilityTask?.cancel()
         runtimeFailureTask?.cancel()
         runtimeRecoveryTask?.cancel()
@@ -360,6 +364,8 @@ final class MusicManager: ObservableObject {
         controllerCancellables.removeAll()
 
         flipWorkItem?.cancel()
+        trackCommandTask?.cancel()
+        trackCommandTask = nil
         if isReplacingController {
             resetPublishedPlaybackState()
         }
@@ -579,8 +585,9 @@ final class MusicManager: ObservableObject {
 
         if state.bundleIdentifier != self.bundleIdentifier {
             self.bundleIdentifier = state.bundleIdentifier
-            // Update volume control support from active controller
+            // Update controller capability flags from active controller
             self.volumeControlSupported = activeController?.supportsVolumeControl ?? false
+            self.canFavoriteTrack = activeController?.supportsFavorite ?? false
         }
 
         let captureBundleIDs = state.effectiveAudioCaptureBundleIdentifiers
@@ -790,14 +797,23 @@ final class MusicManager: ObservableObject {
     }
 
     func nextTrack() {
-        Task {
-            await activeController?.nextTrack()
+        enqueueTrackCommand { controller in
+            await controller.nextTrack()
         }
     }
 
     func previousTrack() {
-        Task {
-            await activeController?.previousTrack()
+        enqueueTrackCommand { controller in
+            await controller.previousTrack()
+        }
+    }
+
+    private func enqueueTrackCommand(_ operation: @escaping (any MediaControllerProtocol) async -> Void) {
+        guard let controller = activeController else { return }
+        let previousTask = trackCommandTask
+        trackCommandTask = Task {
+            await previousTask?.value
+            await operation(controller)
         }
     }
 
