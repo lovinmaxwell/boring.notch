@@ -12,6 +12,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case media
     case calendar
     case shelf
+    case timer
     case mirror
     case battery
     case osd
@@ -34,6 +35,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .media: "Media"
         case .calendar: "Calendar"
         case .shelf: "Shelf"
+        case .timer: "Timer"
         case .mirror: "Mirror"
         case .battery: "Battery"
         case .osd: "OSD"
@@ -51,6 +53,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .media: .system("play.rectangle")
         case .calendar: .system("calendar")
         case .shelf: .system("tray.and.arrow.down")
+        case .timer: .system("timer")
         case .mirror: .system("video")
         case .battery: .system("battery.100.bolt")
         case .osd: .system("dial.medium.fill")
@@ -71,6 +74,7 @@ extension SettingsTab {
         case .media: MediaSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
+        case .timer: []
         case .mirror: WebcamSettingsView.SearchKey.entries
         case .battery: BatterySettingsView.SearchKey.entries
         case .osd: OSDSettings.SearchKey.entries

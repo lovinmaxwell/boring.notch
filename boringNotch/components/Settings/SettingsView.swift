@@ -96,6 +96,8 @@ struct SettingsView: View {
                         BatterySettingsView()
                     case .shelf:
                         ShelfSettingsView()
+                    case .timer:
+                        PomodoroSettingsView()
                     case .mirror:
                         WebcamSettingsView(camera: camera)
                     case .shortcuts:

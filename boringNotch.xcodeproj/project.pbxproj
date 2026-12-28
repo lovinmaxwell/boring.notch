@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B35F18247FA5880E5FCE8357 /* PomodoroManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF97A2447F350AB599CED8B /* PomodoroManager.swift */; };
 		EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */; };
 		41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */; };
 		51CC12E7C13AC7EEE6B5D5D7 /* NetworkActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */; };
@@ -200,6 +201,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		FAF97A2447F350AB599CED8B /* PomodoroManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroManager.swift; sourceTree = "<group>"; };
 		2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRecordingManager.swift; sourceTree = "<group>"; };
 		C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusViewModel.swift; sourceTree = "<group>"; };
 		1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkActivityManager.swift; sourceTree = "<group>"; };
@@ -619,6 +621,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				FAF97A2447F350AB599CED8B /* PomodoroManager.swift */,
 				2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */,
 				1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */,
 				1A45B49F2FB21CA20061EA48 /* CapsLockManager.swift */,
@@ -1031,6 +1034,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B35F18247FA5880E5FCE8357 /* PomodoroManager.swift in Sources */,
 				EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */,
 				41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */,
 				51CC12E7C13AC7EEE6B5D5D7 /* NetworkActivityManager.swift in Sources */,

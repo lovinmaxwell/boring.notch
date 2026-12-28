@@ -20,6 +20,7 @@ enum SneakContentType {
     case network
     case download
     case recording // Added recording type 
+    case pomodoro
 }
 
 struct SneakPeekState {
@@ -367,7 +368,8 @@ final class BoringViewCoordinator: ObservableObject {
 
     /// Whether the Home/Shelf tab bar is shown in the open notch header.
     var tabsVisible: Bool {
-        Defaults[.boringShelf] && (!ShelfStateViewModel.shared.isEmpty || alwaysShowTabs)
+        (Defaults[.boringShelf] && (!ShelfStateViewModel.shared.isEmpty || alwaysShowTabs))
+            || Defaults[.enablePomodoro]
     }
 
     // Helper to get state safely for binding/reading
