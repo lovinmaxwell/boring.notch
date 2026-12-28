@@ -13,12 +13,27 @@ struct BoringHeader: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var shelfState = ShelfStateViewModel.shared
+
     @ObservedObject var musicManager = MusicManager.shared
     var albumArtNamespace: Namespace.ID? = nil
+
+    /// The tab bar is pointless with a single tab, so it stays hidden then.
+    /// The shelf still governs its own tab's visibility: an enabled but empty
+    /// shelf keeps the old "only when it has content" behaviour, unless another
+    /// opt-in tab (the Pomodoro timer) needs the bar.
+    private var shouldShowTabSelection: Bool {
+        let enabled = NotchViews.enabledViews
+        guard enabled.count > 1 else { return false }
+        if Defaults[.boringShelf] {
+            return !shelfState.isEmpty || coordinator.alwaysShowTabs || Defaults[.enablePomodoro]
+        }
+        return true
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             HStack {
-                if coordinator.tabsVisible {
+                if shouldShowTabSelection {
                     TabSelectionView()
                 } else if vm.notchState == .open {
                     EmptyView()
@@ -66,7 +81,7 @@ struct BoringHeader: View {
                         if Defaults[.enableScreenRecordingDetection] && Defaults[.showRecordingIndicator] {
                             RecordingIndicator()
                         }
-                        if Defaults[.showMirror] && coordinator.currentView == .home {
+                        if Defaults[.showMirror] && coordinator.currentView == .music {
                             Button(action: {
                                 vm.toggleCameraPreview()
                             }) {

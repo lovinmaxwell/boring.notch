@@ -491,6 +491,7 @@ struct CalendarView: View {
     @ObservedObject private var calendarManager = CalendarManager.shared
     @State private var selectedDate = Date()
     @Default(.calendarWeekView) private var calendarWeekView
+    @Default(.showCalendarEvents) private var showCalendarEvents
 
     var body: some View {
         VStack(spacing: 0) {
@@ -500,6 +501,7 @@ struct CalendarView: View {
                 dialHeader
             }
 
+            if showCalendarEvents {
             let filteredEvents = EventListView.filteredEvents(
                 events: calendarManager.events
             )
@@ -509,6 +511,7 @@ struct CalendarView: View {
             } else {
                 EventListView(events: calendarManager.events)
             }
+        }
         }
         .onChange(of: selectedDate) {
             Task {

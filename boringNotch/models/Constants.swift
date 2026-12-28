@@ -642,6 +642,11 @@ extension Defaults.Keys {
     static let expandedDragDetectionHeight = Key<Double>("expandedDragDetectionHeight", default: Double(openNotchSize.height))
     static let reverseShelfOrdering = Key<Bool>("reverseShelfOrdering", default: false)
 
+    // MARK: Notch tabs
+    /// Which tab the notch opens on. Falls back to the first enabled tab when
+    /// the stored one has been switched off in Settings.
+    static let defaultNotchView = Key<NotchViews>("defaultNotchView", default: .music)
+
     // MARK: Calendar
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)
     static let hideAllDayEvents = Key<Bool>("hideAllDayEvents", default: false)
@@ -652,6 +657,9 @@ extension Defaults.Keys {
     // Whether the Accessibility permission was asked for already, to keep off menu bar items
     static let didRequestMenuBarAccess = Key<Bool>("didRequestMenuBarAccess", default: false)
     static let calendarWeekView = Key<Bool>("calendarWeekView", default: false)
+    /// Whether the calendar tab shows the event list under the date picker.
+    /// Off leaves just the calendar itself.
+    static let showCalendarEvents = Key<Bool>("showCalendarEvents", default: true)
     static let weekStartDay = Key<WeekStartDay>("weekStartDay", default: .system)
     static let joinMeetingOnEventTap = Key<Bool>("joinMeetingOnEventTap", default: true)
 

@@ -445,16 +445,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Selects the tab at `index`, falling back to the last tab when `index` is past the end.
     private func selectTab(at index: Int) {
+        let tabs = NotchViews.enabledViews
         guard coordinator.tabsVisible, !tabs.isEmpty else { return }
         withAnimation(.smooth) {
-            coordinator.currentView = tabs[min(index, tabs.count - 1)].view
+            coordinator.currentView = tabs[min(index, tabs.count - 1)]
         }
     }
 
     /// Steps through `tabs` by `offset`, wrapping around at either end.
     private func cycleTab(by offset: Int) {
+        let tabs = NotchViews.enabledViews
         guard coordinator.tabsVisible,
-              let current = tabs.firstIndex(where: { $0.view == coordinator.currentView })
+              let current = tabs.firstIndex(of: coordinator.currentView)
         else { return }
         let next = (current + offset + tabs.count) % tabs.count
         selectTab(at: next)
