@@ -22,6 +22,7 @@ struct ContentView: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
+    @ObservedObject var capsLockManager = CapsLockManager.shared
     @ObservedObject var notificationManager = SystemNotificationManager.shared
     /// Which entry of the closed-notch activity stack is on top.
     @State private var activityIndex: Int = 0
@@ -561,6 +562,9 @@ struct ContentView: View {
                               hoverAnimation: $isHovering,
                               gestureProgress: $gestureProgress
                           )
+                              .transition(.opacity)
+                      } else if capsLockManager.isOn && Defaults[.showCapsLockIndicator] && vm.notchState == .closed && !coordinator.shouldShowSneakPeek(on: vm.screenUUID) && !vm.hideOnClosed {
+                          CapsLockIndicatorView()
                               .transition(.opacity)
                       } else if !activities.isEmpty && vm.notchState == .closed && !vm.hideOnClosed && !isNotchNarrow {
                           LiveActivityStack(items: activities, index: $activityIndex) { item in
