@@ -19,11 +19,6 @@ let temporaryDirectory: URL = FileManager.default.urls(for: .cachesDirectory, in
     ?? URL(fileURLWithPath: NSTemporaryDirectory())
 let spacing: CGFloat = 16
 
-enum CalendarSelectionState: Codable, Defaults.Serializable {
-    case all
-    case selected(Set<String>)
-}
-
 enum HideNotchOption: String, Defaults.Serializable {
     case always
     case nowPlayingOnly
@@ -710,6 +705,7 @@ extension Defaults.Keys {
     static let todosAutoRemoveDelay = Key<Double>("todosAutoRemoveDelay", default: 1.5)
     
     // MARK: Calendar
+    static let showMonthOnHome = Key<Bool>("showMonthOnHome", default: false)
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)
     static let hideAllDayEvents = Key<Bool>("hideAllDayEvents", default: false)
     static let showFullEventTitles = Key<Bool>("showFullEventTitles", default: false)
@@ -722,6 +718,9 @@ extension Defaults.Keys {
     /// Whether the calendar tab shows the event list under the date picker.
     /// Off leaves just the calendar itself.
     static let showCalendarEvents = Key<Bool>("showCalendarEvents", default: true)
+    static let calendarTimelineScale = Key<Double>("calendarTimelineScale", default: 1.0)
+    /// Calendar tab layout: false = day dial + event list, true = PR 1524's time-scaled timeline.
+    static let calendarTimelineLayout = Key<Bool>("calendarTimelineLayout", default: false)
     static let weekStartDay = Key<WeekStartDay>("weekStartDay", default: .system)
     static let joinMeetingOnEventTap = Key<Bool>("joinMeetingOnEventTap", default: true)
     /// What fills the calendar on a day with no events. Defaults to the original message.

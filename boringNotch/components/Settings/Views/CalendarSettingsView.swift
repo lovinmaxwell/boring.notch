@@ -103,11 +103,13 @@ struct CalendarSettings: View {
                         privacyPane: .calendars
                     )
                 } else {
-                    CalendarList(
-                        calendars: calendarManager.eventCalendars,
-                        calendarManager: calendarManager,
-                        isEnabled: showCalendar
-                    )
+                    calendarPicker(calendarManager.eventCalendars)
+                    Button("Refresh Calendars", systemImage: "arrow.clockwise") {
+                        Task { await calendarManager.reloadCalendarAndReminderLists() }
+                    }
+                    Text("Includes calendars from every account available to Apple Calendar. Selection applies to both calendar views.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
             Section(header: Text("Reminders")) {
@@ -118,11 +120,7 @@ struct CalendarSettings: View {
                         privacyPane: .reminders
                     )
                 } else {
-                    CalendarList(
-                        calendars: calendarManager.reminderLists,
-                        calendarManager: calendarManager,
-                        isEnabled: showCalendar
-                    )
+                    calendarPicker(calendarManager.reminderLists)
                 }
             }
         }
@@ -133,6 +131,57 @@ struct CalendarSettings: View {
             Task {
                 await calendarManager.checkCalendarAuthorization()
                 await calendarManager.checkReminderAuthorization()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func calendarPicker(_ calendars: [CalendarModel]) -> some View {
+        if calendars.isEmpty {
+            Text("No calendars available.")
+                .foregroundStyle(.secondary)
+        } else {
+            HStack {
+                Text("\(calendars.filter { calendarManager.getCalendarSelected($0) }.count) of \(calendars.count) selected")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Select All") {
+                    Task { await calendarManager.setCalendarsSelected(calendars, isSelected: true) }
+                }
+                Button("Deselect All") {
+                    Task { await calendarManager.setCalendarsSelected(calendars, isSelected: false) }
+                }
+            }
+            .controlSize(.small)
+
+            let groups = Dictionary(grouping: calendars, by: \.account)
+            ForEach(groups.keys.sorted(), id: \.self) { account in
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(account)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    ForEach((groups[account] ?? []).sorted {
+                        $0.title.localizedStandardCompare($1.title) == .orderedAscending
+                    }, id: \.id) { calendar in
+                        Toggle(isOn: Binding(
+                            get: { calendarManager.getCalendarSelected(calendar) },
+                            set: { isSelected in
+                                Task { await calendarManager.setCalendarSelected(calendar, isSelected: isSelected) }
+                            }
+                        )) {
+                            HStack(spacing: 8) {
+                                Circle()
+                                    .fill(Color(nsColor: calendar.color))
+                                    .frame(width: 8, height: 8)
+                                    .accessibilityHidden(true)
+                                Text(calendar.title)
+                            }
+                        }
+                        .toggleStyle(.checkbox)
+                        .accessibilityLabel(calendar.title)
+                    }
+                }
+                .padding(.vertical, 4)
             }
         }
     }
@@ -236,36 +285,6 @@ private struct PermissionDeniedNotice: View {
     }
 }
 
-/// A selectable list of calendars (or reminder lists) with their accent-colored
-/// toggles. Shared by the Calendars and Reminders sections.
-private struct CalendarList: View {
-    let calendars: [CalendarModel]
-    @ObservedObject var calendarManager: CalendarManager
-    let isEnabled: Bool
-
-    var body: some View {
-        List {
-            ForEach(calendars, id: \.id) { calendar in
-                Toggle(
-                    isOn: Binding(
-                        get: { calendarManager.getCalendarSelected(calendar) },
-                        set: { isSelected in
-                            Task {
-                                await calendarManager.setCalendarSelected(
-                                    calendar, isSelected: isSelected)
-                            }
-                        }
-                    )
-                ) {
-                    Text(calendar.title)
-                }
-                .accentColor(lighterColor(from: calendar.color))
-                .disabled(!isEnabled)
-            }
-        }
-    }
-}
-
 func lighterColor(from nsColor: NSColor, amount: CGFloat = 0.14) -> Color {
     let srgb = nsColor.usingColorSpace(.sRGB) ?? nsColor
     var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
@@ -281,4 +300,68 @@ func lighterColor(from nsColor: NSColor, amount: CGFloat = 0.14) -> Color {
     let nb = lighten(b)
 
     return Color(red: Double(nr), green: Double(ng), blue: Double(nb), opacity: Double(a))
+}
+
+struct CalendarLayoutSettings: View {
+    @Default(.calendarTimelineScale) private var homeScale
+    @Default(.calendarTimelineLayout) private var timelineLayout
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Time-scaled calendar", isOn: $timelineLayout)
+                    .settingsSearchAnchor(SearchKey.timelineLayout)
+            } footer: {
+                Text("Shows the calendar tab as a scrollable day timeline with a month switcher instead of the day dial and event list.")
+            }
+            if timelineLayout {
+                scaleSection("Home timeline", scale: $homeScale)
+            }
+        }
+        .navigationTitle("Calendar Layout")
+    }
+
+    private func scaleSection(_ title: LocalizedStringKey, scale: Binding<Double>) -> some View {
+        let value = CalendarTimelineScale.clamped(scale.wrappedValue)
+        let description = value == 0 ? "Fit day" : "\(Int((value * 100).rounded()))%"
+        let boundedScale = Binding(
+            get: { CalendarTimelineScale.clamped(scale.wrappedValue) },
+            set: { scale.wrappedValue = CalendarTimelineScale.clamped($0) }
+        )
+        return Section {
+            LabeledContent("Horizontal scale") {
+                Text(description).monospacedDigit()
+            }
+            Slider(value: boundedScale, in: CalendarTimelineScale.range, step: 0.05) {
+                Text(title)
+            } minimumValueLabel: {
+                Text("Fit day")
+            } maximumValueLabel: {
+                Text("250%")
+            }
+            .labelsHidden()
+            .accessibilityValue(value == 0 ? "Fit day" : "\(Int((value * 100).rounded())) percent")
+
+            Button("Reset to 100%") { scale.wrappedValue = 1.0 }
+                .disabled(value == 1.0)
+        } header: {
+            Text(title)
+        } footer: {
+            Text("This scale applies only to this timeline. Fit day shows the whole day; narrow event blocks hide titles. Drag its wheel to adjust the scale.")
+        }
+    }
+}
+
+extension CalendarLayoutSettings {
+    enum SearchKey: String, SettingsSearchKey {
+        case timelineLayout
+
+        static let tab = SettingsTab.calendarLayout
+
+        var definition: SettingsSearchDefinition<Self> {
+            switch self {
+            case .timelineLayout: .init("Time-scaled calendar")
+            }
+        }
+    }
 }

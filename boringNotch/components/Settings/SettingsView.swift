@@ -94,6 +94,8 @@ struct SettingsView: View {
                     LiveActivitySettingsView()
                     case .calendar:
                         CalendarSettings()
+                    case .calendarLayout:
+                        CalendarLayoutSettings()
                     case .osd:
                         OSDSettings()
                     case .battery:

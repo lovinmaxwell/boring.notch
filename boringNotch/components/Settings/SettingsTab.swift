@@ -11,6 +11,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case appearance
     case media
     case calendar
+    case calendarLayout
     case shelf
     case todos
     case weather
@@ -39,6 +40,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .appearance: "Appearance"
         case .media: "Media"
         case .calendar: "Calendar"
+        case .calendarLayout: "Calendar Layout"
         case .shelf: "Shelf"
         case .todos: "Todos"
         case .weather: "Weather"
@@ -62,6 +64,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .appearance: .system("paintbrush")
         case .media: .system("play.rectangle")
         case .calendar: .system("calendar")
+        case .calendarLayout: .system("arrow.left.and.right")
         case .shelf: .system("tray.and.arrow.down")
         case .todos: .system("checklist")
         case .weather: .system("cloud.sun.fill")
@@ -88,6 +91,7 @@ extension SettingsTab {
         case .appearance: AppearanceSettingsView.SearchKey.entries
         case .media: MediaSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
+        case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
         case .todos: TodoSettings.SearchKey.entries
         case .weather: WeatherSettings.SearchKey.entries

@@ -653,10 +653,24 @@ struct NotchHomeView: View {
 struct NotchCalendarView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @Default(.calendarTimelineLayout) private var timelineLayout
+    @Default(.showMonthOnHome) private var showMonthOnHome
+
+    private var mirrorShowing: Bool {
+        Defaults[.showMirror] && vm.camera.cameraAvailable && vm.camera.isSessionRunning
+    }
 
     var body: some View {
-        CalendarView()
-            .frame(width: Defaults[.showMirror] && vm.camera.cameraAvailable && vm.camera.isSessionRunning ? 170 : 215)
+        Group {
+            if timelineLayout {
+                HomeCalendarView()
+                    .frame(width: mirrorShowing ? 190 : showMonthOnHome ? 240 : 315)
+                    .onDisappear { vm.isHoveringCalendar = false }
+            } else {
+                CalendarView()
+                    .frame(width: mirrorShowing ? 170 : 215)
+            }
+        }
             .onHover { hovering in
                 vm.isHoveringCalendar = hovering
             }

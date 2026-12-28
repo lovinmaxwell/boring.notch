@@ -35,7 +35,7 @@ extension SkyLightOperator {
     }
 }
 
-class BoringNotchSkyLightWindow: NSPanel {
+class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding {
     /// Level used while the notch is closed: just above the menu bar.
     static let baseLevel: NSWindow.Level = .mainMenu + 3
     /// Level used while the notch is open. Menu bar extras expand their panels at or around
@@ -263,6 +263,17 @@ class BoringNotchSkyLightWindow: NSPanel {
         }
     }
 
-    override var canBecomeKey: Bool { wantsKeyForTextInput }
+    private var calendarFocusOwners: Set<ObjectIdentifier> = []
+    var wantsKeyForCalendar: Bool { !calendarFocusOwners.isEmpty }
+
+    /// Calendar views release only their own request; notification replies keep text focus.
+    func setCalendarFocus(_ requested: Bool, owner: AnyObject) {
+        let identifier = ObjectIdentifier(owner)
+        if requested { calendarFocusOwners.insert(identifier) }
+        else { calendarFocusOwners.remove(identifier) }
+        if !wantsKeyForCalendar && !wantsKeyForTextInput && isKeyWindow { resignKey() }
+    }
+
+    override var canBecomeKey: Bool { wantsKeyForTextInput || wantsKeyForCalendar }
     override var canBecomeMain: Bool { false }
 }

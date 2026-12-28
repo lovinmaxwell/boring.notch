@@ -49,6 +49,7 @@ struct ExpandedItem {
 final class BoringViewCoordinator: ObservableObject {
     static let shared = BoringViewCoordinator()
 
+    @Published var calendarDate = Date()
     @Published var currentView: NotchViews = Defaults[.defaultNotchView]
     @Published var helloAnimationRunning: Bool = false
     /// Drives the one-shot lock → open morph shown in the notch on unlock.
