@@ -620,6 +620,10 @@ final class MusicManager: ObservableObject {
             if abs(state.currentTime - expected) < 1.5 { pendingSeek = nil }
         }
 
+        let favoriteSupported = activeController?.supportsFavorite ?? false
+        if favoriteSupported != canFavoriteTrack {
+            canFavoriteTrack = favoriteSupported
+        }
         let timeChanged = state.currentTime != self.elapsedTime
         let durationChanged = state.duration != self.songDuration
         let playbackRateChanged = state.playbackRate != self.playbackRate
