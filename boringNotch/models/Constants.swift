@@ -406,6 +406,25 @@ enum OSDControlSource: String, CaseIterable, Identifiable, Defaults.Serializable
     }
 }
 
+/// How volume and brightness changes are presented in the notch.
+enum OSDPresentationMode: Hashable {
+    /// Only the macOS indicator.
+    case off
+    /// The notch OSD follows system changes; the macOS indicator stays.
+    case keepBoth
+    /// Media keys are intercepted and the notch OSD replaces the macOS one.
+    case replaceSystem
+
+    init(osdReplacement: Bool, osdKeepBoth: Bool) {
+        self = osdReplacement ? .replaceSystem : (osdKeepBoth ? .keepBoth : .off)
+    }
+
+    static var current: OSDPresentationMode {
+        OSDPresentationMode(
+            osdReplacement: Defaults[.osdReplacement], osdKeepBoth: Defaults[.osdKeepBoth])
+    }
+}
+
 enum UpdateChannel: String, CaseIterable, Identifiable, Defaults.Serializable {
     case stable
     case beta
@@ -656,6 +675,10 @@ extension Defaults.Keys {
     // MARK: OSD
     static let osdReplacement = Key<Bool>(PreferenceCompatibility.migratedKeyName("osdReplacement", from: "hudReplacement"), default: false)
     static let inlineOSD = Key<Bool>(PreferenceCompatibility.migratedKeyName("inlineOSD", from: "inlineHUD"), default: false)
+    /// Shows the notch OSD next to the macOS indicator when volume or
+    /// brightness change, without intercepting the keys (no Accessibility
+    /// access). Ignored while `osdReplacement` is on. Off by default.
+    static let osdKeepBoth = Key<Bool>("osdKeepBoth", default: false)
 
     // MARK: Pomodoro
     static let enablePomodoro = Key<Bool>("enablePomodoro", default: true)

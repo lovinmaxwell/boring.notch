@@ -187,7 +187,7 @@ final class BoringViewCoordinator: ObservableObject {
                     ):
                         guard Self.shouldPresentSneakPeek(
                             type: type, provider: provider,
-                            osdReplacement: Defaults[.osdReplacement],
+                            mode: .current,
                             volumeSource: Defaults[.osdVolumeSource],
                             brightnessSource: Defaults[.osdBrightnessSource])
                         else { return }
@@ -223,7 +223,8 @@ final class BoringViewCoordinator: ObservableObject {
         // Observe changes to any of the OSD source selections
         osdSourceCancellables = [
             Defaults.publisher(.osdBrightnessSource).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } },
-            Defaults.publisher(.osdVolumeSource).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } }
+            Defaults.publisher(.osdVolumeSource).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } },
+            Defaults.publisher(.osdKeepBoth).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } }
         ]
         boringShelfCancellable = Defaults.publisher(.boringShelf)
             .sink { [weak self] change in
@@ -295,12 +296,24 @@ final class BoringViewCoordinator: ObservableObject {
 
     // MARK: - Per-Screen Sneak Peek Management
 
+    /// Keep both mirrors only the levels macOS itself changed; every other
+    /// system event needs the replacement mode.
+    static func modeAllowsSneakPeek(type: SneakContentType, mode: OSDPresentationMode) -> Bool {
+        switch mode {
+        case .replaceSystem: true
+        case .keepBoth: [.music, .volume, .brightness, .backlight].contains(type)
+        case .off: type == .music
+        }
+    }
+
     static func shouldPresentSneakPeek(
-        type: SneakContentType, provider: OSDControlSource?, osdReplacement: Bool,
+        type: SneakContentType, provider: OSDControlSource?, mode: OSDPresentationMode,
         volumeSource: OSDControlSource, brightnessSource: OSDControlSource
     ) -> Bool {
-        if type != .music && !osdReplacement { return false }
+        guard modeAllowsSneakPeek(type: type, mode: mode) else { return false }
         guard let provider else { return true }
+        // Sources only apply to the replacement; Keep both follows the system.
+        if mode == .keepBoth { return provider == .builtin }
         switch type {
         case .volume: return volumeSource == provider
         case .brightness: return brightnessSource == provider
@@ -318,12 +331,7 @@ final class BoringViewCoordinator: ObservableObject {
         status: Bool, type: SneakContentType, duration: TimeInterval = 1.5, value: CGFloat = 0,
         icon: String = "", accent: Color? = nil, targetScreenUUID: String? = nil
     ) {
-        if type != .music {
-            // close()
-            if !Defaults[.osdReplacement] {
-                return
-            }
-        }
+        guard Self.modeAllowsSneakPeek(type: type, mode: .current) else { return }
 
         Task { @MainActor in
             // Helper to update state for a specific UUID
@@ -379,15 +387,21 @@ final class BoringViewCoordinator: ObservableObject {
         // Capability discovery performs a same-value brightness write. Refresh
         // only through the enabled built-in lifecycle; disabling invalidates it.
         BrightnessManager.shared.invalidateTopology()
-        if NotchSpaceManager.shared.notchSpace.windows.isEmpty {
-            BetterDisplayManager.shared.stopObserving()
-            LunarManager.shared.stopListening()
-            LunarManager.shared.configureLunarOSD(hide: false)
-            MediaKeyInterceptor.shared.stop()
-            return
+        let mode: OSDPresentationMode =
+            NotchSpaceManager.shared.notchSpace.windows.isEmpty ? .off : .current
+
+        // Keep both has no key events to react to: brightness and keyboard
+        // backlight are watched only while that mode is on (volume has
+        // CoreAudio listeners).
+        if mode == .keepBoth {
+            BrightnessManager.shared.startPassiveMonitoring()
+            KeyboardBacklightManager.shared.startPassiveMonitoring()
+        } else {
+            BrightnessManager.shared.stopPassiveMonitoring()
+            KeyboardBacklightManager.shared.stopPassiveMonitoring()
         }
 
-        guard Defaults[.osdReplacement] else {
+        guard mode == .replaceSystem else {
             BetterDisplayManager.shared.stopObserving()
             LunarManager.shared.stopListening()
             LunarManager.shared.configureLunarOSD(hide: false)
