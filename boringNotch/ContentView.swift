@@ -1081,6 +1081,8 @@ struct ContentView: View {
                             }
                         case .capture:
                             CaptureView()
+                        case .battery:
+                            BatteryInfoPageView()
                         }
                     }
                 }

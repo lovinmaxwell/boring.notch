@@ -31,6 +31,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case screenTime
     /// Screenshots, OCR, colour picker and GIF recording (PR 1552).
     case capture
+    /// Mac and AirPods / Bluetooth accessory batteries (PR 1752).
+    case battery
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
     case dailyPlanning
@@ -68,6 +70,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .screenTime
         case "capture":
             self = .capture
+        case "battery":
+            self = .battery
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -99,6 +103,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Screen Time"
         case .capture:
             "Capture"
+        case .battery:
+            "Battery"
         case .dailyPlanning:
             "Planning"
         }
@@ -128,6 +134,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "hourglass"
         case .capture:
             "camera.viewfinder"
+        case .battery:
+            "battery.100percent"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -159,6 +167,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.screenTimeEnabled]
         case .capture:
             return Defaults[.captureEnabled]
+        case .battery:
+            return Defaults[.showBatteryPage]
         case .dailyPlanning:
             return false
         }

@@ -668,6 +668,10 @@ extension Defaults.Keys {
     static let pomodoroShowInClosedNotch = Key<Bool>("pomodoroShowInClosedNotch", default: true)
     // MARK: Bluetooth accessories
     static let showBluetoothAccessories = Key<Bool>("showBluetoothAccessories", default: false)
+    /// Adds a Battery tab with the Mac battery next to connected AirPods (left, right and
+    /// charging case) and other Bluetooth accessories (PR 1752). Off by default: reading
+    /// accessory batteries needs Bluetooth access.
+    static let showBatteryPage = Key<Bool>("showBatteryPage", default: false)
 
     // MARK: Layout
     /// Swaps the opened notch for a smaller, player-only layout: no tab
