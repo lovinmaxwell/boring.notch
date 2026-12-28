@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B6F966F4C8EBA66A7EB565F2 /* AppleNotesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */; };
+		493C2B94F1DD82810CE5D44B /* NotchNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */; };
 		DE3B20D9131943D44A04AF30 /* DailyReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F159A2F8F9A8A50EF6FD4BB6 /* DailyReminderService.swift */; };
 		90CEB70EF1FAA06397B0B401 /* DailyPlanningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 844DB19F79EDB3D9843C4D17 /* DailyPlanningView.swift */; };
 		41A938036CF4C27C71AE777D /* DailyPlanningSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A56D8B82F55497774B9A87 /* DailyPlanningSettingsView.swift */; };
@@ -260,6 +262,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleNotesManager.swift; sourceTree = "<group>"; };
+		F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchNotesView.swift; sourceTree = "<group>"; };
 		F159A2F8F9A8A50EF6FD4BB6 /* DailyReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyReminderService.swift; sourceTree = "<group>"; };
 		844DB19F79EDB3D9843C4D17 /* DailyPlanningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanningView.swift; sourceTree = "<group>"; };
 		F5A56D8B82F55497774B9A87 /* DailyPlanningSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanningSettingsView.swift; sourceTree = "<group>"; };
@@ -860,6 +864,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */,
 				57D8D0E629C0D8912FC36439 /* OpenMeteoService.swift */,
 				F8CE81CFE383B23D0E84B545 /* TodoStore.swift */,
 				102A2290B2ADF5FC045BE265 /* MicrophoneActivityMonitor.swift */,
@@ -1094,6 +1099,7 @@
 		B186542F2C6F455E000B926A /* Notch */ = {
 			isa = PBXGroup;
 			children = (
+				F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */,
 				429669865E44EC5C3046D5EC /* LiquidGlassLip.metal */,
 				DC137E20642B566EC902A825 /* NotchSurfaceBackground.swift */,
 				EB0FAE3BCAC0B6D83DF16C76 /* NotchGlassControl.swift */,
@@ -1308,6 +1314,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B6F966F4C8EBA66A7EB565F2 /* AppleNotesManager.swift in Sources */,
+				493C2B94F1DD82810CE5D44B /* NotchNotesView.swift in Sources */,
 				DE3B20D9131943D44A04AF30 /* DailyReminderService.swift in Sources */,
 				90CEB70EF1FAA06397B0B401 /* DailyPlanningView.swift in Sources */,
 				41A938036CF4C27C71AE777D /* DailyPlanningSettingsView.swift in Sources */,

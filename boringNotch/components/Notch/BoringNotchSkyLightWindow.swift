@@ -122,6 +122,7 @@ class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchT
 
     private func configureWindow() {
         isFloatingPanel = true
+        hidesOnDeactivate = false
         isOpaque = false
         titleVisibility = .hidden
         titlebarAppearsTransparent = true

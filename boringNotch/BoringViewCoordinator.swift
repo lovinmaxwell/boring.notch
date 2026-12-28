@@ -51,6 +51,7 @@ final class BoringViewCoordinator: ObservableObject {
 
     @Published var calendarDate = Date()
     @Published var currentView: NotchViews = Defaults[.defaultNotchView]
+    @Published var notesLayoutState: NotesLayoutState = .list
     @Published var helloAnimationRunning: Bool = false
     /// Drives the one-shot lock → open morph shown in the notch on unlock.
     /// Self-healing: a backup timeout clears it even if the view is torn down
@@ -257,7 +258,7 @@ final class BoringViewCoordinator: ObservableObject {
 
         // Clipboard history and the Pomodoro timer: drop off their tab the moment the
         // feature is switched off.
-        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather, .showTodosTab] {
+        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather, .showTodosTab, .enableNotes] {
             Defaults.publisher(key)
                 .sink { [weak self] _ in
                     Task { @MainActor in self?.normalizeCurrentViewIfNeeded() }

@@ -704,6 +704,13 @@ extension Defaults.Keys {
     static let todosCheckboxColor = Key<Color>("todosCheckboxColor", default: .white)
     static let todosAutoRemoveDelay = Key<Double>("todosAutoRemoveDelay", default: 1.5)
     
+    // MARK: Notes
+    static let enableNotes = Key<Bool>("enableNotes", default: false)
+    static let showAppleNotesContent = Key<Bool>("showAppleNotesContent", default: true)
+    static let managedAppleNoteIDs = Key<[String]>("managedAppleNoteIDs", default: [])
+    static let pinnedAppleNoteIDs = Key<[String]>("pinnedAppleNoteIDs", default: [])
+    static let appleNoteColorOverrides = Key<[String: Int]>("appleNoteColorOverrides", default: [:])
+    
     // MARK: Calendar
     static let showMonthOnHome = Key<Bool>("showMonthOnHome", default: false)
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)

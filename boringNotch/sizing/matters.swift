@@ -39,10 +39,18 @@ private var usesDayStackCalendar: Bool {
     Defaults[.calendarTabLayout] == .dayStack && NotchViews.calendar.isEnabled
 }
 
-/// Open size for a tab: the configured size, or taller for the stacked-days calendar.
+/// Open size for a tab: the configured size, taller for the stacked-days calendar, and the
+/// notes layout's own size for Apple Notes (PR 1500). The window grows to fit (NotchWindowManager).
+@MainActor
 func notchOpenSize(for view: NotchViews) -> CGSize {
-    guard view == .calendar, usesDayStackCalendar else { return openNotchSize }
-    return .init(width: openNotchSize.width, height: max(openNotchSize.height, calendarDayStackHeight))
+    switch view {
+    case .calendar where usesDayStackCalendar:
+        return .init(width: openNotchSize.width, height: max(openNotchSize.height, calendarDayStackHeight))
+    case .notes:
+        return BoringViewCoordinator.shared.notesLayoutState.preferredSize
+    default:
+        return openNotchSize
+    }
 }
 
 var windowSize: CGSize {

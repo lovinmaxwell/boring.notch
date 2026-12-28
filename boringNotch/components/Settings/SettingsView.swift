@@ -96,6 +96,8 @@ struct SettingsView: View {
                         CalendarLayoutSettings()
                     case .dailyPlanning:
                         DailyPlanningSettingsView()
+                    case .notes:
+                        NotesSettings()
                     case .osd:
                         OSDSettings()
                     case .battery:

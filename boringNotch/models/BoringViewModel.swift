@@ -34,6 +34,9 @@ final class BoringViewModel: NSObject, ObservableObject {
     @Published var isHoveringTodos: Bool = false
     /// Keeps the open notch alive while a popover is showing.
     @Published var isPopoverActive: Bool = false
+    @Published private(set) var isScrollGestureActive: Bool = false
+
+    private var scrollGestureSuppressionTokens: Set<UUID> = []
 
     @Published var screenUUID: String? {
         didSet { screenMetrics = nil }
@@ -68,6 +71,7 @@ final class BoringViewModel: NSObject, ObservableObject {
 
         setupDetectorObserver()
         setupMenuBarCollisionObserver()
+        setupContentSizeObserver()
 
         // Touched first so its observer runs before ours: we must invalidate after its rebuild.
         _ = NSScreenUUIDCache.shared
@@ -239,6 +243,43 @@ final class BoringViewModel: NSObject, ObservableObject {
         return false
     }
 
+    /// Resizes the open notch when the tab (or the notes layout) changes; some tabs are taller.
+    private func setupContentSizeObserver() {
+        Publishers.CombineLatest(
+            coordinator.$currentView.removeDuplicates(),
+            coordinator.$notesLayoutState.removeDuplicates()
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            guard let self, self.notchState == .open else { return }
+            self.updateOpenNotchSize()
+        }
+        .store(in: &cancellables)
+    }
+
+    private func updateOpenNotchSize() {
+        let targetSize = notchOpenSize(for: coordinator.currentView)
+        guard notchSize != targetSize else { return }
+        withAnimation(.easeInOut(duration: 0.25)) {
+            notchSize = targetSize
+        }
+    }
+
+    func setScrollGestureSuppression(_ active: Bool, token: UUID) {
+        if active {
+            scrollGestureSuppressionTokens.insert(token)
+        } else {
+            scrollGestureSuppressionTokens.remove(token)
+        }
+
+        isScrollGestureActive = !scrollGestureSuppressionTokens.isEmpty
+    }
+
+    private func resetScrollGestureSuppression() {
+        scrollGestureSuppressionTokens.removeAll()
+        isScrollGestureActive = false
+    }
+
     @discardableResult
     func open() -> Bool {
         guard !coordinator.firstLaunch, notchState != .open else { return false }
@@ -280,6 +321,7 @@ final class BoringViewModel: NSObject, ObservableObject {
         self.notchState = .closed
         TabShortcutController.setOpen(false, for: self)
         self.isPopoverActive = false
+        resetScrollGestureSuppression()
         if self.coordinator.shouldShowSneakPeek(on: self.screenUUID) {
             self.coordinator.toggleSneakPeek(status: false, type: .music, targetScreenUUID: self.screenUUID)
         }

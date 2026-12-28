@@ -626,11 +626,6 @@ struct ContentView: View {
                     .onReceive(NotificationCenter.default.publisher(for: .sharingDidFinish)) { _ in
                         scheduleCloseIfNotHovering(overNotch: vm)
                     }
-                    .onChange(of: coordinator.currentView) { _, view in
-                        // The stacked-days calendar (PR 1528) is taller than the other tabs.
-                        guard vm.notchState == .open else { return }
-                        withAnimation(.smooth(duration: 0.2)) { vm.notchSize = notchOpenSize(for: view) }
-                    }
                     .onChange(of: vm.notchState) { _, state in
                         if state == .open {
                             FloatingDropTargetController.shared.notchDidOpen()
@@ -683,7 +678,11 @@ struct ContentView: View {
             .animation(StandardAnimations.open, value: isShowingPendingWorkflowNotification)
         }
         .padding(.bottom, 8)
-        .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
+        .frame(
+            width: max(windowSize.width, vm.notchSize.width),
+            height: max(windowSize.height, vm.notchSize.height + shadowPadding),
+            alignment: .top
+        )
         .ignoresSafeArea(.all)
         .conditionalModifier(notchSurface == .black) { view in
             // The glass must sample the desktop backdrop instead of a flattened offscreen layer.
@@ -951,6 +950,8 @@ struct ContentView: View {
                             )
                         case .clipboard:
                             ClipboardView()
+                        case .notes:
+                            NotchNotesView()
                         case .dailyPlanning:
                             DailyPlanningView()
                         case .todos:
@@ -1380,6 +1381,10 @@ extension ContentView {
     private func handleHover(_ hovering: Bool) {
         if coordinator.firstLaunch { return }
         if coordinator.screenLocked { return }   // no hover-open on the lock screen
+
+        if !hovering, shouldRetainHoverAtScreenTopEdge() {
+            return
+        }
         hoverTask?.cancel()
 
         if hovering, isRevealingForPointer() {
@@ -1440,6 +1445,10 @@ extension ContentView {
                 guard !Task.isCancelled else { return }
 
                 await MainActor.run {
+                    if self.shouldRetainHoverAtScreenTopEdge() || self.vm.isMouseHovering() {
+                        return
+                    }
+
                     withAnimation(animationSpring) {
                         self.isHovering = false
                     }
@@ -1463,6 +1472,19 @@ extension ContentView {
     private func isRevealingForPointer() -> Bool {
         notchAvoidance.followPointer()
         return revealedSide != nil
+    }
+
+    private func shouldRetainHoverAtScreenTopEdge(
+        _ location: NSPoint = NSEvent.mouseLocation
+    ) -> Bool {
+        guard let screenFrame = getScreenFrame(vm.screenUUID),
+              isHovering || vm.notchState == .open,
+              location.y >= screenFrame.maxY - 1.5
+        else {
+            return false
+        }
+
+        return vm.isMouseHovering(position: location)
     }
 
     // MARK: - Gesture Handling
@@ -1494,7 +1516,8 @@ extension ContentView {
         guard vm.notchState == .open,
               coordinator.currentView != .dailyPlanning,
               !vm.isHoveringCalendar,
-              !vm.isHoveringTodos else { return }
+              !vm.isHoveringTodos,
+              !vm.isScrollGestureActive else { return }
 
         withAnimation(animationSpring) {
             gestureProgress = (translation / Defaults[.gestureSensitivity]) * -20

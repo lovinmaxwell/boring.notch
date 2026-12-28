@@ -26,6 +26,7 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case weather
     case stats
     case clipboard
+    case notes
     case timer
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
@@ -56,6 +57,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .stats
         case "clipboard", "Clipboard":
             self = .clipboard
+        case "notes":
+            self = .notes
         case "timer", "Timer":
             self = .timer
         case "dailyPlanning":
@@ -81,6 +84,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Stats"
         case .clipboard:
             "Clipboard"
+        case .notes:
+            "Notes"
         case .timer:
             "Timer"
         case .dailyPlanning:
@@ -104,6 +109,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "cpu"
         case .clipboard:
             "doc.on.clipboard"
+        case .notes:
+            "note.text"
         case .timer:
             "timer"
         case .dailyPlanning:
@@ -129,6 +136,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.systemStatsEnabled]
         case .clipboard:
             return Defaults[.clipboardHistoryEnabled]
+        case .notes:
+            return Defaults[.enableNotes]
         case .timer:
             return Defaults[.enablePomodoro]
         case .dailyPlanning:
@@ -233,5 +242,21 @@ enum WeekStartDay: String, CaseIterable, Identifiable, Defaults.Serializable {
             return "\(label) (\(systemName))"
         }
         return symbols[(firstWeekday - 1) % symbols.count]
+    }
+}
+
+/// Open-notch size of the Apple Notes tab (PR 1500): the list and the editor need more room
+/// than the other tabs.
+enum NotesLayoutState: Equatable {
+    case list
+    case editor
+
+    var preferredSize: CGSize {
+        switch self {
+        case .list:
+            return CGSize(width: 700, height: 360)
+        case .editor:
+            return CGSize(width: 700, height: 440)
+        }
     }
 }
