@@ -13470,7 +13470,9 @@
         }
       }
     },
-    "Face mood" : {},
+    "Face mood" : {
+
+    },
     "Finish" : {
       "localizations" : {
         "cs" : {
@@ -16648,7 +16650,9 @@
         }
       }
     },
-    "Input" : {},
+    "Input" : {
+
+    },
     "Installed extensions" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21239,7 +21243,9 @@
     "No results for “%@”" : {
       "comment" : "Shown under “No Results” in the settings sidebar. The placeholder is the text the user searched for."
     },
-    "No Input Devices Available" : {},
+    "No Input Devices Available" : {
+
+    },
     "Normalize gesture direction" : {
       "localizations" : {
         "de" : {
@@ -27401,7 +27407,9 @@
         }
       }
     },
-    "Search" : {},
+    "Search" : {
+
+    },
     "Select Files for %@" : {
       "localizations" : {
         "fr" : {
@@ -29020,7 +29028,9 @@
         }
       }
     },
-    "Show microphone mute button" : {},
+    "Show microphone mute button" : {
+
+    },
     "Show music live activity" : {
       "localizations" : {
         "de" : {
@@ -29133,7 +29143,9 @@
         }
       }
     },
-    "Show mute indicator when closed" : {},
+    "Show mute indicator when closed" : {
+
+    },
     "Show next queued notification" : {
       "comment" : "A button that displays a label with the number of queued notifications and opens the next queued notification.",
       "localizations" : {
@@ -31194,7 +31206,9 @@
         }
       }
     },
-    "Sound Settings…" : {},
+    "Sound Settings…" : {
+
+    },
     "Speed" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -32243,7 +32257,9 @@
         }
       }
     },
-    "Toggle Microphone:" : {},
+    "Toggle Microphone:" : {
+
+    },
     "Toggle Notch Open:" : {
       "localizations" : {
         "cs" : {
@@ -35651,112 +35667,20 @@
             "value" : "YouTube Music requires this third-party app to be installed: "
           }
         }
-    },
-    "meeting_starting_now" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "now"
-          }
-        }
       }
     },
-    "meeting_starting_in" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in %d min"
-          }
-        }
-      }
+    "Active - No Recording" : {
+
     },
-    "meeting_in_progress" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d min in"
-          }
-        }
-      }
+    "Detection Status" : {
+
     },
-    "meeting_join" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Join"
-          }
-        }
-      }
+    "Recording Detected" : {
+
     },
-    "meeting_open" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open"
-          }
-        }
-      }
+    "Screen Recording Detection" : {
+
     },
-    "meeting_dismiss" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dismiss"
-          }
-        }
-      }
-    },
-    "meeting_lead_before" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d minutes before"
-          }
-        }
-      }
-    },
-    "meeting_linger_after" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d minutes after it starts"
-          }
-        }
-      }
-    },
-    "meeting_linger_none" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Until it starts"
-          }
-        }
-      }
-    },
-    "microphone_in_use" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Microphone in use"
-          }
-        }
-      }
-      }
-    },
-    "Active - No Recording" : {},
-    "Detection Status" : {},
-    "Recording Detected" : {},
-    "Screen Recording Detection" : {},
     "Show cool face animation while inactivity" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -35858,7 +35782,109 @@
         }
       }
     },
-    "Uses event-driven private APIs for real-time screen recording detection." : {}
+    "Uses event-driven private APIs for real-time screen recording detection." : {
+
+    },
+    "meeting_starting_now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "now"
+          }
+        }
+      }
+    },
+    "meeting_starting_in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in %d min"
+          }
+        }
+      }
+    },
+    "meeting_in_progress" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d min in"
+          }
+        }
+      }
+    },
+    "meeting_join" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join"
+          }
+        }
+      }
+    },
+    "meeting_open" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "meeting_dismiss" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        }
+      }
+    },
+    "meeting_lead_before" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d minutes before"
+          }
+        }
+      }
+    },
+    "meeting_linger_after" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d minutes after it starts"
+          }
+        }
+      }
+    },
+    "meeting_linger_none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until it starts"
+          }
+        }
+      }
+    },
+    "microphone_in_use" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone in use"
+          }
+        }
+      }
+    }
   },
   "version" : "1.1"
 }
