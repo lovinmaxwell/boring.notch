@@ -523,10 +523,11 @@ struct VolumeControlView: View {
                 Image(systemName: volumeIcon)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(musicManager.volumeControlSupported ? .white : .gray)
+                    .frame(width: 30, height: 30)
+                    .notchGlassControl(in: Capsule())
             }
             .buttonStyle(PlainButtonStyle())
             .disabled(!musicManager.volumeControlSupported)
-            .frame(width: 24)
             .help(MusicControlButton.volume.label)
             .accessibilityLabel(MusicControlButton.volume.label)
 
@@ -602,8 +603,10 @@ struct VolumeControlView: View {
 
 struct NotchHomeView: View {
     @EnvironmentObject var vm: BoringViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @Default(.showCalendar) private var showCalendar
     let albumArtNamespace: Namespace.ID
     let horizontalMediaGestureFeedback: CGFloat
     @Binding var isHoveringMusicArea: Bool
@@ -636,6 +639,10 @@ struct NotchHomeView: View {
                 
             }
         }
+        .animation(
+            reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86),
+            value: showCalendar
+        )
         .transition(.opacity)
         .blur(radius: vm.notchState == .closed ? 30 : 0)
     }

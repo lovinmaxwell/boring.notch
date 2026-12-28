@@ -80,9 +80,14 @@ struct ContentView: View {
     // Observed so the view re-lays out when the open notch size changes in Settings.
     @Default(.openNotchWidth) var openNotchWidthSetting
     @Default(.openNotchHeight) var openNotchHeightSetting
+    @Default(.notchFinish) private var notchFinish
+    @Default(.glassLevel) private var glassLevel
+    @Default(.glassFrostLevel) private var glassFrostLevel
+    @Default(.glassClearLevel) private var glassClearLevel
+    @Default(.tintedGlass) private var tintedGlass
 
-    // Use standardized animations from StandardAnimations enum
-    private let animationSpring = StandardAnimations.interactive
+    // Resolve this for each interaction so slider changes apply immediately.
+    private var animationSpring: Animation { StandardAnimations.interactive }
 
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
@@ -185,6 +190,17 @@ struct ContentView: View {
         isNotchNarrow
             ? vm.closedNotchSize.width - 4 - 2 * closedHorizontalPadding
             : vm.closedNotchSize.width - 20
+    }
+
+    /// Dynamic Glass keeps its configured transparency in Low Power Mode.
+    private var notchSurface: NotchFinish {
+        guard vm.notchState == .open,
+              notchFinish != .black,
+              liquidGlassAvailable
+        else {
+            return .black
+        }
+        return notchFinish
     }
 
     /// Closed-notch activities, newest first. A notification sits in front of
@@ -411,7 +427,17 @@ struct ContentView: View {
                             }
                         }
                     }
-                    .background(.black.opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.2 : 1.0))
+                    .background {
+                        NotchSurfaceBackground(
+                            shape: currentNotchShape,
+                            finish: notchSurface,
+                            glassLevel: glassLevel,
+                            frostLevel: glassFrostLevel,
+                            clearLevel: glassClearLevel,
+                            tinted: tintedGlass
+                        )
+                        .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.2 : 1.0)
+                    }
                     .clipShape(revealing(currentNotchShape))
                           .overlay(alignment: .top) {
                               displayClosedNotchHeight.isZero && vm.notchState == .closed ? nil
@@ -460,7 +486,16 @@ struct ContentView: View {
                     // difference instead of staying flush with the window's
                     // top-anchored origin. That's what read as "the notch
                     // sits a bit off the top of the screen."
-                    .frame(height: vm.notchState == .open ? openNotchHeight : nil, alignment: .top)
+                    // Use concrete closed/open heights so SwiftUI can interpolate
+                    // the panel size. A nil-to-height frame jumps immediately.
+                    .frame(
+                        height: Defaults[.compactMode] && vm.notchState == .open
+                            ? nil
+                            : vm.notchState == .open
+                                ? (openNotchHeight ?? vm.notchSize.height)
+                                : displayClosedNotchHeight,
+                        alignment: .top
+                    )
                     .background(
                         GeometryReader { geometry in
                             let frame = geometry.frame(in: .global)
@@ -471,7 +506,7 @@ struct ContentView: View {
                     )
                     .conditionalModifier(true) { view in
                         return view
-                            .animation(vm.notchState == .open ? StandardAnimations.open : StandardAnimations.close, value: vm.notchState)
+                            .animation(vm.notchState == .open ? StandardAnimations.open : StandardAnimations.close, value: vm.notchSize)
                             .animation(.smooth, value: gestureProgress)
                             .animation(.smooth, value: isNotchNarrow)
                             .animation(.smooth(duration: 0.2), value: revealedSide)
@@ -564,7 +599,10 @@ struct ContentView: View {
         .padding(.bottom, 8)
         .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
         .ignoresSafeArea(.all)
-        .compositingGroup()
+        .conditionalModifier(notchSurface == .black) { view in
+            // The glass must sample the desktop backdrop instead of a flattened offscreen layer.
+            view.compositingGroup()
+        }
         .scaleEffect(
             x: gestureScale,
             y: gestureScale,
@@ -574,6 +612,7 @@ struct ContentView: View {
         .background(dragDetector)
         .preferredColorScheme(.dark)
         .environmentObject(vm)
+        .environment(\.notchUsesGlass, notchSurface != .black)
         .onChange(of: dropInteraction.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 
@@ -1101,7 +1140,7 @@ extension ContentView {
     @discardableResult
     private func doOpen() -> Bool {
         var didOpen = false
-        withAnimation(animationSpring) {
+        withAnimation(StandardAnimations.open) {
             didOpen = vm.open()
         }
         return didOpen

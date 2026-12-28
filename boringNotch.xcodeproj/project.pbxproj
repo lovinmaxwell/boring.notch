@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		67460EC003193F28AF1F0D79 /* LiquidGlassLip.metal in Sources */ = {isa = PBXBuildFile; fileRef = 429669865E44EC5C3046D5EC /* LiquidGlassLip.metal */; };
+		B477DFCF90A63E8660E91993 /* NotchSurfaceBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC137E20642B566EC902A825 /* NotchSurfaceBackground.swift */; };
+		2FBF7859FAAB3226B7C1817D /* NotchGlassControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0FAE3BCAC0B6D83DF16C76 /* NotchGlassControl.swift */; };
 		317E2F27CBDF6D3163B7799A /* ClipboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86CE60168A8EDCD24F856DE5 /* ClipboardView.swift */; };
 		6E8E84ABEAE632E9C63BBDFB /* ClipboardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F16CA11CD5A3CD4950116BA /* ClipboardStore.swift */; };
 		0699C21D27F1E6FF2D6FB5A9 /* ClipboardPersistenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDFE18BCF67B07F9F994FD5 /* ClipboardPersistenceService.swift */; };
@@ -210,6 +213,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		429669865E44EC5C3046D5EC /* LiquidGlassLip.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = LiquidGlassLip.metal; sourceTree = "<group>"; };
+		DC137E20642B566EC902A825 /* NotchSurfaceBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchSurfaceBackground.swift; sourceTree = "<group>"; };
+		EB0FAE3BCAC0B6D83DF16C76 /* NotchGlassControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchGlassControl.swift; sourceTree = "<group>"; };
 		86CE60168A8EDCD24F856DE5 /* ClipboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardView.swift; sourceTree = "<group>"; };
 		4F16CA11CD5A3CD4950116BA /* ClipboardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardStore.swift; sourceTree = "<group>"; };
 		7FDFE18BCF67B07F9F994FD5 /* ClipboardPersistenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardPersistenceService.swift; sourceTree = "<group>"; };
@@ -899,6 +905,9 @@
 		B186542F2C6F455E000B926A /* Notch */ = {
 			isa = PBXGroup;
 			children = (
+				429669865E44EC5C3046D5EC /* LiquidGlassLip.metal */,
+				DC137E20642B566EC902A825 /* NotchSurfaceBackground.swift */,
+				EB0FAE3BCAC0B6D83DF16C76 /* NotchGlassControl.swift */,
 				D8B78717F39D486190A1E34C /* PowerStatusNotice.swift */,
 				5D9E720246174C00863527CB /* ContentView+SneakPeek.swift */,
 				AA01NLA22E7A0001 /* NotificationLiveActivity.swift */,
@@ -1109,6 +1118,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				67460EC003193F28AF1F0D79 /* LiquidGlassLip.metal in Sources */,
+				B477DFCF90A63E8660E91993 /* NotchSurfaceBackground.swift in Sources */,
+				2FBF7859FAAB3226B7C1817D /* NotchGlassControl.swift in Sources */,
 				317E2F27CBDF6D3163B7799A /* ClipboardView.swift in Sources */,
 				6E8E84ABEAE632E9C63BBDFB /* ClipboardStore.swift in Sources */,
 				0699C21D27F1E6FF2D6FB5A9 /* ClipboardPersistenceService.swift in Sources */,
