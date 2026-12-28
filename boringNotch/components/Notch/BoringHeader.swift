@@ -81,9 +81,8 @@ struct BoringHeader: View {
                         }
                         if Defaults[.settingsIconInNotch] {
                             Button(action: {
-                                DispatchQueue.main.async {
+                                vm.close()
                                     SettingsWindowController.shared.showWindow()
-                                }
                             }) {
                                 Capsule()
                                     .fill(.black)
@@ -94,6 +93,7 @@ struct BoringHeader: View {
                                             .padding()
                                             .imageScale(.medium)
                                     }
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(PlainButtonStyle())
                         }

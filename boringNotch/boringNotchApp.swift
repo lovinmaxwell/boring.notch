@@ -403,6 +403,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // make sure OSD subsystems are in the right state now that initial
         // notch windows have been created/cleaned up
         coordinator.applyOSDSources()
+
+        DispatchQueue.main.async {
+            if ApplicationRelauncher.consumeReopenSettingsRequest() {
+                SettingsWindowController.shared.showWindow()
+            }
+        }
     }
 
     /// Selects the tab at `index`, falling back to the last tab when `index` is past the end.
