@@ -12,6 +12,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case media
     case calendar
     case shelf
+    case todos
     case weather
     case stats
     case clipboard
@@ -39,6 +40,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .media: "Media"
         case .calendar: "Calendar"
         case .shelf: "Shelf"
+        case .todos: "Todos"
         case .weather: "Weather"
         case .stats: "System Stats"
         case .clipboard: "Clipboard"
@@ -61,6 +63,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .media: .system("play.rectangle")
         case .calendar: .system("calendar")
         case .shelf: .system("tray.and.arrow.down")
+        case .todos: .system("checklist")
         case .weather: .system("cloud.sun.fill")
         case .stats: .system("cpu")
         case .clipboard: .system("doc.on.clipboard")
@@ -86,6 +89,7 @@ extension SettingsTab {
         case .media: MediaSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
+        case .todos: TodoSettings.SearchKey.entries
         case .weather: WeatherSettings.SearchKey.entries
         case .stats: SystemStatsSettingsView.SearchKey.entries
         case .clipboard: ClipboardSettings.SearchKey.entries

@@ -703,6 +703,11 @@ extension Defaults.Keys {
     static let clipboardCaptureFiles = Key<Bool>("clipboardCaptureFiles", default: true)
     static let clipboardIgnoreConcealed = Key<Bool>("clipboardIgnoreConcealed", default: true)
 
+    // MARK: Todos
+    static let showTodosTab = Key<Bool>("showTodosTab", default: true)
+    static let todosCheckboxColor = Key<Color>("todosCheckboxColor", default: .white)
+    static let todosAutoRemoveDelay = Key<Double>("todosAutoRemoveDelay", default: 1.5)
+    
     // MARK: Calendar
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)
     static let hideAllDayEvents = Key<Bool>("hideAllDayEvents", default: false)

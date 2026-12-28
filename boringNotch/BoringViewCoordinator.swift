@@ -233,7 +233,7 @@ final class BoringViewCoordinator: ObservableObject {
 
         // Clipboard history and the Pomodoro timer: drop off their tab the moment the
         // feature is switched off.
-        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather] {
+        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather, .showTodosTab] {
             Defaults.publisher(key)
                 .sink { [weak self] _ in
                     Task { @MainActor in self?.normalizeCurrentViewIfNeeded() }

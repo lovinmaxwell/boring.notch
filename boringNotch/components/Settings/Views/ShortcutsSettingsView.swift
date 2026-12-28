@@ -23,6 +23,12 @@ struct ShortcutsSettingsView: View {
                 Text("Timer")
             }
             Section {
+                KeyboardShortcuts.Recorder("Open Todos:", name: .openTodos)
+                    .settingsSearchAnchor(SearchKey.openTodos)
+            } header: {
+                Text("Todos")
+            }
+            Section {
                 KeyboardShortcuts.Recorder("Toggle Sneak Peek:", name: .toggleSneakPeek)
                     .settingsSearchAnchor(SearchKey.toggleSneakPeek)
             } header: {
@@ -50,6 +56,7 @@ extension ShortcutsSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case toggleNotchOpen
         case toggleSneakPeek
+        case openTodos
 
         static let tab = SettingsTab.shortcuts
 
@@ -57,6 +64,7 @@ extension ShortcutsSettingsView {
             switch self {
             case .toggleNotchOpen: .init("Toggle Notch Open:", section: "Notch")
             case .toggleSneakPeek: .init("Toggle Sneak Peek:", section: "Media")
+            case .openTodos: .init("Open Todos:", section: "Todos")
             }
         }
     }

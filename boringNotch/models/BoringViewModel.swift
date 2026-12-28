@@ -31,6 +31,7 @@ final class BoringViewModel: NSObject, ObservableObject {
     /// the Shelf; cleared on close so ordinary hovers still show the player.
     @Published var shelfOpenedByDrag: Bool = false
     @Published var isHoveringCalendar: Bool = false
+    @Published var isHoveringTodos: Bool = false
     /// Keeps the open notch alive while a popover is showing.
     @Published var isPopoverActive: Bool = false
 

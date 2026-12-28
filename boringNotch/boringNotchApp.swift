@@ -370,6 +370,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        KeyboardShortcuts.onKeyDown(for: .openTodos) { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, Defaults[.showTodosTab] else { return }
+
+                let mouseLocation = NSEvent.mouseLocation
+                var viewModel = self.vm
+                if Defaults[.displayMode] == .allDisplays,
+                   let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }),
+                   let uuid = screen.displayUUID,
+                   let screenViewModel = self.viewModels[uuid] {
+                    viewModel = screenViewModel
+                }
+
+                _ = viewModel.open()
+                self.coordinator.currentView = .todos
+            }
+        }
+
         KeyboardShortcuts.onKeyDown(for: .toggleNotchOpen) { [weak self] in
             Task { [weak self] in
                 guard let self = self else { return }

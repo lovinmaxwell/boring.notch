@@ -100,6 +100,8 @@ struct SettingsView: View {
                         BatterySettingsView()
                     case .shelf:
                         ShelfSettingsView()
+                    case .todos:
+                        TodoSettings()
                     case .weather:
                         WeatherSettings()
                     case .stats:

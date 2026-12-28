@@ -12,6 +12,8 @@ extension KeyboardShortcuts.Name {
     static let toggleSneakPeek = Self("toggleSneakPeek", initial: .init(.h, modifiers: [.command, .shift]))
     static let togglePomodoro = Self("togglePomodoro")
     static let toggleNotchOpen = Self("toggleNotchOpen", initial: .init(.i, modifiers: [.command, .shift]))
+    // No default: ⌘⇧T (the PR's choice) is "reopen closed tab" in every browser.
+    static let openTodos = Self("openTodos")
     static let toggleMicrophone = Self("toggleMicrophone", initial: .init(.f5, modifiers: [.function]))
 
     // Tab shortcuts are only registered while the notch is open (see TabShortcutController).
