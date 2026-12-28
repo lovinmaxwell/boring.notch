@@ -14,6 +14,7 @@ struct OSDSettings: View {
     @Default(.osdReplacement) private var osdReplacementDefault
     @Default(.showOpenNotchOSD) private var showOpenNotchOSDDefault
     @Default(.optionKeyAction) private var optionKeyActionDefault
+    @Default(.osdKeyStepCount) private var osdKeyStepCountDefault
     @Default(.osdBrightnessSource) private var osdBrightnessSourceDefault
     @Default(.osdVolumeSource) private var osdVolumeSourceDefault
     @State private var isAccessibilityAuthorized = true
@@ -153,6 +154,13 @@ struct OSDSettings: View {
                     }
                     .settingsSearchAnchor(SearchKey.optionKeyBehavior)
                     HelpText("Define what happens when you hold the Option key while pressing media keys.")
+                    Picker("Steps per full range", selection: $osdKeyStepCountDefault) {
+                        ForEach(MediaKeyPolicy.supportedStepCounts, id: \.self) { count in
+                            Text(count == 16 ? "\(count) (macOS default)" : "\(count)").tag(count)
+                        }
+                    }
+                    .settingsSearchAnchor(SearchKey.keyStepCount)
+                    HelpText("Number of volume or brightness key presses from minimum to maximum. Option+Shift still moves a quarter of one step.")
                 }
             }
         }
@@ -195,6 +203,7 @@ extension OSDSettings {
         case openNotchPercentage
         case closedNotchPercentage
         case optionKeyBehavior
+        case keyStepCount
 
         static let tab = SettingsTab.osd
 
@@ -220,6 +229,11 @@ extension OSDSettings {
                 .init("Show percentage (closed notch)", section: "Visibility", revealedBy: .replaceSystemOSD)
             case .optionKeyBehavior:
                 .init("Option (⌥) Key Behavior", section: "Interaction", revealedBy: .replaceSystemOSD)
+            case .keyStepCount:
+                .init(
+                    "Steps per full range", section: "Interaction",
+                    keywords: ["Step", "Increment", "Volume", "Brightness"],
+                    revealedBy: .replaceSystemOSD)
             }
         }
     }

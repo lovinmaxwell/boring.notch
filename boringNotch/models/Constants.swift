@@ -698,6 +698,8 @@ extension Defaults.Keys {
     static let showClosedNotchOSDPercentage = Key<Bool>(PreferenceCompatibility.migratedKeyName("showClosedNotchOSDPercentage", from: "showClosedNotchHUDPercentage"), default: false)
     // Option key modifier behaviour for media keys
     static let optionKeyAction = Key<OptionKeyAction>("optionKeyAction", default: OptionKeyAction.openSettings)
+    // Key presses per full volume/brightness range when Boring Notch handles media keys
+    static let osdKeyStepCount = Key<Int>("osdKeyStepCount", default: 16)
     // Brightness/volume/keyboard source selection
     static let osdBrightnessSource = Key<OSDControlSource>("osdBrightnessSource", default: .builtin)
     static let osdVolumeSource = Key<OSDControlSource>("osdVolumeSource", default: .builtin)

@@ -61,14 +61,27 @@ struct MediaKeyPolicy {
         }
     }
 
+    /// Key presses per full volume or brightness range offered in Settings.
+    /// 16 matches macOS; finer values serve users who previously relied on
+    /// third-party tools for half or quarter steps.
+    static let supportedStepCounts = [16, 32, 64]
+
     static func stepDivisor(modifiers: MediaKeyModifiers) -> Float {
         modifiers.contains([.option, .shift]) ? 4 : 1
     }
 
+    /// Size of one key press as a fraction of the full range. Option+Shift keeps
+    /// the native quarter step relative to the configured step.
+    static func stepSize(stepCount: Int, modifiers: MediaKeyModifiers) -> Float {
+        1 / Float(max(stepCount, 1)) / stepDivisor(modifiers: modifiers)
+    }
+
+    /// One feedback sound per physical press: auto-repeat key-downs while the
+    /// key is held stay silent, as does the key-up.
     static func shouldPlayVolumeFeedback(
-        preferenceEnabled: Bool, modifiers: MediaKeyModifiers
+        preferenceEnabled: Bool, modifiers: MediaKeyModifiers, isRepeat: Bool
     ) -> Bool {
-        preferenceEnabled != modifiers.contains(.shift)
+        !isRepeat && preferenceEnabled != modifiers.contains(.shift)
     }
 }
 
@@ -97,7 +110,6 @@ final class MediaKeyInterceptor {
 
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
-    private let step: Float = 1.0 / 16.0
     private var audioPlayer: AVAudioPlayer?
     private var lifecycle = MediaKeyTapLifecycle()
     private var screenObservers: [any NSObjectProtocol] = []
@@ -183,7 +195,10 @@ final class MediaKeyInterceptor {
         let mask = CGEventMask(1 << kSystemDefinedEventType.rawValue)
         eventTap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
-            place: .headInsertEventTap,
+            // Append so taps installed by other tools (e.g. custom step-size
+            // utilities) see media keys first; whatever they consume and apply
+            // themselves still reaches the OSD through the level observers.
+            place: .tailAppendEventTap,
             options: .defaultTap,
             eventsOfInterest: mask,
             callback: { _, type, cgEvent, userInfo in
@@ -270,6 +285,7 @@ final class MediaKeyInterceptor {
         let data1 = nsEvent.data1
         let keyCode = (data1 & 0xFFFF_0000) >> 16
         let stateByte = ((data1 & 0xFF00) >> 8)
+        let isRepeat = (data1 & 0x1) != 0
 
         // 0xA = key down (including key repeat), 0xB = key up.
         guard stateByte == 0xA || stateByte == 0xB,
@@ -323,7 +339,7 @@ final class MediaKeyInterceptor {
 
         // Handle option key action (without shift)
         if option && !shift {
-            if handleOptionAction(for: keyType, command: command) {
+            if isRepeat || handleOptionAction(for: keyType, command: command) {
                 consumedKeyDowns.insert(keyType)
                 return nil
             }
@@ -331,7 +347,7 @@ final class MediaKeyInterceptor {
 
         // Handle normal key press
         consumedKeyDowns.insert(keyType)
-        handleKeyPress(keyType: keyType, modifiers: modifiers)
+        handleKeyPress(keyType: keyType, modifiers: modifiers, isRepeat: isRepeat)
         return nil
     }
 
@@ -372,7 +388,7 @@ final class MediaKeyInterceptor {
         }
     }
 
-    private func playFeedbackSound(modifiers: MediaKeyModifiers) {
+    private func playFeedbackSound(modifiers: MediaKeyModifiers, isRepeat: Bool) {
         // Single-key lookup — persistentDomain(forName:) materialized the
         // entire NSGlobalDomain on every volume key press.
         let feedback = CFPreferencesCopyAppValue(
@@ -380,7 +396,7 @@ final class MediaKeyInterceptor {
             kCFPreferencesAnyApplication
         ) as? Int
         guard MediaKeyPolicy.shouldPlayVolumeFeedback(
-            preferenceEnabled: feedback == 1, modifiers: modifiers)
+            preferenceEnabled: feedback == 1, modifiers: modifiers, isRepeat: isRepeat)
         else { return }
 
         prepareAudioPlayerIfNeeded()
@@ -401,32 +417,31 @@ final class MediaKeyInterceptor {
     }
 
     @MainActor private func handleKeyPress(
-        keyType: MediaKeyKind, modifiers: MediaKeyModifiers
+        keyType: MediaKeyKind, modifiers: MediaKeyModifiers, isRepeat: Bool
     ) {
-        let stepDivisor = MediaKeyPolicy.stepDivisor(modifiers: modifiers)
+        let step = MediaKeyPolicy.stepSize(
+            stepCount: Defaults[.osdKeyStepCount], modifiers: modifiers)
         let command = modifiers.contains(.command)
 
         switch keyType {
         case .soundUp:
             Task { @MainActor in
-                self.playFeedbackSound(modifiers: modifiers)
-                VolumeManager.shared.increase(stepDivisor: stepDivisor)
+                self.playFeedbackSound(modifiers: modifiers, isRepeat: isRepeat)
+                VolumeManager.shared.increase(step: step)
             }
         case .soundDown:
             Task { @MainActor in
-                self.playFeedbackSound(modifiers: modifiers)
-                VolumeManager.shared.decrease(stepDivisor: stepDivisor)
+                self.playFeedbackSound(modifiers: modifiers, isRepeat: isRepeat)
+                VolumeManager.shared.decrease(step: step)
             }
         case .mute:
             Task { @MainActor in
                 VolumeManager.shared.toggleMuteAction()
             }
         case .brightnessUp, .keyboardBrightnessUp:
-            let delta = step / stepDivisor
-            adjustBrightness(delta: delta, keyboard: keyType == .keyboardBrightnessUp || command)
+            adjustBrightness(delta: step, keyboard: keyType == .keyboardBrightnessUp || command)
         case .brightnessDown, .keyboardBrightnessDown:
-            let delta = -(step / stepDivisor)
-            adjustBrightness(delta: delta, keyboard: keyType == .keyboardBrightnessDown || command)
+            adjustBrightness(delta: -step, keyboard: keyType == .keyboardBrightnessDown || command)
         }
     }
 
