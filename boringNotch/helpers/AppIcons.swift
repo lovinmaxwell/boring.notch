@@ -83,11 +83,33 @@ private func applicationURL(for bundleID: String) -> URL? {
         .first?.bundleURL
 }
 
+/// Helper processes live in bundles nested inside their app (for example
+/// `Google Chrome.app/Contents/Frameworks/.../Google Chrome Helper.app`), so
+/// walk up to the outermost `.app` to show the main application's icon.
+private func outermostAppBundleURL(from url: URL) -> URL? {
+    var currentURL = url.standardizedFileURL
+    var resolvedURL: URL?
+
+    while currentURL.path != "/" && !currentURL.path.isEmpty {
+        if currentURL.pathExtension.caseInsensitiveCompare("app") == .orderedSame {
+            resolvedURL = currentURL
+        }
+
+        let parentURL = currentURL.deletingLastPathComponent()
+        if parentURL.path == currentURL.path {
+            break
+        }
+        currentURL = parentURL
+    }
+
+    return resolvedURL
+}
+
 func appIcon(for bundleID: String) -> Image {
     let workspace = NSWorkspace.shared
 
     if let appURL = applicationURL(for: bundleID) {
-        let appIcon = workspace.icon(forFile: appURL.path)
+        let appIcon = workspace.icon(forFile: (outermostAppBundleURL(from: appURL) ?? appURL).path)
         return Image(nsImage: appIcon)
     }
 
@@ -98,7 +120,7 @@ func appIconAsNSImage(for bundleID: String) -> NSImage? {
     let workspace = NSWorkspace.shared
 
     if let appURL = applicationURL(for: bundleID) {
-        let appIcon = workspace.icon(forFile: appURL.path)
+        let appIcon = workspace.icon(forFile: (outermostAppBundleURL(from: appURL) ?? appURL).path)
         appIcon.size = NSSize(width: 256, height: 256)
         return appIcon
     }
