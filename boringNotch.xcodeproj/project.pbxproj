@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DE26C64504452168565C7662 /* PointerShakeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED479EC86A78B61AC344927C /* PointerShakeDetector.swift */; };
+		6CCBE2808AD28EB5F3E98C60 /* ShelfDropWell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF6E1B1BB840140D27877B2 /* ShelfDropWell.swift */; };
+		3AE593F9FBE4584076693E00 /* FloatingDropTargetPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFB0F46C5F4B65BC2C96502 /* FloatingDropTargetPanel.swift */; };
+		8CAE68E6988820BFB1AE9742 /* FloatingDropTargetPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273F91E8543AAA29018A8753 /* FloatingDropTargetPlacement.swift */; };
+		42324FD1513BF2E5F5FA1CEF /* FloatingDropTargetController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EADD43669770081AAAC9C527 /* FloatingDropTargetController.swift */; };
 		65B3BC979DEDE129170A99DE /* MeetingAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4831EAE291F51A0908720271 /* MeetingAlert.swift */; };
 		B7F793C8CDFE6CC1F3C869DC /* MicrophoneActivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 102A2290B2ADF5FC045BE265 /* MicrophoneActivityMonitor.swift */; };
 		9F5924E207CF695F6CF3CA8A /* MeetingAlertManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99141D2387A43B220C0A55F2 /* MeetingAlertManager.swift */; };
@@ -222,6 +227,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		ED479EC86A78B61AC344927C /* PointerShakeDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointerShakeDetector.swift; sourceTree = "<group>"; };
+		5BF6E1B1BB840140D27877B2 /* ShelfDropWell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfDropWell.swift; sourceTree = "<group>"; };
+		ABFB0F46C5F4B65BC2C96502 /* FloatingDropTargetPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingDropTargetPanel.swift; sourceTree = "<group>"; };
+		273F91E8543AAA29018A8753 /* FloatingDropTargetPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingDropTargetPlacement.swift; sourceTree = "<group>"; };
+		EADD43669770081AAAC9C527 /* FloatingDropTargetController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingDropTargetController.swift; sourceTree = "<group>"; };
 		4831EAE291F51A0908720271 /* MeetingAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingAlert.swift; sourceTree = "<group>"; };
 		102A2290B2ADF5FC045BE265 /* MicrophoneActivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneActivityMonitor.swift; sourceTree = "<group>"; };
 		99141D2387A43B220C0A55F2 /* MeetingAlertManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingAlertManager.swift; sourceTree = "<group>"; };
@@ -526,6 +536,8 @@
 		1113ABBF2E80E27000EC13B2 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				273F91E8543AAA29018A8753 /* FloatingDropTargetPlacement.swift */,
+				EADD43669770081AAAC9C527 /* FloatingDropTargetController.swift */,
 				1194E87B2EA19E09009C82D6 /* ImageProcessingService.swift */,
 				118EBE282E946B3F00D54B5A /* ShareServiceFinder.swift */,
 				1100292D2E86940F00035A57 /* QuickShareService.swift */,
@@ -553,6 +565,8 @@
 		1113ABC42E80E27000EC13B2 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				5BF6E1B1BB840140D27877B2 /* ShelfDropWell.swift */,
+				ABFB0F46C5F4B65BC2C96502 /* FloatingDropTargetPanel.swift */,
 				11F747CD2EC75CEA00F841DB /* DragPreviewView.swift */,
 				110029292E8691B400035A57 /* FileShareView.swift */,
 				1113ABC32E80E27000EC13B2 /* ShelfItemView.swift */,
@@ -694,6 +708,7 @@
 		14288DE22C6E016F00B9F80C /* observers */ = {
 			isa = PBXGroup;
 			children = (
+				ED479EC86A78B61AC344927C /* PointerShakeDetector.swift */,
 				111BE9942ECF2DEF0079DD4E /* DragDetector.swift */,
 				B1A78C812C8BA08100BD51B0 /* FullscreenMediaDetection.swift */,
 				5917FD102E57891600E87F1C /* MediaKeyInterceptor.swift */,
@@ -1161,6 +1176,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE26C64504452168565C7662 /* PointerShakeDetector.swift in Sources */,
+				6CCBE2808AD28EB5F3E98C60 /* ShelfDropWell.swift in Sources */,
+				3AE593F9FBE4584076693E00 /* FloatingDropTargetPanel.swift in Sources */,
+				8CAE68E6988820BFB1AE9742 /* FloatingDropTargetPlacement.swift in Sources */,
+				42324FD1513BF2E5F5FA1CEF /* FloatingDropTargetController.swift in Sources */,
 				65B3BC979DEDE129170A99DE /* MeetingAlert.swift in Sources */,
 				B7F793C8CDFE6CC1F3C869DC /* MicrophoneActivityMonitor.swift in Sources */,
 				9F5924E207CF695F6CF3CA8A /* MeetingAlertManager.swift in Sources */,

@@ -37,6 +37,9 @@ class BoringNotchSkyLightWindow: NSPanel {
     /// Level used while the notch is open. Menu bar extras expand their panels at or around
     /// `.popUpMenu`, which sits well above `baseLevel` and would otherwise cover the notch.
     static let expandedLevel: NSWindow.Level = .popUpMenu + 1
+    /// Above ordinary windows. The floating drop target sits one level higher so a drag
+    /// that overlaps this window still hits the square. Both stay under `.screenSaver`.
+    static let windowLevel: NSWindow.Level = baseLevel
 
     private var isSkyLightEnabled: Bool = false
 
