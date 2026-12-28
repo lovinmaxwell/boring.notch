@@ -132,7 +132,10 @@ extension EventModel {
             let mapping = try? PropertyListDecoder().decode([String: String].self, from: data)
         else { return nil }
 
+        // Prefix match also covers variant builds of a listed app (e.g. a Setapp edition), as PR 1288 did
+        // for Fantastical with a substring match.
         return mapping[bundleId]
+            ?? mapping.first { bundleId.hasPrefix($0.key) }?.value
     }
 }
 
