@@ -837,11 +837,15 @@ final class MusicManager: ObservableObject {
         DispatchQueue.main.async(execute: workItem)
     }
 
+    /// Largest artwork side kept in memory: the 120 pt album art on a 2x display, plus headroom for
+    /// the scaled lighting-effect background.
+    nonisolated private static let artworkMaxPixelSize = 600
+
     private func updateArtwork(_ artworkData: Data) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
 
-            if let artworkImage = NSImage(data: artworkData) {
+            if let artworkImage = NSImage.downsampled(from: artworkData, maxPixelSize: Self.artworkMaxPixelSize) {
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.artworkData == artworkData else { return }
                     self.usingAppIconForArtwork = false

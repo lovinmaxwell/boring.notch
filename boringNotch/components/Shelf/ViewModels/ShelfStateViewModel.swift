@@ -36,9 +36,14 @@ final class ShelfStateViewModel: ObservableObject {
             guard let url = Bookmark(data: bookmarkData).resolvedURL else { return }
             referencedURLs.append(url)
         }
-        TemporaryFileStorageService.shared.cleanupOrphanedTemporaryDropFiles(
-            referencedURLs: referencedURLs
-        )
+        // Deleting a large backlog can take seconds; keep it off the main thread.
+        let cutoff = Date()
+        Task.detached(priority: .utility) {
+            TemporaryFileStorageService.shared.cleanupOrphanedTemporaryFiles(
+                referencedURLs: referencedURLs,
+                createdBefore: cutoff
+            )
+        }
     }
 
     private func schedulePersistence() {
@@ -66,6 +71,9 @@ final class ShelfStateViewModel: ObservableObject {
     }
 
     func remove(_ item: ShelfItem) {
+        if let url = item.fileURL {
+            Task { await ThumbnailService.shared.clearCache(for: url) }
+        }
         item.cleanupStoredData()
         items.removeAll { $0.id == item.id }
     }
