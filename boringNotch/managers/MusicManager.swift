@@ -90,6 +90,10 @@ final class MusicManager: ObservableObject {
 
     // Active controller
     private var activeController: (any MediaControllerProtocol)?
+    /// Source types the active controller was built from while multiple sources are on; nil in
+    /// single-source mode. Used to skip rebuilding (and respawning child controllers) on no-op edits.
+    private var activeSourceTypes: [MediaControllerType]?
+    private var sourceConfigurationCancellable: AnyCancellable?
 
     // Published properties for UI
     @Published var songTitle: String = ""
@@ -113,9 +117,9 @@ final class MusicManager: ObservableObject {
     @Published var isShuffled: Bool = false
     @Published var repeatMode: RepeatMode = .off
     @Published var volume: Double = 0.5
-    @Published var volumeControlSupported: Bool = true
     @Published var usingAppIconForArtwork: Bool = false
-    @Published var canFavoriteTrack: Bool = false
+    /// Per-channel gating advertised by the active (or, with multiple sources, the live) source.
+    @Published var channelPolicy: MediaChannelPolicy = .allSupported
 
     // Lyrics are now managed by LyricsService
     var lyricsService: LyricsService { LyricsService.shared }
@@ -164,19 +168,37 @@ final class MusicManager: ObservableObject {
         preferredMediaController = Defaults[.mediaController]
         observeLyricsSetting()
 
-        if preferredMediaController == .nowPlaying {
-            activateFallback()
-            ensureNowPlayingAvailabilityChecked()
+        if Defaults[.enableMultipleMediaSources] {
+            activateMultipleSourcesIfNeeded()
         } else {
-            activateControllerIfNeeded(preferredMediaController)
+            activatePreferredSingleSource()
+        }
+
+        // Debounced so a burst of edits (dragging/toggling the priority list) rebuilds once.
+        sourceConfigurationCancellable = Defaults.publisher(
+            keys: .enableMultipleMediaSources, .mediaSourcePriority, options: []
+        )
+        .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+        .sink { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.applySourceConfiguration()
+            }
         }
 
         pearPortObserver = Defaults.publisher(.pearAPIPort, options: []).sink { [weak self] change in
             Task { @MainActor [weak self] in
                 guard let self, !self.isDestroyed,
-                      self.effectiveMediaController == .youtubeMusic,
                       change.newValue != change.oldValue,
-                      Defaults[.pearAPIPort] == change.newValue,
+                      Defaults[.pearAPIPort] == change.newValue
+                else { return }
+                if let sourceTypes = self.activeSourceTypes {
+                    // Rebuild so the YouTube Music child reconnects on the new port.
+                    if sourceTypes.contains(.youtubeMusic) {
+                        self.activateMultipleSourcesIfNeeded(force: true)
+                    }
+                    return
+                }
+                guard self.effectiveMediaController == .youtubeMusic,
                       let configuration = YouTubeMusicConfiguration.default.withLoopbackPort(change.newValue)
                 else { return }
                 // Replacement uses the same teardown and publication boundary as a source change.
@@ -215,6 +237,7 @@ final class MusicManager: ObservableObject {
         guard !isDestroyed else { return }
         isDestroyed = true
         pearPortObserver = nil
+        sourceConfigurationCancellable = nil
 
         debounceIdleTask?.cancel()
         trackCommandTask?.cancel()
@@ -236,10 +259,12 @@ final class MusicManager: ObservableObject {
         lyricsSettingCancellable = nil
         flipWorkItem?.cancel()
         transitionWorkItem?.cancel()
-        (activeController as? any NowPlayingRuntimeControlling)?.stopRuntimeStream()
-        (activeController as? YouTubeMusicController)?.stopConnection()
+        if let activeController {
+            stopConnections(of: activeController)
+        }
 
         activeController = nil
+        activeSourceTypes = nil
         effectiveMediaController = nil
         isExplicit = false
         nowPlayingNotice = nil
@@ -251,6 +276,9 @@ final class MusicManager: ObservableObject {
         Defaults[.mediaController] = type
         Defaults[.didChooseMediaController] = true
         preferredMediaController = type
+        // With multiple sources on, the priority list decides what runs; the choice is kept for
+        // single-source mode and for seeding the list.
+        guard activeSourceTypes == nil else { return }
         cancelRuntimeRecovery()
         clearNotice()
 
@@ -263,6 +291,121 @@ final class MusicManager: ObservableObject {
             }
         } else {
             activateControllerIfNeeded(type)
+        }
+    }
+
+    // MARK: - Source configuration
+
+    private func activatePreferredSingleSource() {
+        if preferredMediaController == .nowPlaying {
+            if nowPlayingAvailability == .available {
+                activateControllerIfNeeded(.nowPlaying)
+            } else {
+                activateFallback()
+                ensureNowPlayingAvailabilityChecked()
+            }
+        } else {
+            activateControllerIfNeeded(preferredMediaController)
+        }
+    }
+
+    private func applySourceConfiguration() {
+        guard !isDestroyed else { return }
+
+        if Defaults[.enableMultipleMediaSources] {
+            if activeSourceTypes == nil {
+                // Entering multi-source mode: the single-source fallback notice no longer applies.
+                clearNotice()
+            }
+            activateMultipleSourcesIfNeeded()
+        } else if activeSourceTypes != nil {
+            // Leaving multi-source mode: go back to the single preferred source.
+            activeSourceTypes = nil
+            cancelRuntimeRecovery()
+            clearNotice()
+            effectiveMediaController = nil
+            activatePreferredSingleSource()
+        }
+    }
+
+    /// Whether Now Playing is part of the current configuration (single choice or enabled list entry).
+    private var wantsNowPlaying: Bool {
+        if Defaults[.enableMultipleMediaSources] {
+            return Defaults[.mediaSourcePriority].enabledTypesInPriority.contains(.nowPlaying)
+        }
+        return preferredMediaController == .nowPlaying
+    }
+
+    /// Enabled source types in priority order that can run right now. Now Playing is included only
+    /// once its availability probe succeeded. Never empty, so the player is never dead.
+    private func runnableMultipleSourceTypes() -> [MediaControllerType] {
+        var types = Defaults[.mediaSourcePriority].enabledTypesInPriority
+        if types.contains(.nowPlaying), nowPlayingAvailability != .available {
+            types.removeAll { $0 == .nowPlaying }
+        }
+        if types.isEmpty {
+            types = [preferredMediaController == .nowPlaying ? resolvedNowPlayingFallback() : preferredMediaController]
+        }
+        return types
+    }
+
+    private func activateMultipleSourcesIfNeeded(force: Bool = false) {
+        guard !isDestroyed else { return }
+
+        if !Defaults[.didSeedMediaSourcePriority] {
+            Defaults[.mediaSourcePriority] = MediaSourceEntry.seededList(preferred: preferredMediaController)
+            Defaults[.didSeedMediaSourcePriority] = true
+        }
+        if wantsNowPlaying {
+            ensureNowPlayingAvailabilityChecked()
+        }
+
+        let types = runnableMultipleSourceTypes()
+        guard force || activeController == nil || types != activeSourceTypes else { return }
+
+        var sources: [PriorityMediaController.Source] = []
+        for type in types {
+            do {
+                sources.append(.init(type: type, controller: try makeController(for: type)))
+            } catch {
+                if type == .nowPlaying {
+                    nowPlayingAvailability = .unavailable(.setup)
+                }
+            }
+        }
+        if sources.isEmpty {
+            sources = [.init(type: .appleMusic, controller: AppleMusicController())]
+        }
+
+        if sources.count == 1, let source = sources.first {
+            activateController(source.controller, type: source.type)
+        } else {
+            let composite = PriorityMediaController(sources: sources)
+            activateController(composite, type: composite.liveType ?? sources[0].type)
+            composite.$liveType
+                .compactMap { $0 }
+                .removeDuplicates()
+                .sink { [weak self, weak composite] type in
+                    guard let self, let composite, self.activeController === composite else { return }
+                    self.effectiveMediaController = type
+                }
+                .store(in: &controllerCancellables)
+        }
+        activeSourceTypes = types
+    }
+
+    /// The concrete controllers behind `controller` (the children of a composite, else itself).
+    private func leafControllers(of controller: any MediaControllerProtocol) -> [any MediaControllerProtocol] {
+        if let composite = controller as? PriorityMediaController {
+            return composite.sources.map(\.controller)
+        }
+        return [controller]
+    }
+
+    private func stopConnections(of controller: any MediaControllerProtocol) {
+        for leaf in leafControllers(of: controller) {
+            (leaf as? any NowPlayingRuntimeControlling)?.stopRuntimeStream()
+            (leaf as? YouTubeMusicController)?.stopConnection()
         }
     }
 
@@ -304,7 +447,13 @@ final class MusicManager: ObservableObject {
             self.availabilityTask = nil
             self.nowPlayingAvailability = availability
 
-            if availability == .available {
+            if self.activeSourceTypes != nil {
+                // Multiple sources: Now Playing joins or leaves the composite; other sources keep running.
+                if availability == .available {
+                    self.clearNotice()
+                }
+                self.activateMultipleSourcesIfNeeded()
+            } else if availability == .available {
                 self.clearNotice()
                 if self.preferredMediaController == .nowPlaying {
                     self.activateControllerIfNeeded(.nowPlaying)
@@ -373,7 +522,7 @@ final class MusicManager: ObservableObject {
 
     private func activateControllerIfNeeded(_ type: MediaControllerType) {
         guard !isDestroyed,
-              activeController == nil || effectiveMediaController != type
+              activeController == nil || effectiveMediaController != type || activeSourceTypes != nil
         else {
             return
         }
@@ -422,9 +571,11 @@ final class MusicManager: ObservableObject {
 
         runtimeFailureTask?.cancel()
         runtimeFailureTask = nil
-        (activeController as? any NowPlayingRuntimeControlling)?.stopRuntimeStream()
-        (activeController as? YouTubeMusicController)?.stopConnection()
+        if let activeController {
+            stopConnections(of: activeController)
+        }
         controllerCancellables.removeAll()
+        activeSourceTypes = nil
 
         flipWorkItem?.cancel()
         trackCommandTask?.cancel()
@@ -434,8 +585,8 @@ final class MusicManager: ObservableObject {
         }
         activeController = controller
         effectiveMediaController = type
-        canFavoriteTrack = controller.supportsFavorite
-        volumeControlSupported = controller.supportsVolumeControl
+        channelPolicy = controller.channelPolicy
+        let runtimeControllers = leafControllers(of: controller).compactMap { $0 as? any NowPlayingRuntimeControlling }
 
         controller.playbackStatePublisher
             .receive(on: DispatchQueue.main)
@@ -446,7 +597,7 @@ final class MusicManager: ObservableObject {
                 else {
                     return
                 }
-                if controller is any NowPlayingRuntimeControlling {
+                if !runtimeControllers.isEmpty {
                     // A real playback update means the stream is alive, so recovery starts fresh next time.
                     self.runtimeRecoveryAttempts = 0
                 }
@@ -454,7 +605,7 @@ final class MusicManager: ObservableObject {
             }
             .store(in: &controllerCancellables)
 
-        if let runtimeController = controller as? any NowPlayingRuntimeControlling {
+        if let runtimeController = runtimeControllers.first {
             runtimeFailureTask = Task { @MainActor [weak self, runtimeController] in
                 for await _ in runtimeController.runtimeFailures {
                     guard let self else { return }
@@ -464,7 +615,7 @@ final class MusicManager: ObservableObject {
         }
 
         forceUpdate()
-        (controller as? any NowPlayingRuntimeControlling)?.startRuntimeStream()
+        runtimeControllers.forEach { $0.startRuntimeStream() }
     }
 
     private func resetPublishedPlaybackState() {
@@ -505,6 +656,19 @@ final class MusicManager: ObservableObject {
     }
 
     private func handleRuntimeFailure(from controller: any NowPlayingRuntimeControlling) {
+        if activeSourceTypes != nil {
+            guard let activeController,
+                  leafControllers(of: activeController).contains(where: { $0 === controller })
+            else {
+                return
+            }
+            NSLog("Now Playing runtime stream failed; continuing with the other media sources")
+            nowPlayingAvailability = .unavailable(.runtime)
+            activateMultipleSourcesIfNeeded()
+            scheduleRuntimeRecovery()
+            return
+        }
+
         guard activeController === controller,
               effectiveMediaController == .nowPlaying,
               preferredMediaController == .nowPlaying
@@ -540,7 +704,7 @@ final class MusicManager: ObservableObject {
 
             guard let self,
                   !self.isDestroyed,
-                  self.preferredMediaController == .nowPlaying
+                  self.wantsNowPlaying
             else {
                 return
             }
@@ -683,9 +847,10 @@ final class MusicManager: ObservableObject {
             if abs(state.currentTime - expected) < 1.5 { pendingSeek = nil }
         }
 
-        let favoriteSupported = activeController?.supportsFavorite ?? false
-        if favoriteSupported != canFavoriteTrack {
-            canFavoriteTrack = favoriteSupported
+        // Capabilities can follow the playing app (Now Playing) or the live source (multiple sources).
+        let policy = activeController?.channelPolicy ?? .allSupported
+        if policy != channelPolicy {
+            channelPolicy = policy
         }
         let timeChanged = state.currentTime != self.elapsedTime
         let durationChanged = state.duration != self.songDuration
@@ -735,9 +900,6 @@ final class MusicManager: ObservableObject {
 
         if state.bundleIdentifier != self.bundleIdentifier {
             self.bundleIdentifier = state.bundleIdentifier
-            // Update controller capability flags from active controller
-            self.volumeControlSupported = activeController?.supportsVolumeControl ?? false
-            self.canFavoriteTrack = activeController?.supportsFavorite ?? false
         }
 
         let captureBundleIDs = state.effectiveAudioCaptureBundleIdentifiers
@@ -787,13 +949,13 @@ final class MusicManager: ObservableObject {
     }
 
     func toggleFavoriteTrack() {
-        guard canFavoriteTrack else { return }
+        guard channelPolicy.favorite == .supported else { return }
         // Toggle based on current state
         setFavorite(!isFavoriteTrack)
     }
 
     func setFavorite(_ favorite: Bool) {
-        guard canFavoriteTrack else { return }
+        guard channelPolicy.favorite == .supported else { return }
         guard let controller = activeController else { return }
 
         Task { @MainActor in
@@ -1075,6 +1237,7 @@ final class MusicManager: ObservableObject {
     }
 
     func seek(to position: TimeInterval) {
+        guard channelPolicy.seek == .supported else { return }
         pendingSeek = (position, Date())
         Task {
             await activeController?.seek(to: position)
@@ -1088,6 +1251,7 @@ final class MusicManager: ObservableObject {
     }
 
     func setVolume(to level: Double) {
+        guard channelPolicy.volume == .supported else { return }
         if let controller = activeController {
             Task {
                 await controller.setVolume(level)
@@ -1141,11 +1305,7 @@ final class MusicManager: ObservableObject {
         // Request immediate update from the active controller
         Task { [weak self] in
             if self?.activeController?.isActive() == true {
-                if let youtubeController = self?.activeController as? YouTubeMusicController {
-                    await youtubeController.pollPlaybackState()
-                } else {
-                    await self?.activeController?.updatePlaybackInfo()
-                }
+                await self?.activeController?.forceRefresh()
             }
         }
     }

@@ -350,6 +350,8 @@ struct MusicControlsView: View {
             .padding(.top, 5)
             .frame(height: 36)
         }
+        .allowsHitTesting(musicManager.channelPolicy.seek == .supported)
+        .opacity(musicManager.channelPolicy.seek == .supported ? 1 : 0.35)
     }
 
     private var slotToolbar: some View {
@@ -455,9 +457,30 @@ struct MusicControlSlotButton: View {
                 Color.clear.frame(height: 1)
             }
         }
+        // Volume & Favorite render their own disabled visuals from channelPolicy; the rest are greyed here.
+        .disabled(rendersOwnGating ? false : channelSupport == .disabled)
+        .opacity(rendersOwnGating || channelSupport == .supported ? 1 : 0.35)
         .help(slot.actionLabel(isPlaying: musicManager.isPlaying, isFavorite: musicManager.isFavoriteTrack))
         .accessibilityLabel(slot.actionLabel(isPlaying: musicManager.isPlaying, isFavorite: musicManager.isFavoriteTrack))
         .accessibilityHidden(slot == .none)
+    }
+
+    private var rendersOwnGating: Bool {
+        slot == .volume || slot == .favorite
+    }
+
+    private var channelSupport: ChannelSupport {
+        switch slot {
+        case .shuffle:                return musicManager.channelPolicy.shuffle
+        case .previous:               return musicManager.channelPolicy.previous
+        case .playPause:              return musicManager.channelPolicy.playPause
+        case .next:                   return musicManager.channelPolicy.next
+        case .repeatMode:             return musicManager.channelPolicy.repeatMode
+        case .volume:                 return musicManager.channelPolicy.volume
+        case .favorite:               return musicManager.channelPolicy.favorite
+        case .goBackward, .goForward: return musicManager.channelPolicy.seek
+        case .share, .mediaOutput, .none: return .supported
+        }
     }
 
     private var repeatIcon: String {
@@ -498,11 +521,12 @@ struct FavoriteControlButton: View {
     @ObservedObject var musicManager = MusicManager.shared
 
     var body: some View {
+        let enabled = musicManager.channelPolicy.favorite == .supported
         HoverButton(icon: iconName, iconColor: iconColor, scale: .medium) {
             MusicManager.shared.toggleFavoriteTrack()
         }
-        .disabled(!musicManager.canFavoriteTrack)
-        .opacity(musicManager.canFavoriteTrack ? 1 : 0.35)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.35)
     }
 
     private var iconName: String {
@@ -608,10 +632,12 @@ struct VolumeControlView: View {
     @State private var lastVolumeUpdateTime: Date = Date.distantPast
     private let volumeUpdateThrottle: TimeInterval = 0.1
 
+    private var volumeSupported: Bool { musicManager.channelPolicy.volume == .supported }
+
     var body: some View {
         HStack(spacing: 4) {
             Button(action: {
-                if musicManager.volumeControlSupported {
+                if volumeSupported {
                     withAnimation(.easeInOut(duration: 0.12)) {
                         showVolumeSlider.toggle()
                     }
@@ -619,16 +645,16 @@ struct VolumeControlView: View {
             }) {
                 Image(systemName: volumeIcon)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(musicManager.volumeControlSupported ? .white : .gray)
+                    .foregroundColor(volumeSupported ? .white : .gray)
                     .frame(width: 30, height: 30)
                     .notchGlassControl(in: Capsule())
             }
             .buttonStyle(PlainButtonStyle())
-            .disabled(!musicManager.volumeControlSupported)
+            .disabled(!volumeSupported)
             .help(MusicControlButton.volume.label)
             .accessibilityLabel(MusicControlButton.volume.label)
 
-            if showVolumeSlider && musicManager.volumeControlSupported {
+            if showVolumeSlider && volumeSupported {
                 CustomSlider(
                     value: $volumeSliderValue,
                     range: 0.0...1.0,
@@ -657,8 +683,8 @@ struct VolumeControlView: View {
                 volumeSliderValue = volume
             }
         }
-        .onReceive(musicManager.$volumeControlSupported) { supported in
-            if !supported {
+        .onReceive(musicManager.$channelPolicy) { policy in
+            if policy.volume != .supported {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     showVolumeSlider = false
                 }
@@ -682,7 +708,7 @@ struct VolumeControlView: View {
     /// media-output button beside this slot — duplicating them here made
     /// volume and output indistinguishable and static while dragging.
     private var volumeIcon: String {
-        if !musicManager.volumeControlSupported {
+        if !volumeSupported {
             return "speaker.slash"
         } else if volumeSliderValue == 0 {
             return "speaker.slash.fill"
