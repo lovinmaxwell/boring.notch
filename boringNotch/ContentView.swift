@@ -1008,6 +1008,8 @@ struct ContentView: View {
                                 .environmentObject(vm)
                         case .stats:
                             SystemStatsView()
+                        case .screenTime:
+                            ScreenTimeView()
                         case .timer:
                             if Defaults[.enablePomodoro] {
                                 PomodoroView()

@@ -8,6 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		BEDF600E072972BC56964080 /* EyeBreakReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06BC3DB0C2B01A8F433EFD9C /* EyeBreakReminderManager.swift */; };
+		D4265313F3B74F5DDC77960E /* ScreenTimeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E747BF38587C112BB6DE9333 /* ScreenTimeModels.swift */; };
+		B0774522EC20CBD2DDABC825 /* ScreenTimeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D89C209296CA30C24E15F76 /* ScreenTimeManager.swift */; };
+		510772F43355720310F2218C /* CategoryResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7022E9AE71C0CF8E0B28046E /* CategoryResolver.swift */; };
+		6C4C65BD6167EA6F7FD33E62 /* ScreenTimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02806B35E563EDC2AABA250B /* ScreenTimeView.swift */; };
 		A0C535470031588AE5A327EC /* CaffeineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB195FED812EE5F8CAB0F101 /* CaffeineManager.swift */; };
 		B6F966F4C8EBA66A7EB565F2 /* AppleNotesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */; };
 		493C2B94F1DD82810CE5D44B /* NotchNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */; };
@@ -266,6 +270,10 @@
 
 /* Begin PBXFileReference section */
 		06BC3DB0C2B01A8F433EFD9C /* EyeBreakReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EyeBreakReminderManager.swift; sourceTree = "<group>"; };
+		E747BF38587C112BB6DE9333 /* ScreenTimeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTimeModels.swift; sourceTree = "<group>"; };
+		7D89C209296CA30C24E15F76 /* ScreenTimeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTimeManager.swift; sourceTree = "<group>"; };
+		7022E9AE71C0CF8E0B28046E /* CategoryResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryResolver.swift; sourceTree = "<group>"; };
+		02806B35E563EDC2AABA250B /* ScreenTimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTimeView.swift; sourceTree = "<group>"; };
 		FB195FED812EE5F8CAB0F101 /* CaffeineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaffeineManager.swift; sourceTree = "<group>"; };
 		87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleNotesManager.swift; sourceTree = "<group>"; };
 		F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchNotesView.swift; sourceTree = "<group>"; };
@@ -531,6 +539,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7A8E104A8F676B2CF3A8A23A /* ScreenTime */ = {
+			isa = PBXGroup;
+			children = (
+				02806B35E563EDC2AABA250B /* ScreenTimeView.swift */,
+			);
+			path = ScreenTime;
+			sourceTree = "<group>";
+		};
 		45D9DA113B867138670B161D /* Core */ = {
 			isa = PBXGroup;
 			children = (
@@ -846,6 +862,7 @@
 		1471639B2C5D362F0068B555 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				7A8E104A8F676B2CF3A8A23A /* ScreenTime */,
 				4CE583EDFB2A9F021911DF18 /* Todo */,
 				FA59E74630200B75C4F334F1 /* Weather */,
 				36439675B6F8083D25D532B3 /* SystemStats */,
@@ -872,6 +889,8 @@
 			isa = PBXGroup;
 			children = (
 				06BC3DB0C2B01A8F433EFD9C /* EyeBreakReminderManager.swift */,
+				7D89C209296CA30C24E15F76 /* ScreenTimeManager.swift */,
+				7022E9AE71C0CF8E0B28046E /* CategoryResolver.swift */,
 				FB195FED812EE5F8CAB0F101 /* CaffeineManager.swift */,
 				87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */,
 				57D8D0E629C0D8912FC36439 /* OpenMeteoService.swift */,
@@ -1031,6 +1050,7 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				E747BF38587C112BB6DE9333 /* ScreenTimeModels.swift */,
 				2C335CBB0457CCDDBE226B77 /* CalendarEmptyDayContent.swift */,
 				4B1E9648E43336945BAEFA07 /* CalendarCities.swift */,
 				4A47A91DBE78D867C24C0176 /* Todo.swift */,
@@ -1324,6 +1344,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				BEDF600E072972BC56964080 /* EyeBreakReminderManager.swift in Sources */,
+				D4265313F3B74F5DDC77960E /* ScreenTimeModels.swift in Sources */,
+				B0774522EC20CBD2DDABC825 /* ScreenTimeManager.swift in Sources */,
+				510772F43355720310F2218C /* CategoryResolver.swift in Sources */,
+				6C4C65BD6167EA6F7FD33E62 /* ScreenTimeView.swift in Sources */,
 				A0C535470031588AE5A327EC /* CaffeineManager.swift in Sources */,
 				B6F966F4C8EBA66A7EB565F2 /* AppleNotesManager.swift in Sources */,
 				493C2B94F1DD82810CE5D44B /* NotchNotesView.swift in Sources */,

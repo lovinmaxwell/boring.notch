@@ -28,6 +28,7 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case clipboard
     case notes
     case timer
+    case screenTime
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
     case dailyPlanning
@@ -61,6 +62,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .notes
         case "timer", "Timer":
             self = .timer
+        case "screenTime":
+            self = .screenTime
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -88,6 +91,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Notes"
         case .timer:
             "Timer"
+        case .screenTime:
+            "Screen Time"
         case .dailyPlanning:
             "Planning"
         }
@@ -113,6 +118,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "note.text"
         case .timer:
             "timer"
+        case .screenTime:
+            "hourglass"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -140,6 +147,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.enableNotes]
         case .timer:
             return Defaults[.enablePomodoro]
+        case .screenTime:
+            return Defaults[.screenTimeEnabled]
         case .dailyPlanning:
             return false
         }

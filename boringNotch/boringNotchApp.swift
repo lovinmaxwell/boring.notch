@@ -207,6 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             windowManager.cleanup()
             LockScreenWidgetCoordinator.shared.shutdown()
             FloatingDropTargetController.shared.stop()
+            ScreenTimeManager.shared.stop()
         }
         CaffeineManager.shared.deactivate()
         BetterDisplayManager.shared.stopObserving()
@@ -496,6 +497,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             manager.start()
         }
+
+        ScreenTimeManager.shared.start()
 
         if coordinator.firstLaunch {
             DispatchQueue.main.async {

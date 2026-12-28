@@ -120,6 +120,8 @@ struct SettingsView: View {
                         ClipboardSettings()
                     case .timer:
                         PomodoroSettingsView()
+                    case .screenTime:
+                        ScreenTimeSettings()
                     case .mirror:
                         WebcamSettingsView(camera: camera)
                     case .shortcuts:
