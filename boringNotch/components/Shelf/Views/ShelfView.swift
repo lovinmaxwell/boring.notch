@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  ShelfView.swift
 //  boringNotch
@@ -11,12 +14,19 @@ import SwiftUI
 struct ShelfView: View {
     let dropInteraction: DropInteractionState
     let animation: Animation?
+    /// Compact workspaces shrink the share target and the well's padding.
+    var compact: Bool = false
     @Default(.appleIntelligencePDFSummary) private var appleIntelligencePDFSummary
 
     var body: some View {
-        HStack(spacing: 12) {
-            FileShareView(dropInteraction: dropInteraction)
-                .aspectRatio(1, contentMode: .fit)
+        HStack(spacing: compact ? 8 : 12) {
+            if compact {
+                FileShareView(dropInteraction: dropInteraction, compact: true)
+                    .frame(width: 72)
+            } else {
+                FileShareView(dropInteraction: dropInteraction)
+                    .aspectRatio(1, contentMode: .fit)
+            }
             if appleIntelligencePDFSummary && PDFAppleIntelligenceSummaryService.isSupportedOS {
                 AppleIntelligencePDFDropView(dropInteraction: dropInteraction)
                     .aspectRatio(1, contentMode: .fit)
@@ -24,7 +34,8 @@ struct ShelfView: View {
             ShelfDropWell(
                 dropInteraction: dropInteraction,
                 animation: animation,
-                showsShelvedItems: true
+                showsShelvedItems: true,
+                compact: compact
             )
         }
     }

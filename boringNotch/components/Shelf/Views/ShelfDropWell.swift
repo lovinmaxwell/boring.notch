@@ -20,6 +20,8 @@ struct ShelfDropWell: View {
     /// Tracks floating preview identity across panel presentations. Nil on the notch shelf.
     var previewSession: FloatingDropTargetPreviewSession? = nil
     var onPreviewEvent: (@MainActor (FloatingDropTargetPreviewEvent) -> Void)? = nil
+    /// Compact workspaces use tighter padding and a smaller empty-state label.
+    var compact: Bool = false
 
     @StateObject private var shelfState = ShelfStateViewModel.shared
     @State private var revealedIDs: Set<UUID> = []
@@ -64,7 +66,7 @@ struct ShelfDropWell: View {
                 ZStack {
                     ShelfBackgroundInteractionView()
                     content(quickLookService: quickLookService)
-                        .padding()
+                        .padding(compact ? 8 : 16)
                 }
             }
             .transaction { transaction in
@@ -136,7 +138,7 @@ struct ShelfDropWell: View {
     }
 
     private var emptyDropContent: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: compact ? 6 : 10) {
             Image(systemName: "tray.and.arrow.down")
                 .symbolVariant(.fill)
                 .symbolRenderingMode(.hierarchical)
@@ -145,7 +147,7 @@ struct ShelfDropWell: View {
 
             Text(showsShelvedItems ? "Drop files here or paste" : "Drop files here")
                 .foregroundStyle(.gray)
-                .font(.system(.title3, design: .rounded))
+                .font(.system(compact ? .callout : .title3, design: .rounded))
                 .fontWeight(.medium)
                 .multilineTextAlignment(.center)
         }

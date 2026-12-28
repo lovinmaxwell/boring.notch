@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  matters.swift
 //  boringNotch
@@ -65,7 +68,9 @@ func notchOpenSize(for view: NotchViews) -> CGSize {
 
 var windowSize: CGSize {
     let tallest = usesDayStackCalendar ? max(openNotchSize.height, calendarDayStackHeight) : openNotchSize.height
-    return .init(width: openNotchSize.width, height: tallest + shadowPadding)
+    // The detached tab strip and its hoverable gap remain in the notch window.
+    return .init(width: openNotchSize.width,
+                 height: tallest + NotchTabStripMetrics.floatingReservation + shadowPadding)
 }
 
 extension Comparable {
@@ -81,6 +86,9 @@ let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: 
 /// square; the rounder corners are what make it look like a pill rather
 /// than a shrunken panel.
 let compactCornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 35, bottom: 35), closed: cornerRadiusInsets.closed)
+
+/// Keep activity content clear of the physical camera bezel.
+let liveActivityEdgeMargin: CGFloat = 8
 
 /// Splits the empty space on each side of the closed notch's music live activity.
 /// The lower bound keeps the content clear of the rounded corners and the hardware bezel.
