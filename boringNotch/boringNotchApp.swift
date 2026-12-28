@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  boringNotchApp.swift
 //  boringNotchApp
@@ -202,6 +205,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             screenWakeObserver = nil
         }
         MainActor.assumeIsolated {
+            ExtensionManager.shared.stop()
+            BuiltinLiveActivitySource.shared.stop()
             MusicManager.shared.destroy()
             NotchAvoidanceController.shared.stop()
             windowManager.cleanup()
@@ -229,6 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func onScreenLocked(_ notification: Notification) {
+        ExtensionManager.shared.setScreenLocked(true)
         // Don't record anything while the login window is up.
         ClipboardMonitor.shared.stop()
         windowManager.screenLocked()
@@ -237,6 +243,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func onScreenUnlocked(_ notification: Notification) {
+        ExtensionManager.shared.setScreenLocked(false)
         ClipboardMonitor.shared.startIfEnabled()
         windowManager.screenUnlocked()
         LockScreenWidgetCoordinator.shared.screenDidUnlock()
@@ -248,6 +255,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Starts listening for accessory connections when enabled in Settings.
         _ = BluetoothAccessoryManager.shared
         SettingsWindowController.shared.setCamera(camera)
+        // Built-in activities feed the shared renderer; ExtensionManager only
+        // loads extensions the user installed and enabled (no network).
+        BuiltinLiveActivitySource.shared.start()
+        ExtensionManager.shared.start()
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()
 

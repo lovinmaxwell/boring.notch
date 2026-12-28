@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  SettingsView.swift
 //  boringNotch
@@ -128,6 +131,8 @@ struct SettingsView: View {
                         ScreenTimeSettings()
                     case .mirror:
                         WebcamSettingsView(camera: camera)
+                    case .extensions:
+                        ExtensionsSettingsView()
                     case .shortcuts:
                         ShortcutsSettingsView()
                     case .about:
