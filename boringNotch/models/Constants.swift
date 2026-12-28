@@ -899,6 +899,13 @@ extension Defaults.Keys {
     /// Shows the "Verse" notch tab, which fetches a verse from bible-api.com while it is open.
     static let showBibleVerse = Key<Bool>("showBibleVerse", default: false)
 
+    // MARK: Last.fm Scrobbling
+    /// Sends played tracks to last.fm. Off by default; the API key, secret and
+    /// session key live in the Keychain (`LastFMCredentialStore`), never here.
+    static let lastFmEnabled = Key<Bool>("lastFmEnabled", default: false)
+    /// The signed-in last.fm account name, shown in Settings. Not a secret.
+    static let lastFmUsername = Key<String?>("lastFmUsername", default: nil)
+
     // MARK: Advanced Settings
     static let useCustomAccentColor = Key<Bool>("useCustomAccentColor", default: false)
     static let customAccentColorData = Key<Data?>("customAccentColorData", default: nil)

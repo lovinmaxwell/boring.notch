@@ -126,6 +126,9 @@ final class MusicManager: ObservableObject {
     @Published var isExplicit: Bool = false
 
     private var artworkData: Data?
+    /// The last playback snapshot handed to `LastFMManager`; stream events that change
+    /// nothing it cares about (position ticks, volume, artwork) are not forwarded.
+    private var lastScrobbleSnapshot: LastFMPlaybackSnapshot?
     private var explicitContentLookupTask: Task<Void, Never>?
 
     // Store last values at the time artwork was changed
@@ -748,6 +751,26 @@ final class MusicManager: ObservableObject {
         if state.lastUpdated != self.timestampDate {
             self.timestampDate = state.lastUpdated
         }
+
+        handleLastFMScrobbling(state: state)
+    }
+
+    private func handleLastFMScrobbling(state: PlaybackState) {
+        guard Defaults[.lastFmEnabled] else {
+            lastScrobbleSnapshot = nil
+            return
+        }
+
+        let snapshot = LastFMPlaybackSnapshot(
+            title: state.title,
+            artist: state.artist,
+            album: state.album,
+            duration: state.duration,
+            isPlaying: state.isPlaying
+        )
+        guard snapshot != lastScrobbleSnapshot else { return }
+        lastScrobbleSnapshot = snapshot
+        LastFMManager.shared.handlePlaybackUpdate(snapshot)
     }
 
     func toggleFavoriteTrack() {

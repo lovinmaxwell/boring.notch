@@ -315,6 +315,8 @@ struct MediaSettingsView: View {
             } header: {
                 Text("Player appearance")
             }
+
+            LastFMSettingsSection()
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Media")
@@ -442,6 +444,7 @@ extension MediaSettingsView {
         case parallaxTilt
         case flipAnimation
         case wavySlider
+        case lastFMScrobbling
 
         static let tab = SettingsTab.media
 
@@ -469,6 +472,8 @@ extension MediaSettingsView {
             case .parallaxTilt: .init("3D parallax tilt on album art hover", section: "Media effects")
             case .flipAnimation: .init("Flip album art on track change", section: "Media effects")
             case .wavySlider: .init("Animated wavy progress bar", section: "Media effects")
+            case .lastFMScrobbling:
+                .init("Scrobble to last.fm", section: "last.fm Scrobbling", keywords: ["Last.fm", "Scrobbling"])
             }
         }
     }

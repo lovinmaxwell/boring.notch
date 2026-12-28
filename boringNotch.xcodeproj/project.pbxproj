@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5D5254580AC17E862499A244 /* LastFMModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26D46A808F4137DF57F4276E /* LastFMModels.swift */; };
+		0189EF46D0490144E2C0F96B /* LastFMManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914BE3BE11D1EB34171235B6 /* LastFMManager.swift */; };
+		5484B18CE955C9005C566114 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 369647EAE524910322473BBE /* KeychainStore.swift */; };
 		0548CAC55C1F4E702146698F /* NotificationHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */; };
 		460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9458F22DF6FA2DFD731D31CC /* WavySlider.swift */; };
 		7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */; };
@@ -291,6 +294,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		26D46A808F4137DF57F4276E /* LastFMModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMModels.swift; sourceTree = "<group>"; };
+		914BE3BE11D1EB34171235B6 /* LastFMManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMManager.swift; sourceTree = "<group>"; };
+		369647EAE524910322473BBE /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHistoryView.swift; sourceTree = "<group>"; };
 		9458F22DF6FA2DFD731D31CC /* WavySlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WavySlider.swift; sourceTree = "<group>"; };
 		6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallaxTiltModifier.swift; sourceTree = "<group>"; };
@@ -875,6 +881,7 @@
 		14288DD92C6E015000B9F80C /* helpers */ = {
 			isa = PBXGroup;
 			children = (
+				369647EAE524910322473BBE /* KeychainStore.swift */,
 				118EBE242E92DCCB00D54B5A /* AssociatedObject.swift */,
 				11A45C782E34E63100CEB175 /* MediaChecker.swift */,
 				033B8885979E4EA1A78E8ADC /* Log.swift */,
@@ -948,6 +955,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				914BE3BE11D1EB34171235B6 /* LastFMManager.swift */,
 				15EF5D0B081040A8C3054ABB /* BibleVerseManager.swift */,
 				06BC3DB0C2B01A8F433EFD9C /* EyeBreakReminderManager.swift */,
 				7D89C209296CA30C24E15F76 /* ScreenTimeManager.swift */,
@@ -1115,6 +1123,7 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				26D46A808F4137DF57F4276E /* LastFMModels.swift */,
 				C3A5BDDF9B636A7E4181761E /* Lyricsfile.swift */,
 				87413CA3E71B3AB2424B6801 /* LyricsTimeline.swift */,
 				E747BF38587C112BB6DE9333 /* ScreenTimeModels.swift */,
@@ -1417,6 +1426,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5D5254580AC17E862499A244 /* LastFMModels.swift in Sources */,
+				0189EF46D0490144E2C0F96B /* LastFMManager.swift in Sources */,
+				5484B18CE955C9005C566114 /* KeychainStore.swift in Sources */,
 				0548CAC55C1F4E702146698F /* NotificationHistoryView.swift in Sources */,
 				460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */,
 				7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */,
