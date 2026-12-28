@@ -29,6 +29,8 @@ enum LiveActivityItem: Identifiable, Equatable {
     case microphone
     case music
     case pomodoro
+    /// Keep Awake is holding off display sleep (PR 1311).
+    case keepAwake
 
     var id: String {
         switch self {
@@ -37,6 +39,7 @@ enum LiveActivityItem: Identifiable, Equatable {
         case .microphone: "microphone"
         case .music: "music"
         case .pomodoro: "pomodoro"
+        case .keepAwake: "keepAwake"
         }
     }
 }

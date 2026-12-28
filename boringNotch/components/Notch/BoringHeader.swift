@@ -12,6 +12,7 @@ struct BoringHeader: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @ObservedObject var caffeineManager = CaffeineManager.shared
     @StateObject var shelfState = ShelfStateViewModel.shared
 
     @ObservedObject var musicManager = MusicManager.shared
@@ -34,6 +35,7 @@ struct BoringHeader: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            // Left: tab selector
             HStack {
                 if shouldShowTabSelection {
                     TabSelectionView()
@@ -55,6 +57,7 @@ struct BoringHeader: View {
                     }
             }
 
+            // Right: camera · caffeine · settings · battery
             HStack(spacing: 4) {
                 if vm.notchState == .open {
                     if isOSDType(coordinator.sneakPeekState(for: vm.screenUUID).type) && coordinator.shouldShowSneakPeek(on: vm.screenUUID) && Defaults[.showOpenNotchOSD] {
@@ -103,6 +106,24 @@ struct BoringHeader: View {
                         if Defaults[.showMicrophoneButtonInNotch] {
                             MicrophoneButton()
                         }
+
+                        // Caffeine toggle — stays in place, filled icon + accent foreground when active
+                        if Defaults[.caffeineEnabled] {
+                            Button(action: { caffeineManager.toggle() }) {
+                                Capsule()
+                                    .fill(Color.black)
+                                    .frame(width: 30, height: 30)
+                                    .overlay {
+                                        Image(systemName: caffeineManager.isActive ? "cup.and.heat.waves.fill" : "cup.and.heat.waves")
+                                            .foregroundColor(caffeineManager.isActive ? Color.effectiveAccent : .white)
+                                            .padding()
+                                            .imageScale(.medium)
+                                    }
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .animation(.easeInOut(duration: 0.2), value: caffeineManager.isActive)
+                        }
+
                         if Defaults[.settingsIconInNotch] {
                             Button(action: {
                                 vm.close()
@@ -122,6 +143,7 @@ struct BoringHeader: View {
                             }
                             .buttonStyle(PlainButtonStyle())
                         }
+
                         if Defaults[.showBatteryIndicator] {
                             BoringBatteryView(
                                 batteryWidth: 30,

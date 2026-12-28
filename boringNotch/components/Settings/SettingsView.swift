@@ -98,6 +98,8 @@ struct SettingsView: View {
                         DailyPlanningSettingsView()
                     case .notes:
                         NotesSettings()
+                    case .keepAwake:
+                        KeepAwake()
                     case .osd:
                         OSDSettings()
                     case .battery:

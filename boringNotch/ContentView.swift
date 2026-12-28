@@ -32,6 +32,7 @@ struct ContentView: View {
     /// Which entry of the closed-notch activity stack is on top.
     @State private var activityIndex: Int = 0
     @ObservedObject var dailyPlanningManager = DailyPlanningManager.shared
+    @ObservedObject var caffeineManager = CaffeineManager.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     /// The notch opened by itself for a notification (notificationAutoExpand)
@@ -249,6 +250,9 @@ struct ContentView: View {
         if timerIsShowing && !timerFirst {
             items.append(.pomodoro)
         }
+        if caffeineManager.isActive && Defaults[.caffeineEnabled] && !coordinator.expandingView.show {
+            items.append(.keepAwake)
+        }
 
         return items
     }
@@ -384,6 +388,8 @@ struct ContentView: View {
                 }
             case .pomodoro:
                 chinWidth += 2 * PomodoroLiveActivity.sideWidth + 20 + 2 * musicMargin.inner
+            case .keepAwake:
+                chinWidth += (2 * max(0, displayClosedNotchHeight - 12) + 20)
             }
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
@@ -825,6 +831,8 @@ struct ContentView: View {
                                       .closedNotchLyrics(isBelowNotch: $hasLyricsBelowNotch)
                               case .pomodoro:
                                   PomodoroLiveActivity()
+                              case .keepAwake:
+                                  CaffeineLiveActivity()
                               }
                           }
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .recording) && vm.notchState == .closed && (recordingManager.isRecording || !recordingManager.isRecorderIdle) && Defaults[.enableScreenRecordingDetection] && !vm.hideOnClosed {
@@ -1113,6 +1121,36 @@ struct ContentView: View {
 
     /// Space reserved for the title (left of the cutout) and artist (right).
     private let inlineMusicPeekLabelWidth: CGFloat = 110
+
+    @ViewBuilder
+    func CaffeineLiveActivity() -> some View {
+        HStack {
+            // Left: filled cup in accent — primary glanceable indicator
+            Image(systemName: "cup.and.heat.waves.fill")
+                .foregroundColor(Color.effectiveAccent)
+                .imageScale(.medium)
+                .frame(
+                    width: max(0, vm.effectiveClosedNotchHeight - 12),
+                    height: max(0, vm.effectiveClosedNotchHeight - 12),
+                    alignment: .center
+                )
+
+            // Middle: black notch silhouette
+            Rectangle()
+                .fill(.black)
+                .frame(width: vm.closedNotchSize.width - cornerRadiusInsets.closed.top)
+
+            // Right: small accent dot
+            Circle()
+                .fill(Color.effectiveAccent)
+                .frame(width: 10, height: 10)
+                .frame(
+                    width: max(0, vm.effectiveClosedNotchHeight - 12),
+                    height: max(0, vm.effectiveClosedNotchHeight - 12)
+                )
+        }
+        .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
+    }
 
     @ViewBuilder
     func MusicLiveActivity() -> some View {

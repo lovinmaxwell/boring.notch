@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A0C535470031588AE5A327EC /* CaffeineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB195FED812EE5F8CAB0F101 /* CaffeineManager.swift */; };
 		B6F966F4C8EBA66A7EB565F2 /* AppleNotesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */; };
 		493C2B94F1DD82810CE5D44B /* NotchNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */; };
 		DE3B20D9131943D44A04AF30 /* DailyReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F159A2F8F9A8A50EF6FD4BB6 /* DailyReminderService.swift */; };
@@ -262,6 +263,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		FB195FED812EE5F8CAB0F101 /* CaffeineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaffeineManager.swift; sourceTree = "<group>"; };
 		87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleNotesManager.swift; sourceTree = "<group>"; };
 		F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchNotesView.swift; sourceTree = "<group>"; };
 		F159A2F8F9A8A50EF6FD4BB6 /* DailyReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyReminderService.swift; sourceTree = "<group>"; };
@@ -864,6 +866,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				FB195FED812EE5F8CAB0F101 /* CaffeineManager.swift */,
 				87D172F37F4F225CFD9EE3AC /* AppleNotesManager.swift */,
 				57D8D0E629C0D8912FC36439 /* OpenMeteoService.swift */,
 				F8CE81CFE383B23D0E84B545 /* TodoStore.swift */,
@@ -1314,6 +1317,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A0C535470031588AE5A327EC /* CaffeineManager.swift in Sources */,
 				B6F966F4C8EBA66A7EB565F2 /* AppleNotesManager.swift in Sources */,
 				493C2B94F1DD82810CE5D44B /* NotchNotesView.swift in Sources */,
 				DE3B20D9131943D44A04AF30 /* DailyReminderService.swift in Sources */,

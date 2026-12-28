@@ -803,6 +803,90 @@
             "state" : "translated",
             "value" : "%lld"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
         }
       }
     },
@@ -2330,6 +2414,18 @@
             "state" : "translated",
             "value" : "永遠顯示完整活動標題"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Always show full event titles"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Always show full event titles"
+          }
         }
       }
     },
@@ -2979,6 +3075,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動滾動到下個活動"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auto-scroll to next event"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auto-scroll to next event"
           }
         }
       }
@@ -6024,6 +6132,18 @@
             "state" : "translated",
             "value" : "用左右滑動切換媒體內容"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Change media with horizontal gestures"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Change media with horizontal gestures"
+          }
         }
       }
     },
@@ -7054,6 +7174,18 @@
             "state" : "translated",
             "value" : "選擇顏色"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choose any color"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choose any color"
+          }
         }
       }
     },
@@ -7229,6 +7361,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "喺系統強調色同你自訂顏色之間選擇。"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choose between your system accent color or customize it with your own selection."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choose between your system accent color or customize it with your own selection."
           }
         }
       }
@@ -7428,6 +7572,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "揀定分享檔案嘅服務。點擊中轉站掣揀檔案，或者直接拖檔案入去即刻分享。"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choose which service to use when sharing files from the shelf. Click the shelf button to select files, or drag files onto it to share immediately."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choose which service to use when sharing files from the shelf. Click the shelf button to select files, or drag files onto it to share immediately."
           }
         }
       }
@@ -7723,6 +7879,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清空位置"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clear slot"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clear slot"
           }
         }
       }
@@ -8085,6 +8253,18 @@
             "state" : "translated",
             "value" : "顏色預設方案"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Color Presets"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Color Presets"
+          }
         }
       }
     },
@@ -8196,6 +8376,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "彩色頻譜圖"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Colored spectrogram"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Colored spectrogram"
           }
         }
       }
@@ -9282,6 +9474,24 @@
             "state" : "translated",
             "value" : "拖動時複製項目"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copy items on drag"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copy items on drag"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copy items on drag"
+          }
         }
       }
     },
@@ -9758,6 +9968,18 @@
             "state" : "translated",
             "value" : "目前選取：%@"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Currently selected: %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Currently selected: %@"
+          }
         }
       }
     },
@@ -9869,6 +10091,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Custom"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Custom"
           }
         }
       }
@@ -10401,6 +10635,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂音樂播放器顯示按鈕，音量啟用時自動展開。"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Customize which controls appear in the music player. Volume expands when active."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Customize which controls appear in the music player. Volume expands when active."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Customize which controls appear in the music player. Volume expands when active."
           }
         }
       }
@@ -11233,6 +11485,18 @@
             "state" : "translated",
             "value" : "將按鈕拖至槽位"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drag a control onto a slot"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drag a control onto a slot"
+          }
         }
       }
     },
@@ -11341,6 +11605,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在預覽中拖動項目可調整順序，或從調色板拖入"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drag items in the preview to reorder or drop from the palette"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drag items in the preview to reorder or drop from the palette"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drag items in the preview to reorder or drop from the palette"
           }
         }
       }
@@ -12369,6 +12651,18 @@
             "state" : "translated",
             "value" : "啟用震動反饋"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable haptic feedback"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable haptic feedback"
+          }
         }
       }
     },
@@ -13014,6 +13308,24 @@
             "state" : "translated",
             "value" : "擴大拖動偵測區域"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Expanded drag detection area"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Expanded drag detection area"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Expanded drag detection area"
+          }
         }
       }
     },
@@ -13485,6 +13797,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拖入中轉站嘅檔案會透過所選服務分享"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Files dropped on the shelf will be shared via this service"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Files dropped on the shelf will be shared via this service"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Files dropped on the shelf will be shared via this service"
           }
         }
       }
@@ -14114,6 +14444,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全螢幕顯示模式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Full screen behavior"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Full screen behavior"
           }
         }
       }
@@ -15140,6 +15482,12 @@
             "state" : "translated",
             "value" : "隱藏全天事件"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide all-day events"
+          }
         }
       }
     },
@@ -15376,6 +15724,18 @@
             "state" : "translated",
             "value" : "隱藏所有應用程式"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide for all apps"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide for all apps"
+          }
         }
       }
     },
@@ -15481,6 +15841,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "僅隱藏媒體應用程式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide for media app only"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide for media app only"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide for media app only"
           }
         }
       }
@@ -15594,6 +15972,18 @@
             "state" : "translated",
             "value" : "在螢幕錄影時隱藏"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide from screen recording"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide from screen recording"
+          }
         }
       }
     },
@@ -15699,6 +16089,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱藏標題列"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide title bar"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide title bar"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide title bar"
           }
         }
       }
@@ -16131,6 +16539,24 @@
             "state" : "translated",
             "value" : "懸停延遲"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hover delay"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hover delay"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hover delay"
+          }
         }
       }
     },
@@ -16146,6 +16572,90 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "https://github.com/pear-devs/pear-desktop"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "https://github.com/pear-devs/pear-desktop"
           }
         }
@@ -17646,6 +18156,24 @@
             "state" : "translated",
             "value" : "佈局預覽"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Layout Preview"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Layout Preview"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Layout Preview"
+          }
         }
       }
     },
@@ -18598,6 +19126,24 @@
             "state" : "translated",
             "value" : "配合選單列高度"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Match menu bar height"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Match menu bar height"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Match menu bar height"
+          }
         }
       }
     },
@@ -18703,6 +19249,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "配合真實瀏海高度"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Match real notch height"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Match real notch height"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Match real notch height"
           }
         }
       }
@@ -20338,6 +20902,24 @@
             "state" : "translated",
             "value" : "已靜音"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muted"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muted"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muted"
+          }
         }
       }
     },
@@ -21873,6 +22455,18 @@
             "state" : "translated",
             "value" : "普通屏劉海高度"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notch height on non-notch displays"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notch height on non-notch displays"
+          }
         }
       }
     },
@@ -21984,6 +22578,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "劉海屏劉海高度"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notch height on notch displays"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Notch height on notch displays"
           }
         }
       }
@@ -22862,6 +23468,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟劉海"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Notch"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Notch"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Notch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Notch"
           }
         }
       }
@@ -24112,6 +24742,18 @@
             "state" : "translated",
             "value" : "選擇顏色"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pick a Color"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pick a Color"
+          }
         }
       }
     },
@@ -24656,6 +25298,24 @@
             "state" : "translated",
             "value" : "主顯示器"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preferred display"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preferred display"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preferred display"
+          }
         }
       }
     },
@@ -24848,6 +25508,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "進度條樣式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Progress bar style"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Progress bar style"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Progress bar style"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Progress bar style"
           }
         }
       }
@@ -25080,6 +25764,24 @@
             "state" : "translated",
             "value" : "快傳分享"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quick Share"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quick Share"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quick Share"
+          }
         }
       }
     },
@@ -25185,6 +25887,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快傳服務服務"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quick Share Service"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quick Share Service"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quick Share Service"
           }
         }
       }
@@ -26448,6 +27168,24 @@
             "state" : "translated",
             "value" : "拖拽後自動移除中轉站內容"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remove from shelf after dragging"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remove from shelf after dragging"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remove from shelf after dragging"
+          }
         }
       }
     },
@@ -27054,6 +27792,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還原預設設定"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reset to Defaults"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reset to Defaults"
           }
         }
       }
@@ -28686,6 +29436,18 @@
             "state" : "translated",
             "value" : "閒置時顯示炫酷臉部動畫"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactive"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactive"
+          }
         }
       }
     },
@@ -28923,6 +29685,18 @@
             "state" : "translated",
             "value" : "喺歌手名稱下方顯示歌詞"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show lyrics below artist name"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show lyrics below artist name"
+          }
         }
       }
     },
@@ -29036,6 +29810,18 @@
             "state" : "translated",
             "value" : "顯示選單欄圖示"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show menu bar icon"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show menu bar icon"
+          }
         }
       }
     },
@@ -29148,6 +29934,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示音樂即時動態"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show music live activity"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show music live activity"
           }
         }
       }
@@ -29302,6 +30100,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鎖屏時顯示劉海"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show notch on lock screen"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show notch on lock screen"
           }
         }
       }
@@ -29750,6 +30560,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示百分比"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show percentage"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show percentage"
           }
         }
       }
@@ -30304,6 +31126,18 @@
             "state" : "translated",
             "value" : "喺劉海顯示設定圖示"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show settings icon in notch"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show settings icon in notch"
+          }
         }
       }
     },
@@ -30491,6 +31325,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切歌時短暫預覽歌曲資訊"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show sneak peek on playback changes"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show sneak peek on playback changes"
           }
         }
       }
@@ -31666,6 +32512,18 @@
             "state" : "translated",
             "value" : "系統"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "System"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "System"
+          }
         }
       }
     },
@@ -32258,6 +33116,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "進度條使用主題色"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tint progress bar with accent color"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tint progress bar with accent color"
           }
         }
       }
@@ -32987,6 +33857,24 @@
             "state" : "translated",
             "value" : "已取消靜音"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unmuted"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unmuted"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unmuted"
+          }
         }
       }
     },
@@ -33521,6 +34409,18 @@
             "state" : "translated",
             "value" : "沿用 macOS 系統主題色"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Use your macOS system accent color"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Use your macOS system accent color"
+          }
         }
       }
     },
@@ -33902,6 +34802,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沿用系統主題色"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Using System Accent"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Using System Accent"
           }
         }
       }
@@ -34387,6 +35299,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 GitHub 上查看：pear-devs/pear-desktop"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "View on GitHub: pear-devs/pear-desktop"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "View on GitHub: pear-devs/pear-desktop"
           }
         }
       }
@@ -35504,6 +36428,18 @@
             "state" : "translated",
             "value" : "沿用 macOS 的系統主題色"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Your macOS system accent color"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Your macOS system accent color"
+          }
         }
       }
     },
@@ -36103,6 +37039,42 @@
     "Yesterday" : {},
     "↑ %@   ↓ %@" : {
       "comment" : "Sunrise and sunset times"
+    },
+    "Auto-disable after" : {
+      "comment" : "A label for the picker that lets the user select how long Keep Awake should be disabled after a certain amount of time.",
+      "isCommentAutoGenerated" : true
+    },
+    "Auto-disables when on battery and charge drops to this level." : {
+      "comment" : "A description of the battery safety settings.",
+      "isCommentAutoGenerated" : true
+    },
+    "Automatically disables Keep Awake after the selected duration. Recommended for desktop Macs left unattended." : {
+      "comment" : "A description of the Keep Awake timeout settings.",
+      "isCommentAutoGenerated" : true
+    },
+    "Battery Safety" : {
+      "comment" : "A section header for battery safety settings.",
+      "isCommentAutoGenerated" : true
+    },
+    "Enable Keep Awake" : {
+      "comment" : "A toggle to enable or disable Keep Awake.",
+      "isCommentAutoGenerated" : true
+    },
+    "Keep Awake" : {
+      "comment" : "A section of the settings view that allows the user to configure Keep Awake.",
+      "isCommentAutoGenerated" : true
+    },
+    "Low battery cutoff" : {
+      "comment" : "A label displayed in the settings view for the low battery cutoff.",
+      "isCommentAutoGenerated" : true
+    },
+    "Safety Timeout" : {
+      "comment" : "A section header for the user to configure the timeout after which Keep Awake will be disabled.",
+      "isCommentAutoGenerated" : true
+    },
+    "Shows a cup icon in the notch. Tap it to prevent the display from sleeping." : {
+      "comment" : "A description of the Keep Awake feature.",
+      "isCommentAutoGenerated" : true
     }
   },
   "version" : "1.1"

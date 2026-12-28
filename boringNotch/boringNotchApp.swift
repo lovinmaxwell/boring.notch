@@ -208,6 +208,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             LockScreenWidgetCoordinator.shared.shutdown()
             FloatingDropTargetController.shared.stop()
         }
+        CaffeineManager.shared.deactivate()
         BetterDisplayManager.shared.stopObserving()
         LunarManager.shared.stopListening()
         LunarManager.shared.configureLunarOSD(hide: false)

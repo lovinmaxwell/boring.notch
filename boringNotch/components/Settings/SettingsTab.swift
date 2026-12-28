@@ -14,6 +14,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case calendarLayout
     case dailyPlanning
     case notes
+    case keepAwake
     case shelf
     case todos
     case weather
@@ -45,6 +46,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .calendarLayout: "Calendar Layout"
         case .dailyPlanning: "Planning & Review"
         case .notes: "Notes"
+        case .keepAwake: "Keep Awake"
         case .shelf: "Shelf"
         case .todos: "Todos"
         case .weather: "Weather"
@@ -71,6 +73,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .calendarLayout: .system("arrow.left.and.right")
         case .dailyPlanning: .system("sun.horizon")
         case .notes: .system("note.text")
+        case .keepAwake: .system("cup.and.heat.waves")
         case .shelf: .system("tray.and.arrow.down")
         case .todos: .system("checklist")
         case .weather: .system("cloud.sun.fill")
@@ -100,6 +103,7 @@ extension SettingsTab {
         case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
         case .dailyPlanning: DailyPlanningSettingsView.SearchKey.entries
         case .notes: NotesSettings.SearchKey.entries
+        case .keepAwake: KeepAwake.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
         case .todos: TodoSettings.SearchKey.entries
         case .weather: WeatherSettings.SearchKey.entries
