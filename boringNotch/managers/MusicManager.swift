@@ -60,6 +60,7 @@ final class MusicManager: ObservableObject {
     static let shared = MusicManager()
     private static let noticeDuration: Duration = .seconds(6)
     private static let runtimeRecoveryDelay: Duration = .seconds(1)
+    private static let playingSettleInterval: TimeInterval = 0.2
 
     private var controllerCancellables = Set<AnyCancellable>()
     private var averageColorTask: Task<Void, Never>?
@@ -67,6 +68,9 @@ final class MusicManager: ObservableObject {
     private var pendingSeek: (target: TimeInterval, requestedAt: Date)?
     private var debounceIdleTask: Task<Void, Never>?
     private var trackCommandTask: Task<Void, Never>?
+    private var playingSettleTask: Task<Void, Never>?
+    private var reportedIsPlaying = false
+    private var lastReportedPlayingChange: Date = .distantPast
     private var availabilityTask: Task<Void, Never>?
     private var runtimeFailureTask: Task<Void, Never>?
     private var runtimeRecoveryTask: Task<Void, Never>?
@@ -153,6 +157,7 @@ final class MusicManager: ObservableObject {
     deinit {
         debounceIdleTask?.cancel()
         trackCommandTask?.cancel()
+        playingSettleTask?.cancel()
         availabilityTask?.cancel()
         runtimeFailureTask?.cancel()
         runtimeRecoveryTask?.cancel()
@@ -169,6 +174,7 @@ final class MusicManager: ObservableObject {
         debounceIdleTask?.cancel()
         trackCommandTask?.cancel()
         trackCommandTask = nil
+        playingSettleTask?.cancel()
         availabilityTask?.cancel()
         runtimeFailureTask?.cancel()
         runtimeRecoveryTask?.cancel()
@@ -403,6 +409,10 @@ final class MusicManager: ObservableObject {
     private func resetPublishedPlaybackState() {
         debounceIdleTask?.cancel()
         debounceIdleTask = nil
+        playingSettleTask?.cancel()
+        playingSettleTask = nil
+        reportedIsPlaying = false
+        lastReportedPlayingChange = .distantPast
 
         songTitle = ""
         artistName = ""
@@ -474,6 +484,42 @@ final class MusicManager: ObservableObject {
     }
 
     // MARK: - Update Methods
+    /// Some players toggle between playing and paused dozens of times while a track buffers.
+    /// A change after a quiet period is shown immediately; rapid ones wait until they settle.
+    private func handleReportedPlaying(_ state: PlaybackState) {
+        guard state.isPlaying != reportedIsPlaying else { return }
+
+        let now = Date()
+        let wasSettled = now.timeIntervalSince(lastReportedPlayingChange) >= Self.playingSettleInterval
+        reportedIsPlaying = state.isPlaying
+        lastReportedPlayingChange = now
+        playingSettleTask?.cancel()
+
+        if wasSettled {
+            applyPlaying(state)
+        } else {
+            playingSettleTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(Self.playingSettleInterval))
+                guard !Task.isCancelled else { return }
+                self?.applyPlaying(state)
+            }
+        }
+    }
+
+    private func applyPlaying(_ state: PlaybackState) {
+        guard state.isPlaying != self.isPlaying else { return }
+
+        NSLog("Playback state changed: \(state.isPlaying ? "Playing" : "Paused")")
+        withAnimation(.smooth) {
+            self.isPlaying = state.isPlaying
+            self.updateIdleState(state: state.isPlaying)
+        }
+
+        if state.isPlaying && !state.title.isEmpty && !state.artist.isEmpty {
+            self.updateSneakPeek()
+        }
+    }
+
     private func updateFromPlaybackState(_ state: PlaybackState) {
         guard state.lastUpdated != .distantPast else { return }
 
@@ -484,18 +530,7 @@ final class MusicManager: ObservableObject {
         }
 
         // Check for playback state changes (playing/paused)
-        let playingStateChanged = state.isPlaying != self.isPlaying
-        if playingStateChanged {
-            NSLog("Playback state changed: \(state.isPlaying ? "Playing" : "Paused")")
-            withAnimation(.smooth) {
-                self.isPlaying = state.isPlaying
-                self.updateIdleState(state: state.isPlaying)
-            }
-
-            if state.isPlaying && !state.title.isEmpty && !state.artist.isEmpty {
-                self.updateSneakPeek()
-            }
-        }
+        handleReportedPlaying(state)
 
         // Check for changes in track metadata using last artwork change values
         let titleChanged = state.title != self.lastArtworkTitle
@@ -608,10 +643,10 @@ final class MusicManager: ObservableObject {
 
         // The slider extrapolates from (elapsedTime, timestampDate); only
         // republish when an extrapolation input actually changed — otherwise
-        // every no-op stream event invalidates the whole view tree. A pause/
-        // resume must rebase it too, or the estimate overshoots by the pause
-        // duration.
-        if timeChanged || playbackRateChanged || playingStateChanged {
+        // every no-op stream event invalidates the whole view tree. The date
+        // can change on its own, e.g. when a track restarts from the same
+        // elapsed time or resumes from a pause.
+        if state.lastUpdated != self.timestampDate {
             self.timestampDate = state.lastUpdated
         }
     }

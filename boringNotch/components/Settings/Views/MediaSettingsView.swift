@@ -10,6 +10,7 @@ import SwiftUI
 
 struct MediaSettingsView: View {
     @Default(.waitInterval) var waitInterval
+    @Default(.musicLiveActivityMargin) private var musicLiveActivityMargin
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.hideNotchOption) var hideNotchOption
     @Default(.menuBarCollisionBehavior) var menuBarCollisionBehavior
@@ -55,6 +56,10 @@ struct MediaSettingsView: View {
                     "Show music live activity",
                     isOn: $coordinator.musicLiveActivityEnabled.animation()
                 )
+                Slider(value: $musicLiveActivityMargin, in: MusicLiveActivityMargin.range, step: 2) {
+                    Text("Live activity side margin - \(musicLiveActivityMargin, specifier: "%.0f")")
+                }
+                .disabled(!coordinator.musicLiveActivityEnabled)
                 Toggle("Show sneak peek on playback changes", isOn: $enableSneakPeek)
                 Picker("Sneak Peek Style", selection: $sneakPeekStyles) {
                     ForEach(SneakPeekStyle.allCases) { style in
