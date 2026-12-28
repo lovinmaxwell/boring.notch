@@ -11,6 +11,7 @@ import SwiftUI
 extension KeyboardShortcuts.Name {
     static let toggleSneakPeek = Self("toggleSneakPeek", initial: .init(.h, modifiers: [.command, .shift]))
     static let toggleNotchOpen = Self("toggleNotchOpen", initial: .init(.i, modifiers: [.command, .shift]))
+    static let toggleMicrophone = Self("toggleMicrophone", initial: .init(.f5, modifiers: [.function]))
 
     // Tab shortcuts are only registered while the notch is open (see TabShortcutController).
     // They're fixed, not user-recordable: tabs will be defined by extensions, so a

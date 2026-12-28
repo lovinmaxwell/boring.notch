@@ -324,6 +324,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.cycleTab(by: -1)
         }
 
+        KeyboardShortcuts.onKeyDown(for: .toggleMicrophone) {
+            MicrophoneManager.shared.toggleMute()
+        }
+
         KeyboardShortcuts.onKeyDown(for: .toggleNotchOpen) { [weak self] in
             Task { [weak self] in
                 guard let self = self else { return }

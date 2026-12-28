@@ -152,6 +152,12 @@ struct AppearanceSettingsView: View {
             Defaults.Toggle(key: .showCapsLockIndicator) {
                 Text("Show caps lock indicator in notch")
             }
+            Defaults.Toggle(key: .showMicrophoneButtonInNotch) {
+                Text("Show microphone mute button")
+            }
+            Defaults.Toggle(key: .showMuteIndicator) {
+                Text("Show mute indicator when closed")
+            }
         } header: {
             Text("Notch chrome")
         }

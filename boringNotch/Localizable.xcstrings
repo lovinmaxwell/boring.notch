@@ -15937,6 +15937,9 @@
         }
       }
     },
+    "Input" : {
+
+    },
     "Installed extensions" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20397,6 +20400,9 @@
     },
     "No results for “%@”" : {
       "comment" : "Shown under “No Results” in the settings sidebar. The placeholder is the text the user searched for."
+    },
+    "No Input Devices Available" : {
+
     },
     "Normalize gesture direction" : {
       "localizations" : {
@@ -28042,6 +28048,9 @@
         }
       }
     },
+    "Show microphone mute button" : {
+
+    },
     "Show music live activity" : {
       "localizations" : {
         "de" : {
@@ -28153,6 +28162,9 @@
           }
         }
       }
+    },
+    "Show mute indicator when closed" : {
+
     },
     "Show next queued notification" : {
       "comment" : "A button that displays a label with the number of queued notifications and opens the next queued notification.",
@@ -30169,6 +30181,9 @@
         }
       }
     },
+    "Sound Settings…" : {
+
+    },
     "Speed" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -31201,6 +31216,9 @@
           }
         }
       }
+    },
+    "Toggle Microphone:" : {
+
     },
     "Toggle Notch Open:" : {
       "localizations" : {

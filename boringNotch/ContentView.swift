@@ -72,6 +72,7 @@ struct ContentView: View {
     private var musicMargin: MusicLiveActivityMargin { .init(musicLiveActivityMarginSetting) }
     @Default(.showClockWithoutNotch) var showClockWithoutNotch
     @Default(.albumArtDisplayMode) var albumArtDisplayMode
+    @Default(.showMuteIndicator) var showMuteIndicator
 
     // Use standardized animations from StandardAnimations enum
     private let animationSpring = StandardAnimations.interactive
@@ -409,6 +410,11 @@ struct ContentView: View {
                                     : .easeIn(duration: 0.12),
                                 value: isProgressBarVisible
                             )
+                        }
+                    }
+                    .overlay {
+                        if showMuteIndicator && !isNotchHeightZero {
+                            MuteIndicatorEdges(isNotchClosed: vm.notchState == .closed, shape: currentNotchShape)
                         }
                     }
                     .shadow(
