@@ -527,11 +527,8 @@ extension Defaults.Keys {
     static let glassLipDispersion = Key<Double>("glassLipDispersion", default: 0.42)
     static let glassLipThickness = Key<Double>("glassLipThickness", default: 0.28)
     static var defaultNotchFinish: NotchFinish {
-        if #available(macOS 26.0, *) {
-            return .dynamicGlass
-        } else {
-            return .black
-        }
+        // Opt-in: keep the classic black notch until the user picks a glass finish.
+        .black
     }
     static let showNotHumanFace = Key<Bool>("showNotHumanFace", default: false)
     /// Time in the closed notch on displays without a physical notch, while
