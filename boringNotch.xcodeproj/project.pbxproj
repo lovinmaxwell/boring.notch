@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8C35A035423631E4DA912A41 /* CalendarEmptyDayContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C335CBB0457CCDDBE226B77 /* CalendarEmptyDayContent.swift */; };
+		7CF9120EEEDDB64E3F8CAD5B /* CalendarCities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1E9648E43336945BAEFA07 /* CalendarCities.swift */; };
+		6A81C97B7BB596B1BB12C5C9 /* OpenMeteoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D8D0E629C0D8912FC36439 /* OpenMeteoService.swift */; };
+		F6424FD6499D23DA3C2B7777 /* EmptyDayContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8136313EDBB5624E12523E8 /* EmptyDayContentView.swift */; };
 		391E8D6FEE1BB3AFB1D3A356 /* UnlockAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E084526478D830E8A134D179 /* UnlockAnimation.swift */; };
 		5F713876B10BF3F8245CF162 /* Todo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A47A91DBE78D867C24C0176 /* Todo.swift */; };
 		C35A9C4254083D77D8AACACC /* TodoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8CE81CFE383B23D0E84B545 /* TodoStore.swift */; };
@@ -238,6 +242,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2C335CBB0457CCDDBE226B77 /* CalendarEmptyDayContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEmptyDayContent.swift; sourceTree = "<group>"; };
+		4B1E9648E43336945BAEFA07 /* CalendarCities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarCities.swift; sourceTree = "<group>"; };
+		57D8D0E629C0D8912FC36439 /* OpenMeteoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoService.swift; sourceTree = "<group>"; };
+		B8136313EDBB5624E12523E8 /* EmptyDayContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyDayContentView.swift; sourceTree = "<group>"; };
 		E084526478D830E8A134D179 /* UnlockAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockAnimation.swift; sourceTree = "<group>"; };
 		4A47A91DBE78D867C24C0176 /* Todo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Todo.swift; sourceTree = "<group>"; };
 		F8CE81CFE383B23D0E84B545 /* TodoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoStore.swift; sourceTree = "<group>"; };
@@ -786,6 +794,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				57D8D0E629C0D8912FC36439 /* OpenMeteoService.swift */,
 				F8CE81CFE383B23D0E84B545 /* TodoStore.swift */,
 				102A2290B2ADF5FC045BE265 /* MicrophoneActivityMonitor.swift */,
 				99141D2387A43B220C0A55F2 /* MeetingAlertManager.swift */,
@@ -826,6 +835,7 @@
 		14C08BB72C8DE49E000F8AA0 /* Calendar */ = {
 			isa = PBXGroup;
 			children = (
+				B8136313EDBB5624E12523E8 /* EmptyDayContentView.swift */,
 				14C08BB82C8DE4B1000F8AA0 /* BoringCalendar.swift */,
 				A1C4LM012C9DE4B1000F8AA1 /* CalendarMonthGeometry.swift */,
 				A1C4LM022C9DE4B1000F8AA2 /* CalendarMonthGridView.swift */,
@@ -929,6 +939,8 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				2C335CBB0457CCDDBE226B77 /* CalendarEmptyDayContent.swift */,
+				4B1E9648E43336945BAEFA07 /* CalendarCities.swift */,
 				4A47A91DBE78D867C24C0176 /* Todo.swift */,
 				4831EAE291F51A0908720271 /* MeetingAlert.swift */,
 				C2872A6F6D9A5E62BB37A4EB /* SystemStatsModels.swift */,
@@ -1218,6 +1230,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8C35A035423631E4DA912A41 /* CalendarEmptyDayContent.swift in Sources */,
+				7CF9120EEEDDB64E3F8CAD5B /* CalendarCities.swift in Sources */,
+				6A81C97B7BB596B1BB12C5C9 /* OpenMeteoService.swift in Sources */,
+				F6424FD6499D23DA3C2B7777 /* EmptyDayContentView.swift in Sources */,
 				391E8D6FEE1BB3AFB1D3A356 /* UnlockAnimation.swift in Sources */,
 				5F713876B10BF3F8245CF162 /* Todo.swift in Sources */,
 				C35A9C4254083D77D8AACACC /* TodoStore.swift in Sources */,
