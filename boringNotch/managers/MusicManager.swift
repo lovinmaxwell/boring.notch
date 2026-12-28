@@ -100,6 +100,10 @@ final class MusicManager: ObservableObject {
     @Published var isPlayerIdle: Bool = true
     @Published var animations: BoringAnimations = .init()
     @Published var avgColor: NSColor = .white
+    /// Dominant saturated colour of the artwork; nil when the art is essentially monochrome.
+    @Published var vibrantColor: NSColor?
+    /// A second, clearly different artwork colour (nil if the art is basically one colour).
+    @Published var vibrantSecondaryColor: NSColor?
     @Published var bundleIdentifier: String?
     @Published var audioCaptureBundleIdentifiers: [String] = []
     @Published var songDuration: TimeInterval = 0
@@ -462,6 +466,8 @@ final class MusicManager: ObservableObject {
         isPlaying = false
         isPlayerIdle = true
         avgColor = .white
+        vibrantColor = nil
+        vibrantSecondaryColor = nil
         bundleIdentifier = nil
         audioCaptureBundleIdentifiers = []
         songDuration = 0
@@ -933,6 +939,7 @@ final class MusicManager: ObservableObject {
         let artwork = albumArt
         averageColorTask = Task { [weak self, artwork] in
             let color = await artwork.averageColor()
+            let vibrant = await artwork.vibrantColors()
             guard !Task.isCancelled,
                   let self,
                   self.albumArt === artwork else {
@@ -941,6 +948,8 @@ final class MusicManager: ObservableObject {
 
             withAnimation(.smooth) {
                 self.avgColor = color ?? .white
+                self.vibrantColor = vibrant?.primary
+                self.vibrantSecondaryColor = vibrant?.secondary
             }
         }
     }

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */; };
 		DD838587ABDEF2FA898D408E /* BibleVerseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15EF5D0B081040A8C3054ABB /* BibleVerseManager.swift */; };
 		D791D9CF382EC94FDC392D04 /* Lyricsfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A5BDDF9B636A7E4181761E /* Lyricsfile.swift */; };
 		6139D955E3713B405F340243 /* LyricsTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87413CA3E71B3AB2424B6801 /* LyricsTimeline.swift */; };
@@ -287,6 +288,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBarsVisualizer.swift; sourceTree = "<group>"; };
 		15EF5D0B081040A8C3054ABB /* BibleVerseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleVerseManager.swift; sourceTree = "<group>"; };
 		C3A5BDDF9B636A7E4181761E /* Lyricsfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lyricsfile.swift; sourceTree = "<group>"; };
 		87413CA3E71B3AB2424B6801 /* LyricsTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsTimeline.swift; sourceTree = "<group>"; };
@@ -1177,6 +1179,7 @@
 		B186542E2C6F453B000B926A /* Music */ = {
 			isa = PBXGroup;
 			children = (
+				80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */,
 				11DB26692EDD0BE3001EA0CF /* ExplicitContentBadge.swift */,
 				B19424082CD0FEFE003E5DC2 /* LottieAnimationView.swift */,
 				147163972C5D35B70068B555 /* MusicVisualizer.swift */,
@@ -1405,6 +1408,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */,
 				DD838587ABDEF2FA898D408E /* BibleVerseManager.swift in Sources */,
 				D791D9CF382EC94FDC392D04 /* Lyricsfile.swift in Sources */,
 				6139D955E3713B405F340243 /* LyricsTimeline.swift in Sources */,

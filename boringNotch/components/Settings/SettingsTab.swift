@@ -10,6 +10,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notch
     case appearance
     case media
+    case visualizer
     case calendar
     case calendarLayout
     case dailyPlanning
@@ -46,6 +47,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: "Notch"
         case .appearance: "Appearance"
         case .media: "Media"
+        case .visualizer: "Visualizer"
         case .calendar: "Calendar"
         case .calendarLayout: "Calendar Layout"
         case .dailyPlanning: "Planning & Review"
@@ -77,6 +79,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: .custom("notch")
         case .appearance: .system("paintbrush")
         case .media: .system("play.rectangle")
+        case .visualizer: .system("waveform")
         case .calendar: .system("calendar")
         case .calendarLayout: .system("arrow.left.and.right")
         case .dailyPlanning: .system("sun.horizon")
@@ -111,6 +114,7 @@ extension SettingsTab {
         case .notch: NotchSettingsView.SearchKey.entries
         case .appearance: AppearanceSettingsView.SearchKey.entries
         case .media: MediaSettingsView.SearchKey.entries
+        case .visualizer: VisualizerSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
         case .dailyPlanning: DailyPlanningSettingsView.SearchKey.entries
