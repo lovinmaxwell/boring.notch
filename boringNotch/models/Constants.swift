@@ -408,6 +408,7 @@ extension Defaults.Keys {
     static let appLanguage = Key<AppLanguage>("appLanguage", default: .system)
     static let menubarIcon = Key<Bool>("menubarIcon", default: true)
     static let displayMode = Key<DisplayMode>("displayMode", default: .fallbackIfPreferredUnavailable)
+    static let hideDockIcon = Key<Bool>("hideDockIcon", default: true)
 
     // Legacy display settings retained only for one-time migration.
     static let showOnAllDisplays = Key<Bool>("showOnAllDisplays", default: false)

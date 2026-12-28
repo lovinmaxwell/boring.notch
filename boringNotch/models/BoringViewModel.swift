@@ -137,7 +137,7 @@ final class BoringViewModel: NSObject, ObservableObject {
 
         case .permissionDenied:
             DispatchQueue.main.async {
-                NSApp.setActivationPolicy(.regular)
+                NSApp.applyDockIconPreference()
                 NSApp.activate(ignoringOtherApps: true)
 
                 let alert = NSAlert()
@@ -152,7 +152,7 @@ final class BoringViewModel: NSObject, ObservableObject {
                     }
                 }
 
-                NSApp.setActivationPolicy(.accessory)
+                NSApp.applyDockIconPreference()
                 NSApp.deactivate()
             }
 

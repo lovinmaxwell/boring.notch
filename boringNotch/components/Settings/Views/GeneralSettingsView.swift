@@ -19,6 +19,7 @@ struct GeneralSettings: View {
 
     @Default(.appLanguage) var appLanguage
     @Default(.displayMode) var displayMode
+    @Default(.hideDockIcon) var hideDockIcon
 
     var body: some View {
         Form {
@@ -30,7 +31,13 @@ struct GeneralSettings: View {
                     Text("Show menu bar icon")
                 }
                 .tint(.effectiveAccent)
-                LaunchAtLogin.Toggle {
+                Defaults.Toggle(key: .hideDockIcon) {
+                    Text("Hide icon in Dock")
+                }
+                .onChange(of: hideDockIcon) {
+                    NSApp.applyDockIconPreference()
+                }
+                LaunchAtLogin.Toggle() {
                     Text("Launch at login")
                 }
                 Picker("Language", selection: $appLanguage) {

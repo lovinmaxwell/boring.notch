@@ -6,6 +6,8 @@
 //
 
 import AVFoundation
+import AppKit
+import Combine
 import Defaults
 import KeyboardShortcuts
 import Sparkle
@@ -39,6 +41,13 @@ enum LegacyAppBundleMigration {
 
         try fileManager.moveItem(at: bundleURL, to: destinationURL)
         return destinationURL
+    }
+}
+
+extension NSApplication {
+    @discardableResult
+    func applyDockIconPreference() -> Bool {
+        setActivationPolicy(Defaults[.hideDockIcon] ? .accessory : .regular)
     }
 }
 
@@ -205,6 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         SettingsWindowController.shared.setCamera(camera)
         migrateDisplayModeIfNeeded()
+        NSApp.applyDockIconPreference()
 
         NotificationCenter.default.addObserver(
             self,
