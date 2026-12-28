@@ -152,6 +152,9 @@ final class NotchWindowManager {
             rootView: ContentView()
                 .environmentObject(viewModel)
         )
+        viewModel.onVisibleFrameChange = { [weak window] frame in
+            window?.visibleNotchFrame = frame
+        }
 
         // Keep the open notch above other menu bar extras' expanded panels
         window.observeNotchState(of: viewModel)
