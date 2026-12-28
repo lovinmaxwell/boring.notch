@@ -512,6 +512,14 @@ struct ContentView: View {
                             }
                         }
                         .keyboardShortcut(KeyEquivalent(","), modifiers: .command)
+                        Divider()
+                        Menu("Face mood") {
+                            ForEach(Mood.allCases, id: \.self) { mood in
+                                Button(mood.rawValue.capitalized) {
+                                    Defaults[.selectedMood] = mood
+                                }
+                            }
+                        }
                         //                    Button("Edit") { // Doesnt work....
                         //                        let dn = DynamicNotch(content: EditPanelView())
                         //                        dn.toggle()

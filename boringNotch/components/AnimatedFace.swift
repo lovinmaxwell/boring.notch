@@ -4,12 +4,16 @@
 // Created by Harsh Vardhan  Goswami  on  04/08/24.
 //
 
+import Defaults
 import SwiftUI
 
 struct AnimatedFace: View {
     @State private var isBlinking = false
     var height: CGFloat = 24
     var width: CGFloat = 30
+    @Default(.selectedMood) private var selectedMood
+    // Brief pulse value to accentuate mouth curvature when mood changes
+    @State private var mouthAnimation: CGFloat = 0
 
     private var eyeSpacing: CGFloat { 4 * (height / 24.0) }
     private var eyeSize: CGSize { CGSize(width: 4 * (height / 24.0), height: 4 * (height / 24.0)) }
@@ -20,14 +24,14 @@ struct AnimatedFace: View {
     var body: some View {
         VStack(spacing: eyeSpacing) {
             HStack(spacing: eyeSpacing) {
-                Eye(isBlinking: isBlinking, size: eyeSize, blinkHeight: blinkHeight)
+                Eye(isBlinking: isBlinking || selectedMood == .wink, size: eyeSize, blinkHeight: blinkHeight)
                 Eye(isBlinking: isBlinking, size: eyeSize, blinkHeight: blinkHeight)
             }
             VStack(spacing: 2 * (height / 24.0)) {
                 RoundedRectangle(cornerRadius: 2 * (height / 24.0))
                     .fill(Color.white)
                     .frame(width: noseSize.width, height: noseSize.height)
-                Mouth(size: mouthSize)
+                Mouth(size: mouthSize, mood: selectedMood, pulse: mouthAnimation)
             }
         }
         .frame(width: width, height: height)
@@ -39,6 +43,16 @@ struct AnimatedFace: View {
                 isBlinking = true
                 try? await Task.sleep(for: .milliseconds(100))
                 isBlinking = false
+            }
+        }
+        .onChange(of: selectedMood) { _, _ in
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                mouthAnimation = 1
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    mouthAnimation = 0
+                }
             }
         }
     }
@@ -59,13 +73,29 @@ struct Eye: View {
 
 struct Mouth: View {
     let size: CGSize
+    var mood: Mood = .happy
+    var pulse: CGFloat = 0
+
     var body: some View {
         Canvas { context, _ in
             let width = size.width
             let height = size.height
+            let bend = pulse * 2 * (height / 10.0)
             var path = Path()
-            path.move(to: CGPoint(x: 0, y: height / 2))
-            path.addQuadCurve(to: CGPoint(x: width, y: height / 2), control: CGPoint(x: width / 2, y: height))
+            switch mood {
+            case .happy, .wink:
+                path.move(to: CGPoint(x: 0, y: height / 2))
+                path.addQuadCurve(to: CGPoint(x: width, y: height / 2), control: CGPoint(x: width / 2, y: height + bend))
+            case .neutral:
+                path.move(to: CGPoint(x: 0, y: height / 2))
+                path.addLine(to: CGPoint(x: width, y: height / 2))
+            case .sad:
+                path.move(to: CGPoint(x: 0, y: height / 2))
+                path.addQuadCurve(to: CGPoint(x: width, y: height / 2), control: CGPoint(x: width / 2, y: -bend))
+            case .surprised:
+                let radius = min(width, height) / 3
+                path.addEllipse(in: CGRect(x: (width - radius) / 2, y: (height - radius) / 2, width: radius, height: radius))
+            }
             context.stroke(path, with: .color(.white), lineWidth: max(1, 2 * (size.height / 10.0)))
         }
         .frame(width: size.width, height: size.height)
