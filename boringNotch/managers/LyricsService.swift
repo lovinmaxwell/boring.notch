@@ -97,7 +97,8 @@ final class LyricsService: ObservableObject {
         syncedLyrics = []
         isFetchingLyrics = false
 
-        if let cached = cachedLyrics(for: requestKey) {
+        // LX Music is asked every time: what is cached may have come from the web.
+        if !LXMusicOpenAPI.supports(bundleIdentifier), let cached = cachedLyrics(for: requestKey) {
             currentLyrics = cached.plain
             syncedLyrics = cached.synced
             return
@@ -296,6 +297,16 @@ final class LyricsService: ObservableObject {
     }
 
     private func resolveLyrics(for request: LyricsRequest) async -> LyricsPayload? {
+        // LX Music has the lyrics of exactly the recording it plays (PR 1848). A web lookup by
+        // title and artist can return another edition (Traditional instead of Simplified Chinese,
+        // a live recording with different timing). Falls through to the web when its Open API is off.
+        if LXMusicOpenAPI.supports(request.bundleIdentifier),
+           let lrc = await LXMusicOpenAPI.lyrics(title: request.title, artist: request.artist),
+           !lrc.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            NSLog("Lyrics: using LX Music's own lyrics")
+            let plain = parseLRC(lrc).map(\.text).joined(separator: "\n")
+            return LyricsPayload(plain: plain.isEmpty ? lrc : plain, synced: lrc)
+        }
         // Native Apple Music lyrics are plain text unless they carry LRC timestamps.
         // Plain native text is kept as the fallback while the web providers are
         // checked for synchronized lyrics, which the line view prefers.

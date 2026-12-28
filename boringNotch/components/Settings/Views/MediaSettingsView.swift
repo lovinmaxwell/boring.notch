@@ -220,9 +220,16 @@ struct MediaSettingsView: View {
                     }
                 }
                 Defaults.Toggle(key: .enableLyrics) {
+                    VStack(alignment: .leading, spacing: 2) {
                     HStack {
                         Text("Show lyrics below artist name")
                         customBadge(text: "Beta")
+                    }
+                        if LXMusicOpenAPI.supports(musicManager.bundleIdentifier) {
+                            Text("LX Music's own lyrics are used if the Open API is turned on in its settings.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .settingsSearchAnchor(SearchKey.lyrics)
