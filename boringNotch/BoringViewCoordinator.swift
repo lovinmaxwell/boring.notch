@@ -312,6 +312,9 @@ final class BoringViewCoordinator: ObservableObject {
     }
 
      func applyOSDSources() {
+        // Capability discovery performs a same-value brightness write. Refresh
+        // only through the enabled built-in lifecycle; disabling invalidates it.
+        BrightnessManager.shared.invalidateTopology()
         if NotchSpaceManager.shared.notchSpace.windows.isEmpty {
             BetterDisplayManager.shared.stopObserving()
             LunarManager.shared.stopListening()
