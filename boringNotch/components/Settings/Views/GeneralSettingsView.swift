@@ -35,6 +35,7 @@ struct GeneralSettings: View {
                     Text("Show menu bar icon")
                 }
                 .tint(.effectiveAccent)
+                .settingsSearchAnchor(SearchKey.menuBarIcon)
                 Defaults.Toggle(key: .hideDockIcon) {
                     Text("Hide icon in Dock")
                 }
@@ -44,6 +45,7 @@ struct GeneralSettings: View {
                 LaunchAtLogin.Toggle() {
                     Text("Launch at login")
                 }
+                .settingsSearchAnchor(SearchKey.launchAtLogin)
                 Picker("Language", selection: Binding(
                     get: { pendingLanguage ?? appLanguage },
                     set: { pendingLanguage = $0 == appLanguage ? nil : $0 }
@@ -55,6 +57,7 @@ struct GeneralSettings: View {
                         Text(appLanguage.displayName).tag(appLanguage)
                 }
                 }
+                .settingsSearchAnchor(SearchKey.language)
             } header: {
                 Text("App")
             }
@@ -65,6 +68,7 @@ struct GeneralSettings: View {
                         Text(mode.title).tag(mode)
                     }
                 }
+                .settingsSearchAnchor(SearchKey.displayBehavior)
 
                 Picker("Preferred display", selection: $coordinator.preferredScreenUUID) {
                     ForEach(screens, id: \.uuid) { screen in
@@ -78,6 +82,7 @@ struct GeneralSettings: View {
                     }
                 }
                 .disabled(displayMode == .activeDisplay || displayMode == .allDisplays)
+                .settingsSearchAnchor(SearchKey.preferredDisplay)
             } header: {
                 Text("Displays")
             }
@@ -104,6 +109,28 @@ struct GeneralSettings: View {
             }
         } message: { _ in
             Text("Changing the app language requires restarting Boring Notch.")
+        }
+    }
+}
+
+extension GeneralSettings {
+    enum SearchKey: String, SettingsSearchKey {
+        case menuBarIcon
+        case launchAtLogin
+        case language
+        case displayBehavior
+        case preferredDisplay
+
+        static let tab = SettingsTab.general
+
+        var definition: SettingsSearchDefinition<Self> {
+            switch self {
+            case .menuBarIcon: .init("Show menu bar icon", section: "App")
+            case .launchAtLogin: .init("Launch at login", section: "App")
+            case .language: .init("Language", section: "App")
+            case .displayBehavior: .init("Display behavior", section: "Displays")
+            case .preferredDisplay: .init("Preferred display", section: "Displays")
+            }
         }
     }
 }
