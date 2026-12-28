@@ -660,6 +660,9 @@ extension Defaults.Keys {
     static let showLiveLyrics = Key<Bool>("showLiveLyrics", default: false)
     static let showRemainingTime = Key<Bool>("showRemainingTime", default: false)
     static let showMediaSourceAppIcon = Key<Bool>("showMediaSourceAppIcon", default: true)
+    static let enableParallaxTilt = Key<Bool>("enableParallaxTilt", default: false)
+    static let enableFlipAnimation = Key<Bool>("enableFlipAnimation", default: false)
+    static let enableWavySlider = Key<Bool>("enableWavySlider", default: false)
     static let musicControlSlots = Key<[MusicControlButton]>(
         "musicControlSlots",
         default: MusicControlButton.defaultLayout

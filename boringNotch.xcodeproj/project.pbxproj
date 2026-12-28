@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9458F22DF6FA2DFD731D31CC /* WavySlider.swift */; };
+		7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */; };
 		06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */; };
 		DD838587ABDEF2FA898D408E /* BibleVerseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15EF5D0B081040A8C3054ABB /* BibleVerseManager.swift */; };
 		D791D9CF382EC94FDC392D04 /* Lyricsfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A5BDDF9B636A7E4181761E /* Lyricsfile.swift */; };
@@ -288,6 +290,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		9458F22DF6FA2DFD731D31CC /* WavySlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WavySlider.swift; sourceTree = "<group>"; };
+		6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallaxTiltModifier.swift; sourceTree = "<group>"; };
 		80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBarsVisualizer.swift; sourceTree = "<group>"; };
 		15EF5D0B081040A8C3054ABB /* BibleVerseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleVerseManager.swift; sourceTree = "<group>"; };
 		C3A5BDDF9B636A7E4181761E /* Lyricsfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lyricsfile.swift; sourceTree = "<group>"; };
@@ -1179,6 +1183,8 @@
 		B186542E2C6F453B000B926A /* Music */ = {
 			isa = PBXGroup;
 			children = (
+				9458F22DF6FA2DFD731D31CC /* WavySlider.swift */,
+				6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */,
 				80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */,
 				11DB26692EDD0BE3001EA0CF /* ExplicitContentBadge.swift */,
 				B19424082CD0FEFE003E5DC2 /* LottieAnimationView.swift */,
@@ -1408,6 +1414,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */,
+				7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */,
 				06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */,
 				DD838587ABDEF2FA898D408E /* BibleVerseManager.swift in Sources */,
 				D791D9CF382EC94FDC392D04 /* Lyricsfile.swift in Sources */,

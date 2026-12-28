@@ -253,6 +253,27 @@ struct MediaSettingsView: View {
             }
 
             Section {
+                Defaults.Toggle(key: .enableParallaxTilt) {
+                    Text("3D parallax tilt on album art hover")
+                }
+                .settingsSearchAnchor(SearchKey.parallaxTilt)
+                Defaults.Toggle(key: .enableFlipAnimation) {
+                    Text("Flip album art on track change")
+                }
+                .settingsSearchAnchor(SearchKey.flipAnimation)
+                Defaults.Toggle(key: .enableWavySlider) {
+                    Text("Animated wavy progress bar")
+                }
+                .settingsSearchAnchor(SearchKey.wavySlider)
+            } header: {
+                Text("Media effects")
+            } footer: {
+                Text("Opt-in visual effects for the music player.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Defaults.Toggle(key: .coloredSpectrogram) {
                     Text("Colored spectrogram")
                 }
@@ -418,6 +439,9 @@ extension MediaSettingsView {
         case albumArtBlur
         case sourceAppIcon
         case sliderColor
+        case parallaxTilt
+        case flipAnimation
+        case wavySlider
 
         static let tab = SettingsTab.media
 
@@ -442,6 +466,9 @@ extension MediaSettingsView {
             case .albumArtBlur: .init("Enable blur effect behind album art", section: "Player appearance")
             case .sourceAppIcon: .init("Show source app icon on album art", section: "Player appearance")
             case .sliderColor: .init("Slider color", section: "Player appearance")
+            case .parallaxTilt: .init("3D parallax tilt on album art hover", section: "Media effects")
+            case .flipAnimation: .init("Flip album art on track change", section: "Media effects")
+            case .wavySlider: .init("Animated wavy progress bar", section: "Media effects")
             }
         }
     }
