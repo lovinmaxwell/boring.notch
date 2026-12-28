@@ -581,6 +581,7 @@ extension Defaults.Keys {
 
     // MARK: Appearance
     // static let alwaysShowTabs = Key<Bool>("alwaysShowTabs", default: true)
+    static let showBackgroundAppIcons = Key<Bool>("showBackgroundAppIcons", default: false)
     static let showMirror = Key<Bool>("showMirror", default: false)
     static let isMirrored = Key<Bool>("isMirrored", default: true)
     static let mirrorShape = Key<MirrorShapeEnum>("mirrorShape", default: MirrorShapeEnum.rectangle)
