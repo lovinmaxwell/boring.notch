@@ -58,6 +58,13 @@ final class MediaKeyInterceptor {
             return
         }
 
+        // A live tap already implies authorization (revocation tears it down), so
+        // short-circuit before the XPC round trip.
+        if let eventTap, isTapActive {
+            CGEvent.tapEnable(tap: eventTap, enable: true)
+            return
+        }
+
         // Only require Accessibility if any selected source uses the built-in controls
         let needsAccessibility = Defaults[.osdBrightnessSource] == .builtin || Defaults[.osdVolumeSource] == .builtin
         if needsAccessibility {
@@ -75,11 +82,6 @@ final class MediaKeyInterceptor {
         // Re-check after awaiting XPC in case Replace System OSD was turned off while in flight.
         guard !Task.isCancelled, Defaults[.osdReplacement] else {
             stop()
-            return
-        }
-
-        if let eventTap, isTapActive {
-            CGEvent.tapEnable(tap: eventTap, enable: true)
             return
         }
 
