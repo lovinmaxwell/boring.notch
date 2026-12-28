@@ -607,6 +607,8 @@ struct NotchHomeView: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.showCalendar) private var showCalendar
+    @Default(.showRecentShelfItemOnHome) private var showRecentShelfItemOnHome
+    @ObservedObject private var shelfState = ShelfStateViewModel.shared
     let albumArtNamespace: Namespace.ID
     let horizontalMediaGestureFeedback: CGFloat
     @Binding var isHoveringMusicArea: Bool
@@ -637,6 +639,15 @@ struct NotchHomeView: View {
                     .opacity(vm.notchState == .closed ? 0 : 1)
                     .animation(.interactiveSpring(response: 0.32, dampingFraction: 0.76, blendDuration: 0), value: shouldShowCamera)
                 
+            }
+
+            if showRecentShelfItemOnHome, let item = shelfState.mostRecentHomeItem {
+                VStack {
+                    Spacer(minLength: 0)
+                    RecentShelfItemPanel(item: item)
+                        .id(item.id)
+                    Spacer(minLength: 0)
+                }
             }
         }
         .animation(
@@ -681,6 +692,65 @@ struct NotchCalendarView: View {
             .environmentObject(vm)
             .transition(.opacity)
             .blur(radius: vm.notchState == .closed ? 30 : 0)
+    }
+}
+
+/// The newest shelf item beside the player, so it can be dragged out or opened without switching to the shelf tab.
+private struct RecentShelfItemPanel: View {
+    let item: ShelfItem
+    @StateObject private var viewModel: ShelfItemViewModel
+
+    init(item: ShelfItem) {
+        self.item = item
+        _viewModel = StateObject(wrappedValue: ShelfItemViewModel(item: item))
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(nsImage: viewModel.thumbnail ?? viewModel.icon)
+                .resizable().scaledToFit()
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            Text(viewModel.displayName)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .truncationMode(.middle)
+                .multilineTextAlignment(.center)
+                .frame(height: 30, alignment: .top)
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 10)
+        .frame(width: 130)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(
+                    Color.white.opacity(0.16),
+                    style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [8])
+                )
+        )
+        .overlay {
+            ShelfItemInteractionView(
+                item: item,
+                viewModel: viewModel,
+                dragPreview: {
+                    DragPreviewView(
+                        thumbnail: viewModel.thumbnail ?? viewModel.icon,
+                        displayName: viewModel.displayName
+                    )
+                },
+                onPrimaryClick: { event, _ in
+                    if event.clickCount == 2 { ShelfActionService.open(item) }
+                },
+                onContextClick: { _, _ in }
+            )
+        }
+        .task(id: item.id) {
+            await viewModel.loadThumbnail()
+        }
+        .onChange(of: item) { _, newItem in
+            viewModel.update(item: newItem)
+        }
     }
 }
 

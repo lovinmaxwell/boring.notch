@@ -114,7 +114,7 @@ struct ShelfItemInteractionView<DragPreview: View>: NSViewRepresentable {
 
         private func startDragSession(with event: NSEvent) {
             let selectedItems = ShelfSelectionModel.shared.selectedItems(
-                in: ShelfStateViewModel.shared.items
+                in: ShelfStateViewModel.shared.displayItems
             )
             let itemsToDrag = selectedItems.count > 1
                 && selectedItems.contains(where: { $0.id == item.id })

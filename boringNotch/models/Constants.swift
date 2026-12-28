@@ -711,6 +711,10 @@ extension Defaults.Keys {
     static let autoRemoveShelfItems = Key<Bool>("autoRemoveShelfItems", default: false)
     static let expandedDragDetection = Key<Bool>("expandedDragDetection", default: true)
     static let expandedDragDetectionHeight = Key<Double>("expandedDragDetectionHeight", default: Double(openNotchSize.height))
+    /// Security-scoped bookmark of the folder linked to the shelf; nil leaves the shelf unlinked.
+    static let linkedShelfFolderBookmark = Key<Data?>("linkedShelfFolderBookmark", default: nil)
+    static let linkedShelfRecentItemLimit = Key<Int>("linkedShelfRecentItemLimit", default: 4)
+    static let showRecentShelfItemOnHome = Key<Bool>("showRecentShelfItemOnHome", default: false)
     static let reverseShelfOrdering = Key<Bool>("reverseShelfOrdering", default: false)
     /// Shelf tile and context-menu item that summarize PDFs with on-device Apple Intelligence (macOS 26+).
     static let appleIntelligencePDFSummary = Key<Bool>("appleIntelligencePDFSummary", default: false)

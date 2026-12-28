@@ -55,7 +55,7 @@ final class ShelfItemViewModel: ObservableObject {
 
     // MARK: - Drag & Drop helpers
     func dragItemProvider() -> NSItemProvider {
-    let selectedItems = selection.selectedItems(in: ShelfStateViewModel.shared.items)
+    let selectedItems = selection.selectedItems(in: ShelfStateViewModel.shared.displayItems)
         if selectedItems.count > 1 && selectedItems.contains(where: { $0.id == item.id }) {
             return createMultiItemProvider(for: selectedItems)
         }
@@ -112,7 +112,7 @@ final class ShelfItemViewModel: ObservableObject {
     func handleClick(event: NSEvent, view: NSView) {
         let flags = event.modifierFlags
         if flags.contains(.shift) {
-            selection.shiftSelect(to: item, in: ShelfStateViewModel.shared.items)
+            selection.shiftSelect(to: item, in: ShelfStateViewModel.shared.displayItems)
         } else if flags.contains(.command) {
             selection.toggle(item)
         } else if flags.contains(.control) {
@@ -133,7 +133,7 @@ final class ShelfItemViewModel: ObservableObject {
     }
 
     func handleDoubleClick() {
-    let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+    let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
         for it in selected { ShelfActionService.open(it) }
     }
 
@@ -144,7 +144,7 @@ final class ShelfItemViewModel: ObservableObject {
             if case .text(let text) = item.kind {
                 itemsToShare.append(text)
             } else {
-                for item in ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items) {
+                for item in ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems) {
                     switch item.kind {
                     case .file:
                         // Use immediate update for user-initiated share action

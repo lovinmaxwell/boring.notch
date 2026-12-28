@@ -30,7 +30,7 @@ struct ShelfDropWell: View {
     private let spacing: CGFloat = 8
 
     private var displayedItems: [ShelfItem] {
-        let items = Defaults[.reverseShelfOrdering] ? Array(shelfState.items.reversed()) : shelfState.items
+        let items = Defaults[.reverseShelfOrdering] ? Array(shelfState.displayItems.reversed()) : shelfState.displayItems
         guard !showsShelvedItems else { return items }
         guard revealedDuring == appearanceSession else { return [] }
         return items.filter { revealedIDs.contains($0.id) }
@@ -71,13 +71,14 @@ struct ShelfDropWell: View {
                 transaction.animation = animation
             }
             .overlay(alignment: .topTrailing) {
-                if showsShelvedItems && !shelfState.isEmpty {
+                // Clearing removes stored items only; linked folder items stay.
+                if showsShelvedItems && !shelfState.items.isEmpty {
                     clearAllButton(quickLookService: quickLookService)
                         .padding(8)
                         .transition(.scale(scale: 0.8).combined(with: .opacity))
                 }
             }
-            .animation(.smooth(duration: 0.2), value: shelfState.isEmpty)
+            .animation(.smooth(duration: 0.2), value: shelfState.items.isEmpty)
             .onDrop(of: ShelfDropService.supportedContentTypes, isTargeted: $interaction.dragDetectorTargeting) { providers in
                 handleDrop(providers: providers)
             }
@@ -85,6 +86,7 @@ struct ShelfDropWell: View {
                 // The floating panel is created at launch. Validating bookmarks belongs to the notch shelf.
                 guard showsShelvedItems else { return }
                 shelfState.cleanupInvalidItems()
+                shelfState.refreshLinkedItems()
             }
     }
 

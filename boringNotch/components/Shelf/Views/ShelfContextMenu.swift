@@ -73,7 +73,7 @@ static func present(
         menu.addItem(mi)
     }
 
-    let selectedItems = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+    let selectedItems = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
     let selectedFileURLs = selectedItems.compactMap { $0.fileURL }
     let selectedLinkURLs: [URL] = selectedItems.compactMap { itm in
         if case .link(let url) = itm.kind { return url }
@@ -241,8 +241,11 @@ static func present(
         menu.addItem(copyPathItem)
     }
 
-    menu.addItem(NSMenuItem.separator())
-    addMenuItem(title: Strings.remove, contextAction: .remove)
+    // Items mirrored from the linked folder stay until the file leaves that folder.
+    if selectedItems.contains(where: { ShelfStateViewModel.shared.isStoredItem($0) }) {
+        menu.addItem(NSMenuItem.separator())
+        addMenuItem(title: Strings.remove, contextAction: .remove)
+    }
 
     let actionTarget = MenuActionTarget(item: item, view: view, onShare: onShare, onQuickLook: onQuickLook)
 
@@ -332,7 +335,7 @@ private final class MenuActionTarget: NSObject {
         let action = actionRaw.flatMap { ContextMenuAction(rawValue: $0) }
 
         if let appURL = sender.representedObject as? URL {
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
 
             Task {
                     var allSelectedURLs: [URL] = []
@@ -371,7 +374,7 @@ private final class MenuActionTarget: NSObject {
 
         case .quickLook?:
             // Handle all selected items for Quick Look, not just the clicked item
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let urls: [URL] = selected.compactMap { item in
                 if let fileURL = item.fileURL {
                     return fileURL
@@ -386,7 +389,7 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .open?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             for it in selected { ShelfActionService.open(it) }
 
         case .share?:
@@ -398,11 +401,11 @@ private final class MenuActionTarget: NSObject {
             AppleIntelligencePDFSummaryState.shared.summarize(selected.compactMap(\.fileURL))
 
         case .rename?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             if selected.count == 1, let single = selected.first { showRenameDialog(for: single) }
 
         case .showInFinder?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             Task {
                 let urls = await selected.asyncCompactMap { item -> URL? in
                     if case .file = item.kind {
@@ -419,7 +422,7 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .copyPath?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let paths = selected.compactMap { $0.fileURL?.path }
             if !paths.isEmpty {
                 NSPasteboard.general.clearContents()
@@ -427,7 +430,7 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .copy?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let pb = NSPasteboard.general
 
             // Stop accessing previously copied URLs
@@ -460,7 +463,7 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .remove?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             for it in selected { ShelfActionService.remove(it) }
 
         case .removeBackground?:
@@ -473,7 +476,7 @@ private final class MenuActionTarget: NSObject {
             handleCreatePDF()
 
         case .compress?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let fileURLs = selected.compactMap { $0.fileURL }
             guard !fileURLs.isEmpty else { break }
 
@@ -704,7 +707,7 @@ private final class MenuActionTarget: NSObject {
 
     @MainActor
     private func handleRemoveBackground() {
-        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
         let imageURLs = selected.compactMap { $0.fileURL }.filter { ImageProcessingService.shared.isImageFile($0) }
 
         guard let imageURL = imageURLs.first else { return }
@@ -734,7 +737,7 @@ private final class MenuActionTarget: NSObject {
 
     @MainActor
     private func handleCreatePDF() {
-        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
         let imageURLs = selected.compactMap { $0.fileURL }.filter { ImageProcessingService.shared.isImageFile($0) }
 
         guard !imageURLs.isEmpty else { return }
@@ -764,7 +767,7 @@ private final class MenuActionTarget: NSObject {
 
     @MainActor
     private func showConvertImageDialog() {
-        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
         let imageURLs = selected.compactMap { $0.fileURL }.filter { ImageProcessingService.shared.isImageFile($0) }
 
         guard let imageURL = imageURLs.first else { return }
