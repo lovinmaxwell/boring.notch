@@ -240,15 +240,15 @@ class BoringNotchSkyLightWindow: NSPanel {
     /// (createBoringNotchWindow uses BoringNotchSkyLightWindow, not the
     /// separate, unused BoringNotchWindow class) — an earlier fix targeted
     /// that unused class and silently did nothing.
-    var wantsKeyboardFocus = false {
+    var wantsKeyForTextInput = false {
         didSet {
-            guard wantsKeyboardFocus != oldValue else { return }
-            if wantsKeyboardFocus {
+            guard wantsKeyForTextInput != oldValue else { return }
+            if wantsKeyForTextInput {
                 makeKey()
             }
         }
     }
 
-    override var canBecomeKey: Bool { wantsKeyboardFocus }
+    override var canBecomeKey: Bool { wantsKeyForTextInput }
     override var canBecomeMain: Bool { false }
 }

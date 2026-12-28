@@ -303,12 +303,12 @@ private struct ShelfBackgroundInteractionView: NSViewRepresentable {
             if window.isKeyWindow {
                 window.resignKey()
             }
-            window.wantsKeyboardFocus = false
+            window.wantsKeyForTextInput = false
         }
 
         private func requestKeyboardFocus() {
             guard let window = window as? BoringNotchSkyLightWindow else { return }
-            window.wantsKeyboardFocus = true
+            window.wantsKeyForTextInput = true
             if !window.isKeyWindow {
                 window.makeKey()
             }
