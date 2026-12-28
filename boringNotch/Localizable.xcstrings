@@ -23,8 +23,99 @@
             "state" : "translated",
             "value" : ""
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     " (default)" : {
       "localizations" : {
@@ -211,6 +302,12 @@
             "state" : "translated",
             "value" : "「當前播放」喺舊版得呢個選項，啱晒所有媒體 app 用。"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "'Now Playing' was the only option on previous versions and works with all media apps."
+          }
         }
       }
     },
@@ -227,8 +324,93 @@
             "state" : "translated",
             "value" : "(%@)"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(%@)"
+          }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@" : {
       "localizations" : {
@@ -243,8 +425,93 @@
             "state" : "translated",
             "value" : "%@"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@ is only needed when using built-in macOS control sources for OSD replacement. External sources like BetterDisplay or Lunar do not require it. You can enable it later in OSD settings if needed." : {
       "localizations" : {
@@ -757,6 +1024,12 @@
             "state" : "translated",
             "value" : "關於"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "About"
+          }
         }
       }
     },
@@ -883,7 +1156,8 @@
             "value" : "主題色"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Access Denied" : {
       "comment" : "Camera permission placeholder title",
@@ -1000,6 +1274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "訪問被拒絕"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Access Denied"
           }
         }
       }
@@ -1242,6 +1522,12 @@
             "state" : "translated",
             "value" : "添加"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Add"
+          }
         }
       }
     },
@@ -1413,6 +1699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "手動添加"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Add manually"
           }
         }
       }
@@ -1685,6 +1977,12 @@
             "state" : "translated",
             "value" : "全天"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "All-day"
+          }
         }
       }
     },
@@ -1802,6 +2100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "容許存取"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Allow Access"
           }
         }
       }
@@ -2120,6 +2424,12 @@
             "state" : "translated",
             "value" : "永遠顯示分頁"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Always show tabs"
+          }
         }
       }
     },
@@ -2371,6 +2681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外觀"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Appearance"
           }
         }
       }
@@ -2841,6 +3157,12 @@
             "state" : "translated",
             "value" : "自動檢查更新"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatically check for updates"
+          }
         }
       }
     },
@@ -2958,6 +3280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動下載更新"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatically download updates"
           }
         }
       }
@@ -3112,6 +3440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動切換顯示器"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatically switch displays"
           }
         }
       }
@@ -3423,6 +3757,12 @@
             "state" : "translated",
             "value" : "電池"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Battery"
+          }
         }
       }
     },
@@ -3540,6 +3880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "電池資訊"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Battery Information"
           }
         }
       }
@@ -3659,6 +4005,12 @@
             "state" : "translated",
             "value" : "電池設定"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Battery Settings"
+          }
         }
       }
     },
@@ -3776,6 +4128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "電池狀態"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Battery Status"
           }
         }
       }
@@ -4051,6 +4409,24 @@
         "zh-Hant-HK" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Boring Notch"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Boring Notch"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Boring Notch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Boring Notch"
           }
         }
@@ -4547,6 +4923,24 @@
             "state" : "translated",
             "value" : "boring.notch"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "boring.notch"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "boring.notch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "boring.notch"
+          }
         }
       }
     },
@@ -4912,6 +5306,12 @@
             "state" : "translated",
             "value" : "日曆"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calendar"
+          }
         }
       }
     },
@@ -5029,6 +5429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日曆存取被拒絕，請喺系統設定度開啟佢。"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calendar access is denied. Please enable it in System Settings."
           }
         }
       }
@@ -5167,6 +5573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日曆清單"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calendars"
           }
         }
       }
@@ -5428,6 +5840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cancel"
           }
         }
       }
@@ -5745,6 +6163,12 @@
             "state" : "translated",
             "value" : "充電中"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Charging"
+          }
         }
       }
     },
@@ -5950,6 +6374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "充電暫停：桌面模式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Charging on Hold: Desktop Mode"
           }
         }
       }
@@ -6216,6 +6646,12 @@
             "state" : "translated",
             "value" : "檢查更新…"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Check for Updates…"
+          }
         }
       }
     },
@@ -6386,6 +6822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "揀音樂來源"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choose a Music Source"
           }
         }
       }
@@ -7044,6 +7486,12 @@
             "state" : "translated",
             "value" : "圓形"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Circle"
+          }
         }
       }
     },
@@ -7457,6 +7905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉手勢"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Close gesture"
           }
         }
       }
@@ -8164,6 +8618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繼續"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continue"
           }
         }
       }
@@ -9464,6 +9924,12 @@
             "state" : "translated",
             "value" : "自訂高度"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Custom height"
+          }
         }
       }
     },
@@ -9759,6 +10225,12 @@
             "state" : "translated",
             "value" : "在設定中自訂"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Customize in Settings"
+          }
         }
       }
     },
@@ -10013,6 +10485,12 @@
             "state" : "translated",
             "value" : "預設"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Default"
+          }
         }
       }
     },
@@ -10178,6 +10656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "描述"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Description"
           }
         }
       }
@@ -10355,6 +10839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已停用"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Disabled"
           }
         }
       }
@@ -10906,6 +11396,12 @@
             "state" : "translated",
             "value" : "拖放檔案到此處"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drop files here"
+          }
         }
       }
     },
@@ -11186,6 +11682,12 @@
             "state" : "translated",
             "value" : "啟用專輯封面後方模糊效果"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable blur effect behind album art"
+          }
         }
       }
     },
@@ -11303,6 +11805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用單調鏡子"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable boring mirror"
           }
         }
       }
@@ -11478,6 +11986,12 @@
             "state" : "translated",
             "value" : "啟用手勢"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable gestures"
+          }
         }
       }
     },
@@ -11590,6 +12104,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用發光效果"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable glowing effect"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable glowing effect"
           }
         }
       }
@@ -11947,6 +12473,12 @@
             "state" : "translated",
             "value" : "啟用中轉站"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable shelf"
+          }
         }
       }
     },
@@ -12058,6 +12590,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用視窗陰影"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable window shadow"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enable window shadow"
           }
         }
       }
@@ -12228,6 +12772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "享受您的闲暇时光！"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enjoy your free time!"
           }
         }
       }
@@ -12506,6 +13056,18 @@
             "state" : "translated",
             "value" : "擴大懸停區域"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Extend hover area"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Extend hover area"
+          }
         }
       }
     },
@@ -12624,6 +13186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "擴展"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Extensions"
           }
         }
       }
@@ -12851,9 +13419,7 @@
         }
       }
     },
-    "Face mood" : {
-
-    },
+    "Face mood" : {},
     "Finish" : {
       "localizations" : {
         "cs" : {
@@ -12968,6 +13534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Finish"
           }
         }
       }
@@ -13591,6 +14163,12 @@
             "state" : "translated",
             "value" : "通用"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "General"
+          }
         }
       }
     },
@@ -13708,6 +14286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "手勢靈敏度"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gesture sensitivity"
           }
         }
       }
@@ -13879,6 +14463,12 @@
             "state" : "translated",
             "value" : "開始使用"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Get started"
+          }
         }
       }
     },
@@ -13973,8 +14563,39 @@
             "state" : "translated",
             "value" : "GitHub"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "GitHub"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "GitHub"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "GitHub"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "GitHub"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "GitHub"
+          }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "Gradient" : {
       "extractionState" : "stale",
@@ -14091,6 +14712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "漸變"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gradient"
           }
         }
       }
@@ -14560,6 +15187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱藏已完成提醒"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide completed reminders"
           }
         }
       }
@@ -15192,6 +15825,12 @@
             "state" : "translated",
             "value" : "階層式"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hierarchical"
+          }
         }
       }
     },
@@ -15309,6 +15948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "High"
           }
         }
       }
@@ -15818,6 +16463,12 @@
             "state" : "translated",
             "value" : "處理中"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In progress"
+          }
         }
       }
     },
@@ -15937,12 +16588,16 @@
             "state" : "translated",
             "value" : "內聯式"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inline"
+          }
         }
       }
     },
-    "Input" : {
-
-    },
+    "Input" : {},
     "Installed extensions" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -16058,6 +16713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安裝擴充功能"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installed extensions"
           }
         }
       }
@@ -17078,6 +17739,12 @@
             "state" : "translated",
             "value" : "低"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Low"
+          }
         }
       }
     },
@@ -17195,6 +17862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "低功耗模式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Low Power Mode"
           }
         }
       }
@@ -17411,6 +18084,12 @@
             "state" : "translated",
             "value" : "由不那麼無聊的 not.people 團隊用 🫶🏻 製作"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Made with 🫶🏻 by not so boring not.people"
+          }
         }
       }
     },
@@ -17529,6 +18208,12 @@
             "state" : "translated",
             "value" : "標記為完成"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mark as complete"
+          }
         }
       }
     },
@@ -17646,6 +18331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "標記為未完成"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mark as incomplete"
           }
         }
       }
@@ -18250,6 +18941,12 @@
             "state" : "translated",
             "value" : "媒體"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Media"
+          }
         }
       }
     },
@@ -18367,6 +19064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "媒體控制項"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Media controls"
           }
         }
       }
@@ -18486,6 +19189,12 @@
             "state" : "translated",
             "value" : "媒體閒置超時"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Media inactivity timeout"
+          }
         }
       }
     },
@@ -18603,6 +19312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "媒體播放即時活動"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Media playback live activity"
           }
         }
       }
@@ -18722,6 +19437,12 @@
             "state" : "translated",
             "value" : "媒體來源"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Media Source"
+          }
         }
       }
     },
@@ -18839,6 +19560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medium"
           }
         }
       }
@@ -19052,6 +19779,12 @@
             "state" : "translated",
             "value" : "麥克風 %@"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mic %@"
+          }
         }
       }
     },
@@ -19171,6 +19904,12 @@
             "state" : "translated",
             "value" : "鏡子"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mirror"
+          }
         }
       }
     },
@@ -19289,6 +20028,12 @@
             "state" : "translated",
             "value" : "音樂來源"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Music Source"
+          }
         }
       }
     },
@@ -19406,6 +20151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "靜音"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "muted"
           }
         }
       }
@@ -19632,6 +20383,12 @@
             "state" : "translated",
             "value" : "名稱"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Name"
+          }
         }
       }
     },
@@ -19749,6 +20506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "永不隱藏"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Never hide"
           }
         }
       }
@@ -20257,6 +21020,18 @@
             "state" : "translated",
             "value" : "無事件"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No events"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No events"
+          }
         }
       }
     },
@@ -20395,6 +21170,12 @@
             "state" : "translated",
             "value" : "今日無事件"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No events today"
+          }
         }
       }
     },
@@ -20404,9 +21185,7 @@
     "No results for “%@”" : {
       "comment" : "Shown under “No Results” in the settings sidebar. The placeholder is the text the user searched for."
     },
-    "No Input Devices Available" : {
-
-    },
+    "No Input Devices Available" : {},
     "Normalize gesture direction" : {
       "localizations" : {
         "de" : {
@@ -20703,6 +21482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫不"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Not Now"
           }
         }
       }
@@ -21848,6 +22633,12 @@
             "state" : "translated",
             "value" : "開啟日曆設定"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Calendar Settings"
+          }
         }
       }
     },
@@ -22107,6 +22898,18 @@
             "state" : "translated",
             "value" : "懸停時開啟劉海"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open notch on hover"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open notch on hover"
+          }
         }
       }
     },
@@ -22224,6 +23027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟提醒事項設定"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Reminder Settings"
           }
         }
       }
@@ -22389,6 +23198,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有項目時預設開中轉站"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open shelf by default if items are present"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open shelf by default if items are present"
           }
         }
       }
@@ -23645,6 +24466,12 @@
             "state" : "translated",
             "value" : "已插入"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plugged In"
+          }
         }
       }
     },
@@ -24399,6 +25226,12 @@
             "state" : "translated",
             "value" : "退出"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quit"
+          }
         }
       }
     },
@@ -24516,6 +25349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退出程式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quit app"
           }
         }
       }
@@ -24751,6 +25590,12 @@
             "state" : "translated",
             "value" : "版本名稱"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Release name"
+          }
         }
       }
     },
@@ -24868,6 +25713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記住上一個標籤頁"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remember last tab"
           }
         }
       }
@@ -24987,6 +25838,12 @@
             "state" : "translated",
             "value" : "提醒事項存取被拒絕，請喺系統設定啟用佢。"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reminder access is denied. Please enable it in System Settings."
+          }
         }
       }
     },
@@ -25104,6 +25961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒事項"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reminders"
           }
         }
       }
@@ -26232,6 +27095,12 @@
             "state" : "translated",
             "value" : "重啟 Boring Notch"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restart Boring Notch"
+          }
         }
       }
     },
@@ -26475,9 +27344,7 @@
         }
       }
     },
-    "Search" : {
-
-    },
+    "Search" : {},
     "Select Files for %@" : {
       "localizations" : {
         "fr" : {
@@ -26620,6 +27487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇音樂源或稍後喺設定更改。"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Select the music source you want to use. You can change this later in the app settings."
           }
         }
       }
@@ -26814,6 +27687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Settings"
           }
         }
       }
@@ -27058,6 +27937,12 @@
             "state" : "translated",
             "value" : "文件中轉站"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shelf"
+          }
         }
       }
     },
@@ -27175,6 +28060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快捷方式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shortcuts"
           }
         }
       }
@@ -27294,6 +28185,12 @@
             "state" : "translated",
             "value" : "顯示電量"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show battery indicator"
+          }
         }
       }
     },
@@ -27412,6 +28309,12 @@
             "state" : "translated",
             "value" : "顯示電量百分比"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show battery percentage"
+          }
         }
       }
     },
@@ -27529,6 +28432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示日曆"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show calendar"
           }
         }
       }
@@ -28051,9 +28960,7 @@
         }
       }
     },
-    "Show microphone mute button" : {
-
-    },
+    "Show microphone mute button" : {},
     "Show music live activity" : {
       "localizations" : {
         "de" : {
@@ -28166,9 +29073,7 @@
         }
       }
     },
-    "Show mute indicator when closed" : {
-
-    },
+    "Show mute indicator when closed" : {},
     "Show next queued notification" : {
       "comment" : "A button that displays a label with the number of queued notifications and opens the next queued notification.",
       "localizations" : {
@@ -28488,6 +29393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "喺所有顯示器顯示劉海"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show on all displays"
           }
         }
       }
@@ -29031,6 +29942,12 @@
             "state" : "translated",
             "value" : "顯示電源狀態圖示"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show power status icons"
+          }
         }
       }
     },
@@ -29148,6 +30065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示電源狀態通知"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show power status notifications"
           }
         }
       }
@@ -29781,6 +30704,12 @@
             "state" : "translated",
             "value" : "音樂進度條顏色"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Slider color"
+          }
         }
       }
     },
@@ -29945,6 +30874,12 @@
             "state" : "translated",
             "value" : "喺劉海下短暫預覽歌曲資訊。"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sneak Peek shows the media title and artist under the notch for a few seconds."
+          }
         }
       }
     },
@@ -30062,6 +30997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "短暫預覽樣式"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sneak Peek Style"
           }
         }
       }
@@ -30181,12 +31122,16 @@
             "state" : "translated",
             "value" : "軟件更新"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Software updates"
+          }
         }
       }
     },
-    "Sound Settings…" : {
-
-    },
+    "Sound Settings…" : {},
     "Speed" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -30302,6 +31247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "速度"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Speed"
           }
         }
       }
@@ -30432,6 +31383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "方形"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Square"
           }
         }
       }
@@ -31220,9 +32177,7 @@
         }
       }
     },
-    "Toggle Microphone:" : {
-
-    },
+    "Toggle Microphone:" : {},
     "Toggle Notch Open:" : {
       "localizations" : {
         "cs" : {
@@ -31337,6 +32292,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切換劉海："
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toggle Notch Open:"
           }
         }
       }
@@ -31456,6 +32417,12 @@
             "state" : "translated",
             "value" : "觸發預覽："
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toggle Sneak Peek:"
+          }
         }
       }
     },
@@ -31573,6 +32540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鼠標懸停在劉海上時，雙指上滑關閉劉海，下滑開啟劉海"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled"
           }
         }
       }
@@ -31693,6 +32666,12 @@
             "state" : "translated",
             "value" : "卸載"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uninstall"
+          }
         }
       }
     },
@@ -31810,6 +32789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消靜音"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "unmuted"
           }
         }
       }
@@ -32104,6 +33089,12 @@
             "state" : "translated",
             "value" : "升級至 Pro"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Upgrade to Pro"
+          }
         }
       }
     },
@@ -32203,6 +33194,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用強調色"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Use accent color"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use accent color"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Use accent color"
           }
         }
       }
@@ -33052,6 +34061,12 @@
             "state" : "translated",
             "value" : "版本"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Version"
+          }
         }
       }
     },
@@ -33169,6 +34184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本資訊"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Version info"
           }
         }
       }
@@ -33788,6 +34809,12 @@
             "state" : "translated",
             "value" : "歡迎"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Welcome"
+          }
         }
       }
     },
@@ -34088,6 +35115,18 @@
             "state" : "translated",
             "value" : "如果想進一步調整內容，您可以隨時訪問設置。"
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "You can now enjoy the app. If you want to tweak things further, you can always visit the settings."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
         }
       }
     },
@@ -34205,6 +35244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一切都準備好了！"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "You're All Set!"
           }
         }
       }
@@ -34533,9 +35578,121 @@
             "state" : "translated",
             "value" : "YouTube 音樂需要安裝此第三方應用程式: "
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "YouTube Music requires this third-party app to be installed: "
+          }
         }
       }
-    }
+    },
+    "Active - No Recording" : {},
+    "Detection Status" : {},
+    "Recording Detected" : {},
+    "Screen Recording Detection" : {},
+    "Show cool face animation while inactivity" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Montrer une animation cool de visage pendant l'inactivité"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show cool face animation while inactivity"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不活动时显示动画"
+          }
+        }
+      }
+    },
+    "Uses event-driven private APIs for real-time screen recording detection." : {}
   },
   "version" : "1.1"
 }

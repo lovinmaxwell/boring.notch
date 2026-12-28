@@ -475,6 +475,8 @@ extension Defaults.Keys {
     static let followActiveDisplay = Key<Bool>("followActiveDisplay", default: false)
     static let releaseName = Key<String>("releaseName", default: "Dapper Crab 🎩🦀")
     static let updateChannel = Key<UpdateChannel>("updateChannel", default: UpdateChannel.bundled)
+    static let enableScreenRecordingDetection = Key<Bool>("enableScreenRecordingDetection", default: true)
+    static let showRecordingIndicator = Key<Bool>("showRecordingIndicator", default: true)
 
     // MARK: Behavior
     static let minimumHoverDuration = Key<TimeInterval>("minimumHoverDuration", default: 0.3)

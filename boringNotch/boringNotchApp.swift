@@ -149,6 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var closeNotchTask: Task<Void, Never>?
     private lazy var windowManager = NotchWindowManager(camera: camera)
     private var onboardingWindowController: NSWindowController?
+    private var cancellables = Set<AnyCancellable>()
     private var screenLockedObserver: Any?
     private var screenUnlockedObserver: Any?
     private var observers: [Any] = []
@@ -203,6 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         LunarManager.shared.stopListening()
         LunarManager.shared.configureLunarOSD(hide: false)
         XPCHelperClient.shared.shutdown()
+        ScreenRecordingManager.shared.stopMonitoring()
 
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers.removeAll()
@@ -227,6 +229,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SettingsWindowController.shared.setCamera(camera)
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()
+
+        if Defaults[.enableScreenRecordingDetection] {
+            ScreenRecordingManager.shared.startMonitoring()
+        }
+
+        Defaults.publisher(.enableScreenRecordingDetection, options: []).sink { _ in
+            if Defaults[.enableScreenRecordingDetection] {
+                ScreenRecordingManager.shared.startMonitoring()
+            } else {
+                ScreenRecordingManager.shared.stopMonitoring()
+            }
+        }.store(in: &cancellables)
 
         NotificationCenter.default.addObserver(
             self,

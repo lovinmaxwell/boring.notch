@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */; };
 		41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */; };
 		51CC12E7C13AC7EEE6B5D5D7 /* NetworkActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */; };
 		A0D104A10000000000000001 /* AudioProcessObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D104A20000000000000002 /* AudioProcessObserver.swift */; };
@@ -199,6 +200,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRecordingManager.swift; sourceTree = "<group>"; };
 		C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusViewModel.swift; sourceTree = "<group>"; };
 		1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkActivityManager.swift; sourceTree = "<group>"; };
 		A0D104A20000000000000002 /* AudioProcessObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioProcessObserver.swift; sourceTree = "<group>"; };
@@ -617,6 +619,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */,
 				1659BE8BBFBFAB434F86F8C7 /* NetworkActivityManager.swift */,
 				1A45B49F2FB21CA20061EA48 /* CapsLockManager.swift */,
 				11DB26652EDD0BE1001EA0CF /* LyricsService.swift */,
@@ -1028,6 +1031,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */,
 				41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */,
 				51CC12E7C13AC7EEE6B5D5D7 /* NetworkActivityManager.swift in Sources */,
 				115C12EC2ED3D003009754CA /* OpenNotchOSD.swift in Sources */,

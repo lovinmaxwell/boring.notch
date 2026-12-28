@@ -21,6 +21,8 @@ struct ContentView: View {
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var networkModel = NetworkStatusViewModel.shared
+    @ObservedObject var recordingManager = ScreenRecordingManager.shared
+
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var capsLockManager = CapsLockManager.shared
@@ -641,6 +643,8 @@ struct ContentView: View {
                                       .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.18 : 1.0)
                               }
                           }
+                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .recording) && vm.notchState == .closed && (recordingManager.isRecording || !recordingManager.isRecorderIdle) && Defaults[.enableScreenRecordingDetection] && !vm.hideOnClosed {
+                          RecordingLiveActivity()
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed && !isNotchNarrow {
                           BoringFaceAnimation()
                        } else if showsHeader {

@@ -22,6 +22,8 @@ struct GeneralSettings: View {
 
     @Default(.displayMode) var displayMode
     @Default(.hideDockIcon) var hideDockIcon
+    @ObservedObject var recordingManager = ScreenRecordingManager.shared
+    @Default(.enableScreenRecordingDetection) var enableScreenRecordingDetection
 
     private let appLanguages = AppLanguage.allCases
 
@@ -85,6 +87,35 @@ struct GeneralSettings: View {
                 .settingsSearchAnchor(SearchKey.preferredDisplay)
             } header: {
                 Text("Displays")
+            }
+
+            Section {
+                Defaults.Toggle("Enable Screen Recording Detection", key: .enableScreenRecordingDetection)
+                Defaults.Toggle("Show Recording Indicator", key: .showRecordingIndicator)
+                    .disabled(!enableScreenRecordingDetection)
+
+                if recordingManager.isMonitoring {
+                    HStack {
+                        Text("Detection Status")
+                        Spacer()
+                        if recordingManager.isRecording {
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(Color.red)
+                                    .frame(width: 8, height: 8)
+                                Text("Recording Detected")
+                                    .foregroundColor(.red)
+                            }
+                        } else {
+                            Text("Active - No Recording")
+                                .foregroundColor(.green)
+                        }
+                    }
+                }
+            } header: {
+                Text("Screen Recording Detection")
+            } footer: {
+                Text("Uses event-driven private APIs for real-time screen recording detection.")
             }
         }
         .toolbar {

@@ -19,6 +19,7 @@ enum SneakContentType {
     case battery
     case network
     case download
+    case recording // Added recording type 
 }
 
 struct SneakPeekState {

@@ -63,6 +63,9 @@ struct BoringHeader: View {
                             .frame(width: 24, height: 24, alignment: .center)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                         }
+                        if Defaults[.enableScreenRecordingDetection] && Defaults[.showRecordingIndicator] {
+                            RecordingIndicator()
+                        }
                         if Defaults[.showMirror] && coordinator.currentView == .home {
                             Button(action: {
                                 vm.toggleCameraPreview()
