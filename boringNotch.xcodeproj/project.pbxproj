@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6A8AF1C81FF4C1415ADCBC4F /* PomodoroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5012AADEC8FBDC79B257A4 /* PomodoroView.swift */; };
 		B35F18247FA5880E5FCE8357 /* PomodoroManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF97A2447F350AB599CED8B /* PomodoroManager.swift */; };
 		EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */; };
 		41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */; };
@@ -201,6 +202,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		CD5012AADEC8FBDC79B257A4 /* PomodoroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroView.swift; sourceTree = "<group>"; };
 		FAF97A2447F350AB599CED8B /* PomodoroManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroManager.swift; sourceTree = "<group>"; };
 		2BF4CB6BB5C67D8EB6C50B93 /* ScreenRecordingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRecordingManager.swift; sourceTree = "<group>"; };
 		C7B50EA8F51EC831C9988FB5 /* NetworkStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusViewModel.swift; sourceTree = "<group>"; };
@@ -403,6 +405,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		1B5DB9732C71DE6BC78600ED /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+				CD5012AADEC8FBDC79B257A4 /* PomodoroView.swift */,
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
 		1113ABB82E80E27000EC13B2 /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -601,6 +611,7 @@
 		1471639B2C5D362F0068B555 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				1B5DB9732C71DE6BC78600ED /* Pomodoro */,
 				11985BDF2F37A3C800F81585 /* OSD */,
 				B141C23B2CA5F50900AC8CC8 /* Onboarding */,
 				14C08BB72C8DE49E000F8AA0 /* Calendar */,
@@ -1034,6 +1045,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A8AF1C81FF4C1415ADCBC4F /* PomodoroView.swift in Sources */,
 				B35F18247FA5880E5FCE8357 /* PomodoroManager.swift in Sources */,
 				EE26AA5792DAEC380ED1A76E /* ScreenRecordingManager.swift in Sources */,
 				41204E6ABFFF526852699377 /* NetworkStatusViewModel.swift in Sources */,

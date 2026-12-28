@@ -135,7 +135,7 @@ struct PomodoroLiveActivity: View {
 
             Rectangle()
                 .fill(.black)
-                .frame(width: vm.closedNotchSize.width - 4 + 2 * liveActivityEdgeMargin)
+                .frame(width: vm.closedNotchSize.width - 4 + 2 * MusicLiveActivityMargin(Defaults[.musicLiveActivityMargin]).inner)
 
             Group {
                 if isAnnouncing {

@@ -324,7 +324,7 @@ struct ContentView: View {
                     chinWidth += 2 * inlineMusicPeekLabelWidth
                 }
             case .pomodoro:
-                chinWidth += 2 * PomodoroLiveActivity.sideWidth + 20 + 2 * liveActivityEdgeMargin
+                chinWidth += 2 * PomodoroLiveActivity.sideWidth + 20 + 2 * musicMargin.inner
             }
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
