@@ -94,13 +94,18 @@ final class ShelfStateViewModel: ObservableObject {
         items = merged
     }
 
-    func remove(_ item: ShelfItem) {
+    /// - Parameter keepingStoredData: leave the item's temporary file on disk for now. Used after
+    ///   a drag, where the receiving app may read the file long after the drag ends; the orphan
+    ///   cleanup at the next launch deletes it.
+    func remove(_ item: ShelfItem, keepingStoredData: Bool = false) {
         // Linked folder items are the user's files; they leave the shelf only by leaving the folder.
         guard isStoredItem(item) else { return }
         if let url = item.fileURL {
             Task { await ThumbnailService.shared.clearCache(for: url) }
         }
-        item.cleanupStoredData()
+        if !keepingStoredData {
+            item.cleanupStoredData()
+        }
         items.removeAll { $0.id == item.id }
     }
 
