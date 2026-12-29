@@ -6,6 +6,7 @@
 //
 
 
+import Combine
 import Defaults
 import Foundation
 import SwiftUI
@@ -14,12 +15,14 @@ import SwiftUI
 final class TodoStore: ObservableObject {
     static let shared = TodoStore()
 
+    /// Every item, archived ones included, in stored order (newest first).
     @Published private(set) var todos: [Todo] = []
 
     private let fileURL: URL
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
-    private var pendingRemovals: [UUID: Task<Void, Never>] = [:]
+    private var archiveTask: Task<Void, Never>?
+    private var cancellables = Set<AnyCancellable>()
 
     private init() {
         let fm = FileManager.default
@@ -32,12 +35,22 @@ final class TodoStore: ObservableObject {
         encoder.outputFormatting = [.prettyPrinted]
 
         load()
+
+        Defaults.publisher(.todosArchiveDelay, options: [])
+            .sink { [weak self] _ in Task { @MainActor in self?.archiveDueItems() } }
+            .store(in: &cancellables)
     }
+
+    /// The list shown in the notch: not archived, favourites first.
+    var visible: [Todo] { TodoRules.visible(todos) }
+
+    var archived: [Todo] { TodoRules.archived(todos) }
 
     func load() {
         guard let data = try? Data(contentsOf: fileURL),
               let saved = try? decoder.decode([Todo].self, from: data) else { return }
         todos = saved
+        archiveDueItems()
     }
 
     func save() {
@@ -45,61 +58,92 @@ final class TodoStore: ObservableObject {
         try? data.write(to: fileURL, options: .atomic)
     }
 
-    func add(_ title: String) {
+    func add(_ title: String, dueDate: Date? = nil) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        todos.insert(Todo(title: trimmed), at: 0)
+        todos.insert(Todo(title: trimmed, dueDate: dueDate.map { Calendar.current.startOfDay(for: $0) }), at: 0)
         save()
     }
 
     func toggle(_ todo: Todo) {
-        guard let index = todos.firstIndex(where: { $0.id == todo.id }) else { return }
-        todos[index].completed.toggle()
-        save()
-
-        if todos[index].completed {
-            scheduleRemoval(for: todo.id)
-        } else {
-            cancelScheduledRemoval(for: todo.id)
+        update(todo) { item in
+            item.completed.toggle()
+            item.completedAt = item.completed ? Date() : nil
         }
+        archiveDueItems()
     }
 
     func edit(_ todo: Todo, title: String) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let index = todos.firstIndex(where: { $0.id == todo.id }) else { return }
-        todos[index].title = trimmed
-        save()
+        guard !trimmed.isEmpty else { return }
+        update(todo) { $0.title = trimmed }
+    }
+
+    func toggleFavorite(_ todo: Todo) {
+        withAnimation(.smooth(duration: 0.25)) {
+            update(todo) { $0.isFavorite.toggle() }
+        }
+    }
+
+    /// Sets or clears the due day (stored as the start of that local day).
+    func setDueDate(_ date: Date?, for todo: Todo) {
+        update(todo) { $0.dueDate = date.map { Calendar.current.startOfDay(for: $0) } }
     }
 
     func delete(_ todo: Todo) {
-        cancelScheduledRemoval(for: todo.id)
         todos.removeAll { $0.id == todo.id }
         save()
+        scheduleArchiveCheck()
     }
 
-    // MARK: - Auto-remove completed todos
-
-    private func scheduleRemoval(for id: UUID) {
-        pendingRemovals[id]?.cancel()
-        let delaySeconds = Defaults[.todosAutoRemoveDelay]
-        pendingRemovals[id] = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delaySeconds))
-            guard !Task.isCancelled else { return }
-            self?.removeIfStillCompleted(id)
+    /// Moves an archived item back to the list, unchecked.
+    func restore(_ todo: Todo) {
+        update(todo) { item in
+            item.archivedAt = nil
+            item.completed = false
+            item.completedAt = nil
         }
     }
 
-    private func cancelScheduledRemoval(for id: UUID) {
-        pendingRemovals[id]?.cancel()
-        pendingRemovals[id] = nil
-    }
-
-    private func removeIfStillCompleted(_ id: UUID) {
-        pendingRemovals[id] = nil
-        guard let index = todos.firstIndex(where: { $0.id == id }), todos[index].completed else { return }
-        withAnimation(.easeOut(duration: 0.25)) {
-            todos.remove(at: index)
-        }
+    func clearArchive() {
+        todos.removeAll(where: \.isArchived)
         save()
     }
+
+    private func update(_ todo: Todo, _ change: (inout Todo) -> Void) {
+        guard let index = todos.firstIndex(where: { $0.id == todo.id }) else { return }
+        change(&todos[index])
+        save()
+    }
+
+    // MARK: - Automatic archive
+
+    private func archiveDueItems() {
+        let delay = Defaults[.todosArchiveDelay]
+        let updated = TodoRules.archiving(todos, now: Date(), delay: delay)
+        if updated != todos {
+            withAnimation(.easeOut(duration: 0.25)) { todos = updated }
+            save()
+        }
+        scheduleArchiveCheck()
+    }
+
+    /// Sleeps until the next item is due for the archive, so nothing polls while idle.
+    private func scheduleArchiveCheck() {
+        archiveTask?.cancel()
+        guard let next = TodoRules.nextArchiveDate(in: todos, delay: Defaults[.todosArchiveDelay]) else { return }
+        archiveTask = Task { [weak self] in
+            let wait = max(1, next.timeIntervalSinceNow)
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            self?.archiveDueItems()
+        }
+    }
+}
+
+extension TodoArchiveDelay: Defaults.Serializable {}
+
+extension Defaults.Keys {
+    /// When checked-off to-dos move to the archive.
+    static let todosArchiveDelay = Key<TodoArchiveDelay>("todosArchiveDelay", default: .oneDay)
 }
