@@ -31,8 +31,7 @@ final class YouTubeMusicPWAController: MediaControllerProtocol {
         $playbackState.eraseToAnyPublisher()
     }
 
-    var supportsVolumeControl: Bool { true }
-    var supportsFavorite: Bool { true }
+    var channelPolicy: MediaChannelPolicy { .allSupported }
 
     private let server: BrowserBridgeServer
     private let liveness: BrowserBridgeLiveness

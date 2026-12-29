@@ -15,6 +15,8 @@ struct PomodoroSettingsView: View {
     @Default(.pomodoroSessionsBeforeLongBreak) var sessionsBeforeLongBreak
     @Default(.pomodoroBlockApps) var blockApps
     @Default(.pomodoroBlockedApps) var blockedApps
+    @Default(.pomodoroShowStats) var showStats
+    @ObservedObject private var pomodoro = PomodoroManager.shared
 
     var body: some View {
         Form {
@@ -69,7 +71,58 @@ struct PomodoroSettingsView: View {
             }
             .disabled(!enablePomodoro)
             blockAppsSection
+            Section {
+                Defaults.Toggle(key: .pomodoroAmbientSounds) {
+                    Text("Show focus sounds")
+                }
+                .settingsSearchAnchor(SearchKey.focusSounds)
+            } header: {
+                Text("Focus sounds")
+            } footer: {
+                Text(
+                    "Adds a row of soundscapes (noise, rain, ocean and binaural beats) to the Timer tab. They are generated on this Mac and need no network access.",
+                    comment: "Footer explaining the focus sounds option."
+                )
+                .foregroundStyle(.secondary)
+                .font(.caption)
+            }
+            .disabled(!enablePomodoro)
+            Section {
+                Defaults.Toggle(key: .pomodoroShowStats) {
+                    Text("Track focus statistics")
+                }
+                .settingsSearchAnchor(SearchKey.statistics)
+                if showStats {
+                    HStack {
+                        statTile(
+                            title: String(localized: "Today"),
+                            total: pomodoro.today
+                        )
+                        Divider().frame(height: 32)
+                        statTile(
+                            title: String(localized: "Last 7 days"),
+                            total: pomodoro.weekTotal
+                        )
+                    }
+                    Button(role: .destructive) {
+                        pomodoro.resetStats()
+                    } label: {
+                        Text("Reset statistics")
+                    }
+                }
+            } header: {
+                Text("Statistics")
+            } footer: {
+                Text(
+                    "Records completed focus sessions on this Mac and shows today's focus time on the Timer tab.",
+                    comment: "Footer explaining focus statistics."
+                )
+                .foregroundStyle(.secondary)
+                .font(.caption)
+            }
+            .disabled(!enablePomodoro)
         }
+        .onAppear { pomodoro.refreshStats() }
         .accentColor(.effectiveAccent)
         .navigationTitle("Timer")
     }
@@ -154,6 +207,17 @@ struct PomodoroSettingsView: View {
         }
         return FileManager.default.displayName(atPath: url.path)
     }
+
+    private func statTile(title: String, total: PomodoroDayStat) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(PomodoroView.focusTimeString(total.focusSeconds)).font(.title3).fontWeight(.semibold)
+            Text("\(total.sessions) sessions", comment: "Number of completed focus sessions.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }
 
 extension PomodoroSettingsView {
@@ -163,6 +227,8 @@ extension PomodoroSettingsView {
         case durations
         case autoStart
         case blockApps
+        case focusSounds
+        case statistics
 
         static let tab = SettingsTab.timer
 
@@ -173,6 +239,8 @@ extension PomodoroSettingsView {
             case .durations: .init("Focus duration", section: "Durations")
             case .autoStart: .init("Automatically start the next phase", section: "Behavior")
             case .blockApps: .init("Hide distracting apps during focus sessions", section: "Distracting apps")
+            case .focusSounds: .init("Show focus sounds", section: "Focus sounds")
+            case .statistics: .init("Track focus statistics", section: "Statistics")
             }
         }
     }

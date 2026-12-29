@@ -40,6 +40,12 @@ enum PomodoroPhase: String {
     }
 }
 
+/// Focus totals for one local day, persisted in `Defaults[.pomodoroStats]`.
+struct PomodoroDayStat: Codable, Equatable, Defaults.Serializable {
+    var sessions: Int
+    var focusSeconds: Double
+}
+
 @MainActor
 final class PomodoroManager: ObservableObject {
     static let shared = PomodoroManager()
@@ -49,6 +55,8 @@ final class PomodoroManager: ObservableObject {
     @Published private(set) var remaining: TimeInterval
     /// Focus sessions completed in the current cycle (resets after a long break).
     @Published private(set) var completedFocusSessions = 0
+    /// Today's completed focus sessions and focus time (only recorded while statistics are on).
+    @Published private(set) var today = PomodoroDayStat(sessions: 0, focusSeconds: 0)
 
     private var endDate: Date?
     private var ticker: Task<Void, Never>?
@@ -56,6 +64,7 @@ final class PomodoroManager: ObservableObject {
 
     private init() {
         remaining = Self.duration(for: .focus)
+        refreshStats()
 
         // Keep an idle timer in sync with duration changes made in Settings.
         Defaults.publisher(keys: .pomodoroFocusMinutes, .pomodoroShortBreakMinutes, .pomodoroLongBreakMinutes, options: [])
@@ -177,6 +186,7 @@ final class PomodoroManager: ObservableObject {
     private func finishPhase() {
         let finished = phase
         stopTicker()
+        if finished == .focus { recordCompletedFocus() }
         moveToPhase(nextPhase(countingCompletion: true))
         announce(finished: finished)
         if Defaults[.pomodoroAutoStartNext] {
@@ -203,6 +213,77 @@ final class PomodoroManager: ObservableObject {
             phase = newPhase
             remaining = Self.duration(for: newPhase)
         }
+    }
+
+    // MARK: - Statistics
+
+    /// Days of history kept; older entries are dropped on the next write.
+    static let statsRetentionDays = 28
+
+    static func dayKey(for date: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// Adds one completed focus session to `date`'s entry and prunes entries
+    /// older than `statsRetentionDays`.
+    static func recording(
+        focusSeconds: Double,
+        on date: Date,
+        in stats: [String: PomodoroDayStat],
+        calendar: Calendar = .current
+    ) -> [String: PomodoroDayStat] {
+        var stats = stats
+        let key = dayKey(for: date, calendar: calendar)
+        var day = stats[key] ?? PomodoroDayStat(sessions: 0, focusSeconds: 0)
+        day.sessions += 1
+        day.focusSeconds += focusSeconds
+        stats[key] = day
+        if let cutoff = calendar.date(byAdding: .day, value: -statsRetentionDays, to: date) {
+            let cutoffKey = dayKey(for: cutoff, calendar: calendar)
+            // Zero-padded keys sort chronologically.
+            stats = stats.filter { $0.key > cutoffKey }
+        }
+        return stats
+    }
+
+    /// Sums the `days` local days ending with `date` (inclusive).
+    static func total(
+        days: Int,
+        endingAt date: Date,
+        in stats: [String: PomodoroDayStat],
+        calendar: Calendar = .current
+    ) -> PomodoroDayStat {
+        (0..<max(0, days)).reduce(into: PomodoroDayStat(sessions: 0, focusSeconds: 0)) { sum, offset in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: date),
+                  let stat = stats[dayKey(for: day, calendar: calendar)] else { return }
+            sum.sessions += stat.sessions
+            sum.focusSeconds += stat.focusSeconds
+        }
+    }
+
+    var weekTotal: PomodoroDayStat {
+        Self.total(days: 7, endingAt: Date(), in: Defaults[.pomodoroStats])
+    }
+
+    /// Re-reads today's totals (call when the day may have rolled over).
+    func refreshStats() {
+        today = Self.total(days: 1, endingAt: Date(), in: Defaults[.pomodoroStats])
+    }
+
+    func resetStats() {
+        Defaults[.pomodoroStats] = [:]
+        refreshStats()
+    }
+
+    private func recordCompletedFocus() {
+        guard Defaults[.pomodoroShowStats] else { return }
+        Defaults[.pomodoroStats] = Self.recording(
+            focusSeconds: Self.duration(for: .focus),
+            on: Date(),
+            in: Defaults[.pomodoroStats]
+        )
+        refreshStats()
     }
 
     private func announce(finished: PomodoroPhase) {

@@ -207,7 +207,7 @@ final class ExtensionManager: ObservableObject {
             "timestamp": Date().timeIntervalSince1970, "rate": music.playbackRate,
             "playing": music.isPlaying, "idle": music.isPlayerIdle,
             "artwork": artwork ?? "", "favorite": music.isFavoriteTrack,
-            "canFavorite": music.canFavoriteTrack
+            "canFavorite": music.channelPolicy.favorite == .supported
         ]
         for (id, runtime) in consumers {
             var extensionSnapshot = snapshot

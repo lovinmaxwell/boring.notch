@@ -7,11 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		64A8DEF12A0FF3A965DE30E4 /* PWA in Sources */ = {isa = PBXBuildFile; fileRef = 225B0B45F6FD265FA563DFCA /* PWA */; };
-		74D8333D196201B262908399 /* YouTube in Sources */ = {isa = PBXBuildFile; fileRef = 1ADA785F254D4A0D33484B82 /* YouTube */; };
+		F326280C7658CB0C61856F45 /* YouTubeMusicPWAController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB8D4C20717E91205CCCD48 /* YouTubeMusicPWAController.swift */; };
+		7FE9A5E1CD70369F7A8A1EBA /* BrowserBridgeWebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05537073A63F61301983D17 /* BrowserBridgeWebSocket.swift */; };
+		3EC34F79B7ACB7F3F8423DF0 /* BrowserBridgeServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E8694444845FC6720608DB /* BrowserBridgeServer.swift */; };
+		780D5F5335EACCA6305E6C22 /* BrowserBridgeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5997D3B5E835D807ECCE47C9 /* BrowserBridgeProtocol.swift */; };
+		B73EED06492CB5C44D200AC9 /* BrowserBridgePairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13211CDA0B9482F3725BECA8 /* BrowserBridgePairing.swift */; };
+		AC6F47154477450231CCFC36 /* SpotifyQueueModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EFD4E9AFD1B4BFD9D14330F /* SpotifyQueueModels.swift */; };
+		A437F98C7AAAEB72BD14386D /* SpotifyQueueManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F8C47220EABD82C4442A4EC /* SpotifyQueueManager.swift */; };
+		2BD0E177F9FF307DC6FBF6DD /* SpotifyAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D22570AA95DA58B675B1D38 /* SpotifyAuthManager.swift */; };
+		2F98EE1F96670E7095A30516 /* SpotifyAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0080C148457EDE34440809 /* SpotifyAPIClient.swift */; };
+		A5392848016B9C6BDB73C49A /* AmbientSoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03FD9EB342377D2889C1B545 /* AmbientSoundManager.swift */; };
+		C4A2FC95480977FE83EAE3B9 /* AmbientSoundBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8561BC783CD1E9C42D3FFE /* AmbientSoundBar.swift */; };
 		9833814AAB65D784EC78726F /* NotchTimeDateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1736DEB32D3DF2BDD3C10 /* NotchTimeDateViews.swift */; };
 		72F59E3EFA2A64DA064DD407 /* SpotifyQueueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5012121416EDC4CD1343665 /* SpotifyQueueView.swift */; };
-		8877AF20EAEEEBD38577143E /* Spotify in Sources */ = {isa = PBXBuildFile; fileRef = C452401EF1BEB8257004CEA2 /* Spotify */; };
 		E7C89CEFDCF35C95C75EB7E0 /* SpotifyLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4261E3800FFCBB083AF0C8E5 /* SpotifyLibrary.swift */; };
 		B9587FB6D29C72B9AD28031C /* GoogleCalendarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69294EDA239977D7C0AB0F76 /* GoogleCalendarManager.swift */; };
 		328A120EC4347CC448772A71 /* ExternalDisplayManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8217DAE3D084B0483D7C413 /* ExternalDisplayManager.swift */; };
@@ -314,11 +322,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		225B0B45F6FD265FA563DFCA /* PWA */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PWA; sourceTree = "<group>"; };
-		1ADA785F254D4A0D33484B82 /* YouTube */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTube; sourceTree = "<group>"; };
+		8DB8D4C20717E91205CCCD48 /* YouTubeMusicPWAController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeMusicPWAController.swift; sourceTree = "<group>"; };
+		C05537073A63F61301983D17 /* BrowserBridgeWebSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserBridgeWebSocket.swift; sourceTree = "<group>"; };
+		28E8694444845FC6720608DB /* BrowserBridgeServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserBridgeServer.swift; sourceTree = "<group>"; };
+		5997D3B5E835D807ECCE47C9 /* BrowserBridgeProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserBridgeProtocol.swift; sourceTree = "<group>"; };
+		13211CDA0B9482F3725BECA8 /* BrowserBridgePairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserBridgePairing.swift; sourceTree = "<group>"; };
+		1EFD4E9AFD1B4BFD9D14330F /* SpotifyQueueModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyQueueModels.swift; sourceTree = "<group>"; };
+		5F8C47220EABD82C4442A4EC /* SpotifyQueueManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyQueueManager.swift; sourceTree = "<group>"; };
+		2D22570AA95DA58B675B1D38 /* SpotifyAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyAuthManager.swift; sourceTree = "<group>"; };
+		5C0080C148457EDE34440809 /* SpotifyAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyAPIClient.swift; sourceTree = "<group>"; };
+		03FD9EB342377D2889C1B545 /* AmbientSoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientSoundManager.swift; sourceTree = "<group>"; };
+		6C8561BC783CD1E9C42D3FFE /* AmbientSoundBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientSoundBar.swift; sourceTree = "<group>"; };
 		D0E1736DEB32D3DF2BDD3C10 /* NotchTimeDateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchTimeDateViews.swift; sourceTree = "<group>"; };
 		D5012121416EDC4CD1343665 /* SpotifyQueueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyQueueView.swift; sourceTree = "<group>"; };
-		C452401EF1BEB8257004CEA2 /* Spotify */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spotify; sourceTree = "<group>"; };
 		4261E3800FFCBB083AF0C8E5 /* SpotifyLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyLibrary.swift; sourceTree = "<group>"; };
 		69294EDA239977D7C0AB0F76 /* GoogleCalendarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarManager.swift; sourceTree = "<group>"; };
 		C8217DAE3D084B0483D7C413 /* ExternalDisplayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDisplayManager.swift; sourceTree = "<group>"; };
@@ -629,6 +645,29 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C0AC31F6D745A8A12AE73F8E /* YouTube Music PWA Controller */ = {
+			isa = PBXGroup;
+			children = (
+				8DB8D4C20717E91205CCCD48 /* YouTubeMusicPWAController.swift */,
+				C05537073A63F61301983D17 /* BrowserBridgeWebSocket.swift */,
+				28E8694444845FC6720608DB /* BrowserBridgeServer.swift */,
+				5997D3B5E835D807ECCE47C9 /* BrowserBridgeProtocol.swift */,
+				13211CDA0B9482F3725BECA8 /* BrowserBridgePairing.swift */,
+			);
+			path = "YouTube Music PWA Controller";
+			sourceTree = "<group>";
+		};
+		095A628AC92D6FEDA214ED7B /* Spotify Queue */ = {
+			isa = PBXGroup;
+			children = (
+				1EFD4E9AFD1B4BFD9D14330F /* SpotifyQueueModels.swift */,
+				5F8C47220EABD82C4442A4EC /* SpotifyQueueManager.swift */,
+				2D22570AA95DA58B675B1D38 /* SpotifyAuthManager.swift */,
+				5C0080C148457EDE34440809 /* SpotifyAPIClient.swift */,
+			);
+			path = "Spotify Queue";
+			sourceTree = "<group>";
+		};
 		204DFB8AD9E21C3E022FC706 /* Display */ = {
 			isa = PBXGroup;
 			children = (
@@ -778,6 +817,7 @@
 		1B5DB9732C71DE6BC78600ED /* Pomodoro */ = {
 			isa = PBXGroup;
 			children = (
+				6C8561BC783CD1E9C42D3FFE /* AmbientSoundBar.swift */,
 				CD5012AADEC8FBDC79B257A4 /* PomodoroView.swift */,
 			);
 			path = Pomodoro;
@@ -863,8 +903,8 @@
 		1153BD8E2D986B1F00979FB0 /* MediaControllers */ = {
 			isa = PBXGroup;
 			children = (
-				1ADA785F254D4A0D33484B82 /* YouTube */,
-				C452401EF1BEB8257004CEA2 /* Spotify */,
+				C0AC31F6D745A8A12AE73F8E /* YouTube Music PWA Controller */,
+				095A628AC92D6FEDA214ED7B /* Spotify Queue */,
 				E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */,
 				5B33CBAEA2E0716842D35D6F /* MediaChannelPolicy.swift */,
 				1132E5232E78D6DA0068732D /* YouTubeMusicController */,
@@ -1028,6 +1068,7 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				03FD9EB342377D2889C1B545 /* AmbientSoundManager.swift */,
 				4261E3800FFCBB083AF0C8E5 /* SpotifyLibrary.swift */,
 				69294EDA239977D7C0AB0F76 /* GoogleCalendarManager.swift */,
 				C8217DAE3D084B0483D7C413 /* ExternalDisplayManager.swift */,
@@ -1232,7 +1273,6 @@
 		600E881A3042DEAD00B17BFC /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
-				225B0B45F6FD265FA563DFCA /* PWA */,
 				8137A8BA990F4D9CBA56CC7A /* Shared */,
 			);
 			name = "Recovered References";
@@ -1510,11 +1550,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				64A8DEF12A0FF3A965DE30E4 /* PWA in Sources */,
-				74D8333D196201B262908399 /* YouTube in Sources */,
+				F326280C7658CB0C61856F45 /* YouTubeMusicPWAController.swift in Sources */,
+				7FE9A5E1CD70369F7A8A1EBA /* BrowserBridgeWebSocket.swift in Sources */,
+				3EC34F79B7ACB7F3F8423DF0 /* BrowserBridgeServer.swift in Sources */,
+				780D5F5335EACCA6305E6C22 /* BrowserBridgeProtocol.swift in Sources */,
+				B73EED06492CB5C44D200AC9 /* BrowserBridgePairing.swift in Sources */,
+				AC6F47154477450231CCFC36 /* SpotifyQueueModels.swift in Sources */,
+				A437F98C7AAAEB72BD14386D /* SpotifyQueueManager.swift in Sources */,
+				2BD0E177F9FF307DC6FBF6DD /* SpotifyAuthManager.swift in Sources */,
+				2F98EE1F96670E7095A30516 /* SpotifyAPIClient.swift in Sources */,
+				A5392848016B9C6BDB73C49A /* AmbientSoundManager.swift in Sources */,
+				C4A2FC95480977FE83EAE3B9 /* AmbientSoundBar.swift in Sources */,
 				9833814AAB65D784EC78726F /* NotchTimeDateViews.swift in Sources */,
 				72F59E3EFA2A64DA064DD407 /* SpotifyQueueView.swift in Sources */,
-				8877AF20EAEEEBD38577143E /* Spotify in Sources */,
 				E7C89CEFDCF35C95C75EB7E0 /* SpotifyLibrary.swift in Sources */,
 				B9587FB6D29C72B9AD28031C /* GoogleCalendarManager.swift in Sources */,
 				328A120EC4347CC448772A71 /* ExternalDisplayManager.swift in Sources */,

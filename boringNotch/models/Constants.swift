@@ -812,6 +812,13 @@ extension Defaults.Keys {
     static let pomodoroBlockApps = Key<Bool>("pomodoroBlockApps", default: false)
     static let pomodoroBlockedApps = Key<Set<String>>("pomodoroBlockedApps", default: [])
 
+    /// Records completed focus sessions and shows today's focus time on the Timer tab. Off by default.
+    static let pomodoroShowStats = Key<Bool>("pomodoroShowStats", default: false)
+    /// Completed focus sessions per local day ("yyyy-MM-dd"), kept for the last few weeks.
+    static let pomodoroStats = Key<[String: PomodoroDayStat]>("pomodoroStats", default: [:])
+    /// Adds an offline, synthesized focus-sound strip to the Timer tab. Off by default.
+    static let pomodoroAmbientSounds = Key<Bool>("pomodoroAmbientSounds", default: false)
+    static let pomodoroAmbientVolume = Key<Double>("pomodoroAmbientVolume", default: 0.6)
     // MARK: Bluetooth accessories
     static let showBluetoothAccessories = Key<Bool>("showBluetoothAccessories", default: false)
     /// Adds a Battery tab with the Mac battery next to connected AirPods (left, right and

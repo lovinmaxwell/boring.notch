@@ -32,14 +32,34 @@ struct PomodoroView: View {
     @ObservedObject var pomodoro = PomodoroManager.shared
     @ObservedObject var blocker = DistractionBlocker.shared
     @Default(.pomodoroSessionsBeforeLongBreak) var sessionsBeforeLongBreak
+    @Default(.pomodoroShowStats) var showStats
+    @Default(.pomodoroAmbientSounds) var ambientSounds
+
+    /// The ambient-sound strip takes a row, so the ring shrinks to keep the
+    /// tab inside the smallest open-notch height.
+    private var ringSize: CGFloat { ambientSounds ? 88 : 112 }
 
     var body: some View {
+        VStack(spacing: 6) {
+            timerRow
+            if ambientSounds {
+                AmbientSoundBar(accent: pomodoro.phase.tint)
+                    .frame(height: 24)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { pomodoro.refreshStats() }
+    }
+
+    private var timerRow: some View {
         HStack(spacing: 28) {
             ZStack {
                 PomodoroRing(progress: pomodoro.progress, tint: pomodoro.phase.tint, lineWidth: 9)
                 VStack(spacing: 2) {
                     Text(pomodoro.formattedRemaining)
-                        .font(.system(size: 26, weight: .semibold, design: .rounded))
+                        .font(.system(size: ambientSounds ? 22 : 26, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText(countsDown: true))
                         .animation(.smooth, value: pomodoro.formattedRemaining)
@@ -48,9 +68,9 @@ struct PomodoroView: View {
                         .foregroundStyle(.gray)
                 }
             }
-            .frame(width: 112, height: 112)
+            .frame(width: ringSize, height: ringSize)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: ambientSounds ? 8 : 12) {
                 Label(pomodoro.phase.title, systemImage: pomodoro.phase.icon)
                     .font(.system(.title3, design: .rounded).weight(.semibold))
                     .foregroundStyle(pomodoro.phase.tint)
@@ -75,9 +95,6 @@ struct PomodoroView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 4)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var sessionDots: some View {
@@ -99,7 +116,45 @@ struct PomodoroView: View {
                     .foregroundStyle(.gray)
                     .help(Text("Distracting apps hidden this focus session", comment: "Tooltip for the hidden-apps counter in the timer tab."))
             }
+            if showStats {
+                todayStats
+                    .padding(.leading, 8)
+            }
         }
+    }
+
+    private var todayStats: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 9))
+                .foregroundStyle(PomodoroPhase.focus.tint.opacity(0.8))
+            Text(Self.focusTimeString(pomodoro.today.focusSeconds))
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+            Text("·")
+                .foregroundStyle(.white.opacity(0.3))
+            Text("\(pomodoro.today.sessions)")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.white.opacity(0.45))
+        }
+        .monospacedDigit()
+        .help(Text("Focus time and sessions completed today", comment: "Tooltip for the Timer tab's statistics."))
+    }
+
+    private func buttonSize(_ prominent: Bool) -> CGFloat {
+        switch (prominent, ambientSounds) {
+        case (true, false): 44
+        case (true, true): 38
+        case (false, false): 34
+        case (false, true): 30
+        }
+    }
+
+    static func focusTimeString(_ seconds: Double) -> String {
+        let total = Int(seconds)
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        return hours > 0 ? "\(hours)h \(minutes)m" : "\(minutes)m"
     }
 
     private func controlButton(icon: String, help: LocalizedStringKey, prominent: Bool = false, action: @escaping () -> Void) -> some View {
@@ -107,7 +162,7 @@ struct PomodoroView: View {
             Image(systemName: icon)
                 .font(.system(size: prominent ? 18 : 14, weight: .semibold))
                 .foregroundStyle(prominent ? .black : .white)
-                .frame(width: prominent ? 44 : 34, height: prominent ? 44 : 34)
+                .frame(width: buttonSize(prominent), height: buttonSize(prominent))
                 .background(Circle().fill(prominent ? Color.white : Color.white.opacity(0.12)))
                 .contentShape(Circle())
         }
