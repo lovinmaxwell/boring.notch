@@ -13,6 +13,8 @@ import Foundation
 /// Two states only: unsupported controls are shown greyed-out and non-interactive, never removed
 /// from the toolbar. A uniform treatment keeps the toolbar layout stable and avoids the confusing
 /// mix of "some controls missing, some greyed" that a third `hidden` state produced.
+/// The one exception is favorite: the control rows drop its slot while `.disabled`, because
+/// players such as Spotify can never like a track and a permanently dead heart reads as a bug.
 enum ChannelSupport {
     case supported   // works reliably -> normal, interactive
     case disabled    // exists but unreliable/unsupported -> shown greyed, non-interactive
