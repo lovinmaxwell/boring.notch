@@ -91,6 +91,7 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
     private func start() {
         startListener()
         startTimers()
+        AgentsDataStore.shared.start()
         Task { await reconnectConnectedAgents() }
     }
 
@@ -106,6 +107,7 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
         pruneTimer = nil
         sessions = []
         requests = []
+        AgentsDataStore.shared.stop()
         finishedSessionKey = nil
         screenShared = false
         updatePrivacy()
@@ -129,6 +131,11 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
             Defaults[.agentHookPort] = Int.random(in: 41_000...48_999)
         }
         return Defaults[.agentHookPort]
+    }
+
+    /// The listener's port and token, for the helper to write into a forwarder.
+    func endpoint() -> (port: Int, token: String) {
+        (port, hookToken())
     }
 
     private func hookToken() -> String {
@@ -226,6 +233,7 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
     /// Rewrites the script (port and token) and the entries of every agent the user connected,
     /// so a moved port, a new token or an entry removed by hand is put right.
     private func reconnectConnectedAgents() async {
+        await AgentsDataStore.shared.reconnect(port: port, token: hookToken())
         for agent in AgentHookAgent.allCases {
             guard Defaults[agent.connectionKey] else {
                 connections[agent] = await currentState(of: agent)
@@ -264,6 +272,20 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
             }
         }
         return AgentHookResponse.body(for: decision, request: request)
+    }
+
+    func handleStatusLine(_ payload: AgentStatusLinePayload) async {
+        guard isEnabled else { return }
+        AgentsDataStore.shared.handleStatusLine(payload)
+        let key = AgentSession.key(agent: .claude, sessionID: payload.sessionID)
+        guard let index = sessions.firstIndex(where: { $0.id == key }) else { return }
+        var session = sessions[index]
+        if let percent = payload.contextUsedPercent { session.contextUsedPercent = percent }
+        if let cost = payload.costUSD { session.costUSD = cost }
+        if let size = payload.contextWindowSize, size > 0 { session.contextWindowSize = size }
+        if session.model == nil, let model = payload.model { session.model = model }
+        // The status line runs often; publish only real changes.
+        if session != sessions[index] { sessions[index] = session }
     }
 
     func hookConnectionClosed(_ connectionID: UUID) async {

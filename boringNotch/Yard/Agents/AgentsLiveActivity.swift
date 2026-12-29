@@ -12,6 +12,7 @@ import SwiftUI
 struct AgentsLiveActivity: View {
     @EnvironmentObject private var vm: BoringViewModel
     @ObservedObject private var manager = AgentsManager.shared
+    @ObservedObject private var data = AgentsDataStore.shared
 
     private var itemSize: CGFloat { max(0, vm.effectiveClosedNotchHeight - 12) }
 
@@ -40,7 +41,7 @@ struct AgentsLiveActivity: View {
                     size: itemSize
                 )
             } trailing: {
-                AgentsClosedIndicator(state: indicatorState, size: itemSize)
+                AgentsClosedIndicator(state: indicatorState, size: itemSize, limitUsed: data.ringWindow?.usedPercent)
             }
         }
         .buttonStyle(.plain)
@@ -85,6 +86,8 @@ struct AgentsClosedIndicator: View {
 
     let state: State
     let size: CGFloat
+    /// Share of the most-used limit, drawn as a ring around the indicator.
+    var limitUsed: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @SwiftUI.State private var raised = false
     @SwiftUI.State private var spinning = false
@@ -121,5 +124,19 @@ struct AgentsClosedIndicator: View {
             }
         }
         .frame(width: size, height: size)
+        .background {
+            if let limitUsed {
+                ZStack {
+                    Circle().stroke(.white.opacity(0.15), lineWidth: 2)
+                    Circle()
+                        .trim(from: 0, to: min(1, max(0, limitUsed / 100)))
+                        .stroke(limitUsed >= 90 ? Color.red : limitUsed >= 70 ? .orange : .white.opacity(0.8),
+                                style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                .frame(width: size + 6, height: size + 6)
+                .accessibilityLabel("\(Int(limitUsed.rounded()))% of the most-used limit")
+            }
+        }
     }
 }

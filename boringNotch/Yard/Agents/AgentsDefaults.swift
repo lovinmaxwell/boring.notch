@@ -32,6 +32,16 @@ extension Defaults.Keys {
     static let agentPrivacyWhenSharing = Key<Bool>("agentPrivacyWhenSharing", default: true)
     /// Show running agents on the closed notch.
     static let agentLiveActivity = Key<Bool>("agentLiveActivity", default: true)
+    /// Read token counts from the agents' local logs (through the helper).
+    static let agentUsageEnabled = Key<Bool>("agentUsageEnabled", default: false)
+    /// Limits per provider; each reads something different, explained before it is switched on.
+    static let agentLimitsClaude = Key<Bool>("agentLimitsClaude", default: false)
+    static let agentLimitsCodex = Key<Bool>("agentLimitsCodex", default: false)
+    static let agentLimitsCopilot = Key<Bool>("agentLimitsCopilot", default: false)
+    /// Show the most-used limit as a ring on the closed notch.
+    static let agentLimitRing = Key<Bool>("agentLimitRing", default: true)
+    /// List recent OpenCode sessions from its local storage.
+    static let agentShowOpenCode = Key<Bool>("agentShowOpenCode", default: false)
 }
 
 extension AgentHookAgent {

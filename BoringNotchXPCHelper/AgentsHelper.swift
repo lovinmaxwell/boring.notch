@@ -148,6 +148,82 @@ extension BoringNotchXPCHelper {
         try FileManager.default.setAttributes([.posixPermissions: NSNumber(value: 0o700)], ofItemAtPath: path)
     }
 
+    // MARK: - Status line forwarder
+
+    @objc func claudeStatusLineForwarding(with reply: @escaping (Bool) -> Void) {
+        guard let home = AgentsHelperPaths.home else {
+            reply(false)
+            return
+        }
+        Self.agentsFileQueue.async {
+            let root = Self.readConfig(for: .claude, home: home)
+            reply(AgentStatusLineConfig.isOwn(root?["statusLine"])
+                && FileManager.default.isExecutableFile(atPath: AgentStatusLineConfig.scriptPath(home: home)))
+        }
+    }
+
+    @objc func setClaudeStatusLineForwarding(_ enabled: Bool, port: Int, token: String, with reply: @escaping (Bool, String?) -> Void) {
+        guard let home = AgentsHelperPaths.home,
+              !enabled || (AgentHookConfig.isValidPort(port) && AgentHookConfig.isValidToken(token))
+        else {
+            reply(false, "Invalid request.")
+            return
+        }
+        Self.agentsFileQueue.async {
+            do {
+                if enabled {
+                    try Self.installStatusLine(home: home, port: port, token: token)
+                } else {
+                    try Self.removeStatusLine(home: home)
+                }
+                reply(true, nil)
+            } catch let error as AgentsHelperError {
+                reply(false, error.message)
+            } catch {
+                reply(false, error.localizedDescription)
+            }
+        }
+    }
+
+    private static func installStatusLine(home: String, port: Int, token: String) throws {
+        guard let root = readConfig(for: .claude, home: home) else {
+            throw AgentsHelperError("~/.claude/settings.json is not valid JSON, so Notchyard left it unchanged.")
+        }
+        let folder = AgentStatusLineConfig.folder(home: home)
+        try FileManager.default.createDirectory(
+            atPath: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: NSNumber(value: 0o700)]
+        )
+        let originalPath = (folder as NSString).appendingPathComponent(AgentStatusLineConfig.originalFileName)
+        let commandPath = (folder as NSString).appendingPathComponent(AgentStatusLineConfig.commandFileName)
+        // Keep the user's own status line (once) so the forwarder can run it and removal can
+        // put it back.
+        if !AgentStatusLineConfig.isOwn(root["statusLine"]) {
+            if let original = root["statusLine"] as? [String: Any], let data = AgentHookConfig.serialize(original) {
+                try data.write(to: URL(fileURLWithPath: originalPath), options: .atomic)
+                try Data((original["command"] as? String ?? "").utf8).write(to: URL(fileURLWithPath: commandPath), options: .atomic)
+            } else {
+                try? FileManager.default.removeItem(atPath: originalPath)
+                try? FileManager.default.removeItem(atPath: commandPath)
+            }
+        }
+        let script = AgentStatusLineConfig.scriptPath(home: home)
+        try Data(AgentStatusLineConfig.scriptContents(port: port, token: token).utf8).write(to: URL(fileURLWithPath: script), options: .atomic)
+        try FileManager.default.setAttributes([.posixPermissions: NSNumber(value: 0o700)], ofItemAtPath: script)
+        try updateConfig(for: .claude, home: home) { AgentStatusLineConfig.installing(in: $0, scriptPath: script)?.root }
+    }
+
+    private static func removeStatusLine(home: String) throws {
+        let folder = AgentStatusLineConfig.folder(home: home)
+        let originalPath = (folder as NSString).appendingPathComponent(AgentStatusLineConfig.originalFileName)
+        let original = FileManager.default.contents(atPath: originalPath).flatMap(AgentHookConfig.parse)
+        if FileManager.default.fileExists(atPath: configPath(for: .claude, home: home)) {
+            try updateConfig(for: .claude, home: home) { AgentStatusLineConfig.removing(from: $0, original: original) }
+        }
+        for name in [AgentStatusLineConfig.scriptFileName, AgentStatusLineConfig.commandFileName, AgentStatusLineConfig.originalFileName] {
+            try? FileManager.default.removeItem(atPath: (folder as NSString).appendingPathComponent(name))
+        }
+    }
+
     // MARK: - Replies
 
     @objc func deliverAgentReply(_ text: String, toTTY tty: String, inApp bundleIdentifier: String, with reply: @escaping (Bool, String?) -> Void) {
