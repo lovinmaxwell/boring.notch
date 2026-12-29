@@ -42,6 +42,7 @@ struct ContentView: View {
     @ObservedObject private var extensionTabs = ExtensionTabRegistry.shared
     @Default(.compactMode) private var compactMode
     @Default(.floatingTabsInStandardMode) private var floatingTabsInStandardMode
+    @Default(.showSecondActivityBubble) private var showSecondActivityBubble
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Measured width of the extension activity on top, which sizes the chin.
     @State private var extensionActivityWidth: CGFloat = 0
@@ -753,6 +754,16 @@ struct ContentView: View {
                                 .offset(y: NotchBarsVisualizer.totalHeight - 1)
                                 .allowsHitTesting(false)
                                 .transition(.opacity)
+                        }
+                    }
+                    .overlay(alignment: .trailing) {
+                        if showSecondActivityBubble, vm.notchState == .closed, !vm.hideOnClosed,
+                           !coordinator.screenLocked, !displayClosedNotchHeight.isZero,
+                           let item = SecondActivityBubble.item(in: liveActivities, selectedIndex: activityIndex) {
+                            SecondActivityBubbleView(item: item, diameter: displayClosedNotchHeight)
+                                .offset(x: displayClosedNotchHeight + 6)
+                                .allowsHitTesting(false)
+                                .transition(.scale(scale: 0.4).combined(with: .opacity))
                         }
                     }
                     .animation(.easeInOut(duration: 0.25), value: showBarsVisualizer)
