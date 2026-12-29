@@ -153,7 +153,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cancellables = Set<AnyCancellable>()
     private var screenLockedObserver: Any?
     private var screenUnlockedObserver: Any?
-    private var screenWakeObserver: Any?
+    private var workspaceObservers: [Any] = []
+    private var notchRecoveryTask: Task<Void, Never>?
     private var observers: [Any] = []
     private var activeDisplayObserver: NSObjectProtocol?
     private var displayModeTask: Task<Void, Never>?
@@ -175,6 +176,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ sender: NSApplication,
         hasVisibleWindows flag: Bool
     ) -> Bool {
+        // Opening the app again is how users try to get a vanished notch back.
+        if didCompleteLaunch { recoverNotch(force: true) }
         SettingsWindowController.shared.showWindow()
         return false
     }
@@ -197,10 +200,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DistributedNotificationCenter.default().removeObserver(observer)
             screenUnlockedObserver = nil
         }
-        if let observer = screenWakeObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(observer)
-            screenWakeObserver = nil
-        }
+        workspaceObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        workspaceObservers.removeAll()
+        notchRecoveryTask?.cancel()
         MainActor.assumeIsolated {
             MusicManager.shared.destroy()
             NotchAvoidanceController.shared.stop()
@@ -228,7 +230,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @MainActor
-    func onScreenLocked(_ notification: Notification) {
+    func onScreenLocked() {
         // Don't record anything while the login window is up.
         ClipboardMonitor.shared.stop()
         windowManager.screenLocked()
@@ -236,10 +238,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @MainActor
-    func onScreenUnlocked(_ notification: Notification) {
+    func onScreenUnlocked() {
         ClipboardMonitor.shared.startIfEnabled()
         windowManager.screenUnlocked()
         LockScreenWidgetCoordinator.shared.screenDidUnlock()
+        // The displays may still be settling when the unlock lands right after a wake.
+        scheduleNotchRecovery()
+    }
+
+    /// Re-checks the notch once right after an event that can leave it torn down (wake, unlock,
+    /// display change, user switch) and again once the displays have settled.
+    @MainActor
+    private func scheduleNotchRecovery() {
+        notchRecoveryTask?.cancel()
+        notchRecoveryTask = Task { @MainActor [weak self] in
+            // Displays keep re-enumerating for a few seconds after a wake: check at 1 s and 4 s.
+            for delay in [Duration.seconds(1), .seconds(3)] {
+                try? await Task.sleep(for: delay)
+                guard !Task.isCancelled, let self else { return }
+                self.recoverNotch()
+            }
+        }
+    }
+
+    @MainActor
+    private func recoverNotch(force: Bool = false) {
+        // Lock and unlock arrive as distributed notifications, which a long sleep or a user
+        // switch can drop or reorder. A lost unlock kept the notch torn down (lock-screen notch
+        // off) or parked, non-interactive, in the lock-screen space until the next unlock.
+        if windowManager.isScreenLocked, Self.sessionIsUnlockedOnConsole {
+            // Rebuilds the windows and schedules its own recheck.
+            onScreenUnlocked()
+            return
+        }
+        windowManager.ensureNotchWindowsVisible(force: force)
+    }
+
+    /// Whether this user's session is frontmost and unlocked, read from the window server
+    /// rather than inferred from the last lock/unlock notification.
+    private static var sessionIsUnlockedOnConsole: Bool {
+        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+        return session[kCGSessionOnConsoleKey] as? Bool == true
+            && session["CGSSessionScreenIsLocked"] as? Bool != true
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -307,29 +347,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Use closure-based observers for DistributedNotificationCenter and keep tokens for removal
         screenLockedObserver = DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name(rawValue: "com.apple.screenIsLocked"),
-            object: nil, queue: .main) { [weak self] notification in
+            object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
-                    self?.onScreenLocked(notification)
+                    self?.onScreenLocked()
                 }
         }
 
         screenUnlockedObserver = DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name(rawValue: "com.apple.screenIsUnlocked"),
-            object: nil, queue: .main) { [weak self] notification in
+            object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
-                    self?.onScreenUnlocked(notification)
+                    self?.onScreenUnlocked()
                 }
         }
 
+        let workspaceCenter = NSWorkspace.shared.notificationCenter
         // Safety net for a wake without an unlock event (no password required): the notch
         // must not stay delegated to the SkyLight space above other apps.
-        screenWakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+        workspaceObservers.append(workspaceCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     self?.windowManager.screenWoke()
+                    self?.scheduleNotchRecovery()
                 }
+        })
+        // The displays waking (also without a system sleep) or this session coming back from
+        // a user switch can find the notch windows torn down.
+        for name in [NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            workspaceObservers.append(workspaceCenter.addObserver(
+                forName: name, object: nil, queue: .main) { [weak self] _ in
+                    Task { @MainActor in
+                        self?.scheduleNotchRecovery()
+                    }
+            })
         }
+        // Unlocking hands activation back from loginwindow to an app: the next event that can
+        // notice an unlock whose notification was lost.
+        workspaceObservers.append(workspaceCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    guard let self, self.windowManager.isScreenLocked else { return }
+                    self.scheduleNotchRecovery()
+                }
+        })
 
         NotchAvoidanceController.shared.start()
 
@@ -695,6 +757,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func screenConfigurationDidChange() {
         windowManager.screenConfigurationDidChange()
         LockScreenWidgetCoordinator.shared.refresh()
+        // The change may be one step of a display list that is still settling.
+        scheduleNotchRecovery()
 
         if DailyPlanningManager.shared.isPresenting {
             Task { @MainActor in
