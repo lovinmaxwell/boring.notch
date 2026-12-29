@@ -116,7 +116,7 @@ struct ShelfSettingsView: View {
 
             Section {
                 Defaults.Toggle(key: .floatingDropTarget) {
-                    Text("Enable drop target")
+                    Text("Enable floating holders")
                 }
                 Defaults.Toggle(key: .floatingDropTargetShakeTrigger) {
                     Text("Open by shaking while dragging")
@@ -133,9 +133,9 @@ struct ShelfSettingsView: View {
                 }
                 .disabled(!floatingDropTarget)
             } header: {
-                Text("Drop target")
+                Text("Floating holders")
             } footer: {
-                Text("Shows a target beside the pointer while dragging files or text. Dropped items are added to the shelf, and the target closes when the pointer leaves.")
+                Text("Opens a holder beside the pointer while dragging files or text. Dropped items stay in the holder until you drag them out, keep them on the shelf, or close it. Each drag can open another holder.")
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(.secondary)
                     .font(.caption)
