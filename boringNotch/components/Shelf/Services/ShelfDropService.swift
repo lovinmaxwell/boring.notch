@@ -51,7 +51,10 @@ struct ShelfDropService {
 
     private static func processProvider(_ provider: NSItemProvider) async -> ShelfItem? {
         if let actualFileURL = await provider.extractFileURL() {
-            return await fileItem(for: actualFileURL)
+            if let item = await fileItem(for: actualFileURL) { return item }
+            // The advertised file cannot be opened (e.g. a mail attachment that is not on disk
+            // yet). Ask for the bytes; the generic fallbacks would only save the URL itself.
+            return provider.hasPromisedContentType ? await promisedItem(for: provider) : nil
         }
 
         if let url = await provider.extractURL() {
@@ -68,11 +71,8 @@ struct ShelfDropService {
 
         // File promises (e.g. attachments dragged out of Mail, Spark, Outlook, Messages)
         // vend no real file URL, so fulfill the promise and shelf the copied temp file.
-        if let promisedURL = await provider.extractPromisedFile() {
-            if let bookmark = createBookmark(for: promisedURL) {
-                return await ShelfItem(kind: .file(bookmark: bookmark), isTemporary: true)
-            }
-            return nil
+        if let item = await promisedItem(for: provider) {
+            return item
         }
 
         if let data = await provider.loadData() {
@@ -88,6 +88,12 @@ struct ShelfDropService {
         }
 
         return nil
+    }
+
+    private static func promisedItem(for provider: NSItemProvider) async -> ShelfItem? {
+        guard let promisedURL = await provider.extractPromisedFile(),
+              let bookmark = createBookmark(for: promisedURL) else { return nil }
+        return await ShelfItem(kind: .file(bookmark: bookmark), isTemporary: true)
     }
 
     private static func fileItem(for url: URL) async -> ShelfItem? {
