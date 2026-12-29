@@ -177,7 +177,7 @@ struct CompactHomeView: View {
         return Array(slotConfig
             .padded(to: sanitizedLimit, filler: .none)
             .prefix(sanitizedLimit))
-            .hidingFavorite(unless: musicManager.canFavoriteTrack)
+            .hidingFavorite(unless: musicManager.channelPolicy.favorite == .supported)
     }
 
     private var transport: some View {

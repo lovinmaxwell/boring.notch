@@ -18,6 +18,7 @@ struct NotificationSettingsView: View {
     @Default(.notificationsFromAllApps) private var notificationsFromAllApps
     @Default(.notificationAllowedApps) private var allowedApps
     @Default(.notificationDisplayDuration) private var displayDuration
+    @Default(.notificationHistoryEnabled) private var notificationHistoryEnabled
     @State private var isAccessibilityAuthorized = true
 
     /// Seconds; 0 keeps the notification until it is dismissed.
@@ -137,6 +138,25 @@ struct NotificationSettingsView: View {
                 }
             }
             .disabled(!notificationLiveActivity)
+
+            Section {
+                Defaults.Toggle(key: .notificationHistoryEnabled) {
+                    Text("Show Notifications tab")
+                }
+                .settingsSearchAnchor(SearchKey.historyTab)
+
+                Button("Clear History", role: .destructive) {
+                    SystemNotificationManager.shared.clearHistory()
+                }
+                .disabled(!notificationHistoryEnabled)
+            } header: {
+                Text("History")
+            } footer: {
+                Text("Keeps the notifications mirrored in the notch in a tab until you quit. Nothing is saved to disk.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .disabled(!notificationLiveActivity)
         }
         .formStyle(.grouped)
         .navigationTitle("Notifications")
@@ -194,6 +214,7 @@ extension NotificationSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case showInNotch
         case fromAllApps
+        case historyTab
 
         static let tab = SettingsTab.notifications
 
@@ -201,6 +222,7 @@ extension NotificationSettingsView {
             switch self {
             case .showInNotch: .init("Show notifications in the notch")
             case .fromAllApps: .init("From all apps", section: "Apps")
+            case .historyTab: .init("Show Notifications tab", section: "History")
             }
         }
     }

@@ -476,7 +476,6 @@ final class VolumeManager: NSObject, ObservableObject {
     @Published private(set) var canToggleMute = false
 
     let visibleDuration: TimeInterval = 1.2
-    private let step: Float32 = 1.0 / 16.0
     private var previousVolumeBeforeMute: Float32 = 0.2
     private var activeGeneration: UInt64 = 0
     private var usesHardwareMute = false
@@ -533,14 +532,13 @@ final class VolumeManager: NSObject, ObservableObject {
 
     var shouldShowOverlay: Bool { Date().timeIntervalSince(lastChangeAt) < visibleDuration }
 
-    @MainActor func increase(stepDivisor: Float = 1) {
-        let divisor = Float32(max(stepDivisor, 0.25))
-        commit(target: max(0, min(1, rawVolume + step / divisor)))
+    /// `step` is a fraction of the full range; the default is one native macOS step.
+    @MainActor func increase(step: Float32 = 1.0 / 16.0) {
+        commit(target: max(0, min(1, rawVolume + step)))
     }
 
-    @MainActor func decrease(stepDivisor: Float = 1) {
-        let divisor = Float32(max(stepDivisor, 0.25))
-        commit(target: max(0, min(1, rawVolume - step / divisor)))
+    @MainActor func decrease(step: Float32 = 1.0 / 16.0) {
+        commit(target: max(0, min(1, rawVolume - step)))
     }
 
     @MainActor func toggleMuteAction() {

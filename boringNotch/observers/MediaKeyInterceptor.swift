@@ -20,6 +20,17 @@ enum MediaKeyKind: Int {
     case mute = 7
     case keyboardBrightnessUp = 21
     case keyboardBrightnessDown = 22
+
+    /// Display brightness keys of Bluetooth and other external Apple keyboards (and
+    /// Universal Control) arrive as plain key events with these keycodes instead of, or
+    /// next to, the `NX_SYSDEFINED` special-key event.
+    init?(brightnessKeycode: Int64) {
+        switch brightnessKeycode {
+        case 144: self = .brightnessUp
+        case 145: self = .brightnessDown
+        default: return nil
+        }
+    }
 }
 
 struct MediaKeyModifiers: OptionSet, Equatable {
@@ -27,6 +38,71 @@ struct MediaKeyModifiers: OptionSet, Equatable {
     static let option = Self(rawValue: 1 << 0)
     static let shift = Self(rawValue: 1 << 1)
     static let command = Self(rawValue: 1 << 2)
+
+    init(rawValue: Int) {
+        self.rawValue = rawValue
+    }
+
+    init(cgFlags: CGEventFlags) {
+        var modifiers: Self = []
+        if cgFlags.contains(.maskAlternate) { modifiers.insert(.option) }
+        if cgFlags.contains(.maskShift) { modifiers.insert(.shift) }
+        if cgFlags.contains(.maskCommand) { modifiers.insert(.command) }
+        self = modifiers
+    }
+}
+
+/// Pairs the two legs some keyboards send for one display-brightness press: the
+/// `NX_SYSDEFINED` special key and the plain key event with keycode 144/145. Whichever
+/// leg the keyboard sends, exactly one adjustment happens per press.
+struct BrightnessKeyLegPairing: Equatable {
+    /// A keycode leg this close to a special-key press belongs to that press (or to the
+    /// same held key's repeats).
+    static let twinWindow: TimeInterval = 0.5
+    /// How long a keycode leg waits for a special-key twin before acting itself.
+    static let fallbackDelay: Duration = .milliseconds(60)
+
+    private var lastSpecialKeyDown: TimeInterval = -.infinity
+    private(set) var specialKeyDowns: UInt64 = 0
+
+    mutating func noteSpecialKeyDown(at time: TimeInterval) {
+        lastSpecialKeyDown = time
+        specialKeyDowns &+= 1
+    }
+
+    /// True when a keycode leg arriving at `time` is the twin of a special-key press
+    /// that was already handled.
+    func keycodeIsTwin(at time: TimeInterval) -> Bool {
+        time - lastSpecialKeyDown <= Self.twinWindow
+    }
+
+    /// True when no special-key press arrived since the keycode leg took `ticket`
+    /// (`specialKeyDowns` at the time), so the keycode leg is the only one.
+    func keycodeShouldAct(ticket: UInt64) -> Bool {
+        ticket == specialKeyDowns
+    }
+}
+
+/// Run loop of the thread the key-event tap runs on. Every key press on the Mac waits
+/// for that tap, so it must not wait behind work on the main thread.
+private enum KeyEventTapThread {
+    nonisolated(unsafe) static let runLoop: CFRunLoop = {
+        final class Box: @unchecked Sendable { var runLoop: CFRunLoop? }
+        let box = Box()
+        let ready = DispatchSemaphore(value: 0)
+        let thread = Thread {
+            box.runLoop = CFRunLoopGetCurrent()
+            // A port keeps the run loop alive while no tap source is installed.
+            RunLoop.current.add(NSMachPort(), forMode: .common)
+            ready.signal()
+            while true { CFRunLoopRun() }
+        }
+        thread.name = "boringNotch.media-key-tap"
+        thread.qualityOfService = .userInteractive
+        thread.start()
+        ready.wait()
+        return box.runLoop!
+    }()
 }
 
 enum MediaKeyDisposition: Equatable {
@@ -61,14 +137,27 @@ struct MediaKeyPolicy {
         }
     }
 
+    /// Key presses per full volume or brightness range offered in Settings.
+    /// 16 matches macOS; finer values serve users who previously relied on
+    /// third-party tools for half or quarter steps.
+    static let supportedStepCounts = [16, 32, 64]
+
     static func stepDivisor(modifiers: MediaKeyModifiers) -> Float {
         modifiers.contains([.option, .shift]) ? 4 : 1
     }
 
+    /// Size of one key press as a fraction of the full range. Option+Shift keeps
+    /// the native quarter step relative to the configured step.
+    static func stepSize(stepCount: Int, modifiers: MediaKeyModifiers) -> Float {
+        1 / Float(max(stepCount, 1)) / stepDivisor(modifiers: modifiers)
+    }
+
+    /// One feedback sound per physical press: auto-repeat key-downs while the
+    /// key is held stay silent, as does the key-up.
     static func shouldPlayVolumeFeedback(
-        preferenceEnabled: Bool, modifiers: MediaKeyModifiers
+        preferenceEnabled: Bool, modifiers: MediaKeyModifiers, isRepeat: Bool
     ) -> Bool {
-        preferenceEnabled != modifiers.contains(.shift)
+        !isRepeat && preferenceEnabled != modifiers.contains(.shift)
     }
 }
 
@@ -97,7 +186,13 @@ final class MediaKeyInterceptor {
 
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
-    private let step: Float = 1.0 / 16.0
+    /// Tap on key-down/up events for the brightness keycodes 144/145, run on
+    /// `KeyEventTapThread` so ordinary typing never waits for the main thread.
+    private var keyEventTap: CFMachPort?
+    private var keyRunLoopSource: CFRunLoopSource?
+    private var brightnessLegs = BrightnessKeyLegPairing()
+    /// Brightness keycode legs whose key-down was consumed, so the key-up is consumed too.
+    private var consumedBrightnessKeycodes: Set<MediaKeyKind> = []
     private var audioPlayer: AVAudioPlayer?
     private var lifecycle = MediaKeyTapLifecycle()
     private var screenObservers: [any NSObjectProtocol] = []
@@ -148,8 +243,8 @@ final class MediaKeyInterceptor {
 
         // A live tap already implies authorization (revocation tears it down), so
         // short-circuit before the XPC round trip.
-        if let eventTap, isTapActive {
-            CGEvent.tapEnable(tap: eventTap, enable: true)
+        if isTapActive {
+            enableTaps()
             return
         }
 
@@ -171,19 +266,22 @@ final class MediaKeyInterceptor {
               Defaults[.osdReplacement]
         else { return }
 
-        if let eventTap, isTapActive {
-            CGEvent.tapEnable(tap: eventTap, enable: true)
+        if isTapActive {
+            enableTaps()
             return
         }
 
-        if eventTap != nil || runLoopSource != nil {
+        if eventTap != nil || runLoopSource != nil || keyEventTap != nil {
             tearDownTap()
         }
 
         let mask = CGEventMask(1 << kSystemDefinedEventType.rawValue)
         eventTap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
-            place: .headInsertEventTap,
+            // Append so taps installed by other tools (e.g. custom step-size
+            // utilities) see media keys first; whatever they consume and apply
+            // themselves still reaches the OSD through the level observers.
+            place: .tailAppendEventTap,
             options: .defaultTap,
             eventsOfInterest: mask,
             callback: { _, type, cgEvent, userInfo in
@@ -196,7 +294,7 @@ final class MediaKeyInterceptor {
                             interceptor.stop()
                             return nil
                         }
-                        interceptor.reenableEventTap(after: type)
+                        interceptor.reenableEventTaps(after: type)
                         return nil
                     }
                     return interceptor.handleEvent(cgEvent)
@@ -213,7 +311,70 @@ final class MediaKeyInterceptor {
             CGEvent.tapEnable(tap: eventTap, enable: true)
         } else {
             Log.osd.error("⚠️ [MediaKeyInterceptor] Failed to create media-key event tap")
+            return
         }
+
+        createKeyEventTap()
+    }
+
+    @MainActor private func createKeyEventTap() {
+        let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
+            | CGEventMask(1 << CGEventType.keyUp.rawValue)
+        keyEventTap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
+            // Appended for the same reason as the media-key tap above.
+            place: .tailAppendEventTap,
+            options: .defaultTap,
+            eventsOfInterest: mask,
+            callback: { _, type, cgEvent, _ in
+                // Runs on KeyEventTapThread: every other key returns at once.
+                if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            let interceptor = MediaKeyInterceptor.shared
+                            guard AXIsProcessTrusted() else {
+                                interceptor.stop()
+                                return
+                            }
+                            interceptor.reenableEventTaps(after: type)
+                        }
+                    }
+                    return Unmanaged.passUnretained(cgEvent)
+                }
+                guard type == .keyDown || type == .keyUp,
+                      let keyType = MediaKeyKind(
+                        brightnessKeycode: cgEvent.getIntegerValueField(.keyboardEventKeycode))
+                else { return Unmanaged.passUnretained(cgEvent) }
+
+                let isDown = type == .keyDown
+                let modifiers = MediaKeyModifiers(cgFlags: cgEvent.flags)
+                let isRepeat = cgEvent.getIntegerValueField(.keyboardEventAutorepeat) != 0
+                let consume = DispatchQueue.main.sync {
+                    MainActor.assumeIsolated {
+                        MediaKeyInterceptor.shared.handleBrightnessKeycode(
+                            keyType, isDown: isDown, isRepeat: isRepeat, modifiers: modifiers)
+                    }
+                }
+                return consume ? nil : Unmanaged.passUnretained(cgEvent)
+            },
+            userInfo: nil
+        )
+
+        guard let keyEventTap else {
+            Log.osd.error("⚠️ [MediaKeyInterceptor] Failed to create brightness key event tap")
+            return
+        }
+        keyRunLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, keyEventTap, 0)
+        if let keyRunLoopSource {
+            CFRunLoopAddSource(KeyEventTapThread.runLoop, keyRunLoopSource, .commonModes)
+            CFRunLoopWakeUp(KeyEventTapThread.runLoop)
+        }
+        CGEvent.tapEnable(tap: keyEventTap, enable: true)
+    }
+
+    @MainActor private func enableTaps() {
+        if let eventTap { CGEvent.tapEnable(tap: eventTap, enable: true) }
+        if let keyEventTap { CGEvent.tapEnable(tap: keyEventTap, enable: true) }
     }
 
     @MainActor func stop() {
@@ -230,15 +391,26 @@ final class MediaKeyInterceptor {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
         }
 
+        if let keyEventTap {
+            CGEvent.tapEnable(tap: keyEventTap, enable: false)
+            CFMachPortInvalidate(keyEventTap)
+        }
+        if let keyRunLoopSource {
+            CFRunLoopRemoveSource(KeyEventTapThread.runLoop, keyRunLoopSource, .commonModes)
+        }
+
         runLoopSource = nil
         eventTap = nil
+        keyRunLoopSource = nil
+        keyEventTap = nil
         consumedKeyDowns.removeAll()
+        consumedBrightnessKeycodes.removeAll()
     }
 
-    @MainActor private func reenableEventTap(after type: CGEventType) {
+    @MainActor private func reenableEventTaps(after type: CGEventType) {
         guard lifecycle.desiredEnabled, Defaults[.osdReplacement] else { return }
-        guard let eventTap else { return }
-        CGEvent.tapEnable(tap: eventTap, enable: true)
+        guard eventTap != nil else { return }
+        enableTaps()
 
         let reason: String
         switch type {
@@ -250,7 +422,7 @@ final class MediaKeyInterceptor {
             reason = "unknown reason"
         }
 
-        Log.osd.debug("ℹ️ [MediaKeyInterceptor] Re-enabled media-key event tap after \(reason)")
+        Log.osd.debug("ℹ️ [MediaKeyInterceptor] Re-enabled media-key event taps after \(reason)")
     }
 
     // MARK: - Event Handling
@@ -270,6 +442,7 @@ final class MediaKeyInterceptor {
         let data1 = nsEvent.data1
         let keyCode = (data1 & 0xFFFF_0000) >> 16
         let stateByte = ((data1 & 0xFF00) >> 8)
+        let isRepeat = (data1 & 0x1) != 0
 
         // 0xA = key down (including key repeat), 0xB = key up.
         guard stateByte == 0xA || stateByte == 0xB,
@@ -286,6 +459,58 @@ final class MediaKeyInterceptor {
             return Unmanaged.passUnretained(cgEvent)
         }
 
+        if keyType == .brightnessUp || keyType == .brightnessDown {
+            brightnessLegs.noteSpecialKeyDown(at: ProcessInfo.processInfo.systemUptime)
+        }
+
+        let flags = nsEvent.modifierFlags
+        var modifiers: MediaKeyModifiers = []
+        if flags.contains(.option) { modifiers.insert(.option) }
+        if flags.contains(.shift) { modifiers.insert(.shift) }
+        if flags.contains(.command) { modifiers.insert(.command) }
+        guard disposition(for: keyType, modifiers: modifiers) == .handle else {
+            consumedKeyDowns.remove(keyType)
+            return Unmanaged.passUnretained(cgEvent)
+        }
+
+        consumedKeyDowns.insert(keyType)
+        perform(keyType, modifiers: modifiers, isRepeat: isRepeat)
+        return nil
+    }
+
+    /// Handles the plain key-event leg (keycode 144/145) of a display-brightness press.
+    /// Returns true to consume the event. External keyboards may send only this leg, in
+    /// which case it acts after a short wait for a special-key twin; keyboards that send
+    /// both legs are handled once, by whichever leg the pairing assigns.
+    @MainActor private func handleBrightnessKeycode(
+        _ keyType: MediaKeyKind, isDown: Bool, isRepeat: Bool, modifiers: MediaKeyModifiers
+    ) -> Bool {
+        guard isDown else {
+            return consumedBrightnessKeycodes.remove(keyType) != nil
+        }
+        guard disposition(for: keyType, modifiers: modifiers) == .handle else {
+            consumedBrightnessKeycodes.remove(keyType)
+            return false
+        }
+        consumedBrightnessKeycodes.insert(keyType)
+
+        guard !brightnessLegs.keycodeIsTwin(at: ProcessInfo.processInfo.systemUptime) else {
+            return true
+        }
+        let ticket = brightnessLegs.specialKeyDowns
+        Task { @MainActor in
+            try? await Task.sleep(for: BrightnessKeyLegPairing.fallbackDelay)
+            guard self.keyEventTap != nil,
+                  self.brightnessLegs.keycodeShouldAct(ticket: ticket)
+            else { return }
+            self.perform(keyType, modifiers: modifiers, isRepeat: isRepeat)
+        }
+        return true
+    }
+
+    @MainActor private func disposition(
+        for keyType: MediaKeyKind, modifiers: MediaKeyModifiers
+    ) -> MediaKeyDisposition {
         // Determine which source is selected for this control (brightness/volume/keyboard)
         let selectedSource: OSDControlSource = {
             switch keyType {
@@ -298,41 +523,24 @@ final class MediaKeyInterceptor {
             }
         }()
 
-        let flags = nsEvent.modifierFlags
-        var modifiers: MediaKeyModifiers = []
-        if flags.contains(.option) { modifiers.insert(.option) }
-        if flags.contains(.shift) { modifiers.insert(.shift) }
-        if flags.contains(.command) { modifiers.insert(.command) }
         let volumeSupported = keyType == .mute
             ? VolumeManager.shared.canToggleMute || VolumeManager.shared.canAdjustVolume
             : VolumeManager.shared.canAdjustVolume
-        guard MediaKeyPolicy.disposition(
+        return MediaKeyPolicy.disposition(
             for: keyType, modifiers: modifiers,
             replacementEnabled: Defaults[.osdReplacement], selectedSource: selectedSource,
             volumeSupported: volumeSupported,
             brightnessSupported: BrightnessManager.shared.canAdjustBrightness,
-            backlightSupported: KeyboardBacklightManager.shared.canAdjustBrightness) == .handle
-        else {
-            consumedKeyDowns.remove(keyType)
-            return Unmanaged.passUnretained(cgEvent)
-        }
+            backlightSupported: KeyboardBacklightManager.shared.canAdjustBrightness)
+    }
 
-        let option = modifiers.contains(.option)
-        let shift = modifiers.contains(.shift)
-        let command = modifiers.contains(.command)
-
+    @MainActor private func perform(_ keyType: MediaKeyKind, modifiers: MediaKeyModifiers, isRepeat: Bool) {
         // Handle option key action (without shift)
-        if option && !shift {
-            if handleOptionAction(for: keyType, command: command) {
-                consumedKeyDowns.insert(keyType)
-                return nil
-            }
+        if modifiers.contains(.option) && !modifiers.contains(.shift),
+           isRepeat || handleOptionAction(for: keyType, command: modifiers.contains(.command)) {
+            return
         }
-
-        // Handle normal key press
-        consumedKeyDowns.insert(keyType)
-        handleKeyPress(keyType: keyType, modifiers: modifiers)
-        return nil
+        handleKeyPress(keyType: keyType, modifiers: modifiers, isRepeat: isRepeat)
     }
 
     @MainActor private func handleOptionAction(for keyType: MediaKeyKind, command: Bool) -> Bool {
@@ -372,7 +580,7 @@ final class MediaKeyInterceptor {
         }
     }
 
-    private func playFeedbackSound(modifiers: MediaKeyModifiers) {
+    private func playFeedbackSound(modifiers: MediaKeyModifiers, isRepeat: Bool) {
         // Single-key lookup — persistentDomain(forName:) materialized the
         // entire NSGlobalDomain on every volume key press.
         let feedback = CFPreferencesCopyAppValue(
@@ -380,7 +588,7 @@ final class MediaKeyInterceptor {
             kCFPreferencesAnyApplication
         ) as? Int
         guard MediaKeyPolicy.shouldPlayVolumeFeedback(
-            preferenceEnabled: feedback == 1, modifiers: modifiers)
+            preferenceEnabled: feedback == 1, modifiers: modifiers, isRepeat: isRepeat)
         else { return }
 
         prepareAudioPlayerIfNeeded()
@@ -401,32 +609,31 @@ final class MediaKeyInterceptor {
     }
 
     @MainActor private func handleKeyPress(
-        keyType: MediaKeyKind, modifiers: MediaKeyModifiers
+        keyType: MediaKeyKind, modifiers: MediaKeyModifiers, isRepeat: Bool
     ) {
-        let stepDivisor = MediaKeyPolicy.stepDivisor(modifiers: modifiers)
+        let step = MediaKeyPolicy.stepSize(
+            stepCount: Defaults[.osdKeyStepCount], modifiers: modifiers)
         let command = modifiers.contains(.command)
 
         switch keyType {
         case .soundUp:
             Task { @MainActor in
-                self.playFeedbackSound(modifiers: modifiers)
-                VolumeManager.shared.increase(stepDivisor: stepDivisor)
+                self.playFeedbackSound(modifiers: modifiers, isRepeat: isRepeat)
+                VolumeManager.shared.increase(step: step)
             }
         case .soundDown:
             Task { @MainActor in
-                self.playFeedbackSound(modifiers: modifiers)
-                VolumeManager.shared.decrease(stepDivisor: stepDivisor)
+                self.playFeedbackSound(modifiers: modifiers, isRepeat: isRepeat)
+                VolumeManager.shared.decrease(step: step)
             }
         case .mute:
             Task { @MainActor in
                 VolumeManager.shared.toggleMuteAction()
             }
         case .brightnessUp, .keyboardBrightnessUp:
-            let delta = step / stepDivisor
-            adjustBrightness(delta: delta, keyboard: keyType == .keyboardBrightnessUp || command)
+            adjustBrightness(delta: step, keyboard: keyType == .keyboardBrightnessUp || command)
         case .brightnessDown, .keyboardBrightnessDown:
-            let delta = -(step / stepDivisor)
-            adjustBrightness(delta: delta, keyboard: keyType == .keyboardBrightnessDown || command)
+            adjustBrightness(delta: -step, keyboard: keyType == .keyboardBrightnessDown || command)
         }
     }
 

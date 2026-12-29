@@ -270,6 +270,10 @@ struct AppearanceSettingsView: View {
                 Text("Show settings icon in notch")
             }
             .settingsSearchAnchor(SearchKey.settingsIcon)
+            Defaults.Toggle(key: .showBackgroundAppIcons) {
+                Text("Show running app icons in notch header")
+            }
+            .settingsSearchAnchor(SearchKey.backgroundAppIcons)
             Defaults.Toggle(key: .showCapsLockIndicator) {
                 Text("Show caps lock indicator in notch")
             }
@@ -555,6 +559,7 @@ extension AppearanceSettingsView {
         case notchBorderWidth
         case alwaysShowTabs
         case settingsIcon
+        case backgroundAppIcons
         case idleFace
 
         static let tab = SettingsTab.appearance
@@ -567,6 +572,7 @@ extension AppearanceSettingsView {
             case .notchBorderWidth: .init("Border width", section: "Notch border", keywords: ["Outline"], revealedBy: .notchBorder)
             case .alwaysShowTabs: .init("Always show tabs", section: "Notch chrome")
             case .settingsIcon: .init("Show settings icon in notch", section: "Notch chrome")
+            case .backgroundAppIcons: .init("Show running app icons in notch header", section: "Notch chrome", keywords: ["Background apps", "Running apps"])
             case .idleFace: .init("Show cool face animation while inactive", section: "Idle state")
             }
         }
