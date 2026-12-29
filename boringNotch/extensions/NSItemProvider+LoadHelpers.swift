@@ -91,7 +91,8 @@ extension NSItemProvider {
 
                 // The provided URL points at a system-owned temp file that is deleted the
                 // instant this handler returns, so copy it synchronously into our own temp area.
-                let filename = self.suggestedName ?? url.lastPathComponent
+                let filename = TemporaryFileStorageService.safeFilename(
+                    self.suggestedName, fallback: url.lastPathComponent)
                 let tempDir = URL(fileURLWithPath: NSTemporaryDirectory())
                 let dirURL = tempDir.appendingPathComponent(UUID().uuidString, isDirectory: true)
                 let destURL = dirURL.appendingPathComponent(filename)

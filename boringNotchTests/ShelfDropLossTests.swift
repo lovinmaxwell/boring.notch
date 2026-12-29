@@ -49,6 +49,24 @@ final class ShelfDropLossTests: XCTestCase {
         XCTAssertTrue(items.isEmpty)
     }
 
+    /// A provider's suggested name comes from the dragging app and must stay one path component.
+    func testSuggestedNamesCannotLeaveTheDropFolder() async throws {
+        XCTAssertEqual(TemporaryFileStorageService.safeFilename("../../etc/passwd", fallback: "x"), "passwd")
+        XCTAssertEqual(TemporaryFileStorageService.safeFilename("..", fallback: "x"), "x")
+        XCTAssertEqual(TemporaryFileStorageService.safeFilename("/", fallback: "x"), "x")
+        XCTAssertEqual(TemporaryFileStorageService.safeFilename("", fallback: "x"), "x")
+        XCTAssertEqual(TemporaryFileStorageService.safeFilename(nil, fallback: "x"), "x")
+        XCTAssertEqual(TemporaryFileStorageService.safeFilename("Invoice.pdf", fallback: "x"), "Invoice.pdf")
+
+        let created = await TemporaryFileStorageService.shared.createTempFile(
+            for: .data(Data("d".utf8), suggestedName: "../../escaped-\(UUID().uuidString)"))
+        let url = try XCTUnwrap(created)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        XCTAssertEqual(
+            url.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL.path,
+            URL(fileURLWithPath: NSTemporaryDirectory()).standardizedFileURL.path)
+    }
+
     /// The app that received a drag may still be reading the file after the shelf item is gone.
     @MainActor
     func testRemovingADraggedOutItemKeepsItsTemporaryFile() async throws {
