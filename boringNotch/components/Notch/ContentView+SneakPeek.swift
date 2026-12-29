@@ -25,7 +25,7 @@ extension ContentView {
     /// The standard-style peek drawn as a line under the closed notch.
     var showingPersistentStandardPeek: Bool {
         showingPersistentMusicPeek
-            && Defaults[.sneakPeekStyles] == .standard
+            && screenSneakPeekStyle == .standard
             && !coordinator.shouldShowSneakPeek(on: vm.screenUUID)
     }
 
@@ -36,7 +36,7 @@ extension ContentView {
         if showingPersistentStandardPeek && !shouldHideNowPlayingForMenuBar { return true }
         guard coordinator.shouldShowSneakPeek(on: vm.screenUUID) else { return false }
         guard coordinator.sneakPeekState(for: vm.screenUUID).type == .music else { return true }
-        return !musicHiddenByFullscreen && !shouldHideNowPlayingForMenuBar && Defaults[.sneakPeekStyles] == .standard
+        return !musicHiddenByFullscreen && !shouldHideNowPlayingForMenuBar && screenSneakPeekStyle == .standard
     }
 
     func standardMusicPeek() -> some View {

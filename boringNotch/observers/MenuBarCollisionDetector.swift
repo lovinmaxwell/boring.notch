@@ -182,7 +182,10 @@ final class MenuBarCollisionDetector: ObservableObject {
         let isInlineExpanding =
             BoringViewCoordinator.shared.expandingView.show
             && BoringViewCoordinator.shared.expandingView.type == .music
-            && Defaults[.sneakPeekStyles] == .inline
+            && effectiveSneakPeekStyle(
+                Defaults[.sneakPeekStyles],
+                hasNotch: screen.safeAreaInsets.top > 0,
+                keptInMenuBar: Defaults[.sneakPeekInMenuBarWithoutNotch]) == .inline
 
         let centerWidth: CGFloat = isInlineExpanding
             ? 380
