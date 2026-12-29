@@ -33,6 +33,41 @@ final class XPCPeerRequirementTests: XCTestCase {
         XCTAssertNil(XPCPeerRequirement.requirement(forPeer: "p", own: nil, ownExpectedIdentifier: XPCPeerRequirement.appIdentifier))
     }
 
+    func testPolicyRequiresPeerIdentityInSignedBuilds() {
+        let adHoc = XPCPeerRequirement.SigningInfo(identifier: XPCPeerRequirement.helperIdentifier, teamIdentifier: nil)
+        XCTAssertEqual(
+            XPCPeerRequirement.peerPolicy(
+                forPeer: XPCPeerRequirement.appIdentifier, own: adHoc, ownExpectedIdentifier: XPCPeerRequirement.helperIdentifier),
+            .require(#"identifier "dev.lovinmaxwell.notchyard""#))
+    }
+
+    func testPolicyRefusesWhenOwnSignatureIsUnusable() {
+        let renamed = XPCPeerRequirement.SigningInfo(identifier: "something.else", teamIdentifier: nil)
+        XCTAssertEqual(
+            XPCPeerRequirement.peerPolicy(
+                forPeer: XPCPeerRequirement.appIdentifier, own: renamed, ownExpectedIdentifier: XPCPeerRequirement.helperIdentifier),
+            .refuse)
+        XCTAssertEqual(
+            XPCPeerRequirement.peerPolicy(
+                forPeer: XPCPeerRequirement.appIdentifier, own: nil, ownExpectedIdentifier: XPCPeerRequirement.helperIdentifier),
+            .refuse)
+    }
+
+    func testPolicyLeavesLinkerSignedDevelopmentBuildsToTheOtherChecks() {
+        let linker = XPCPeerRequirement.SigningInfo(identifier: "BoringNotchXPCHelper", teamIdentifier: nil, isLinkerSigned: true)
+        XCTAssertEqual(
+            XPCPeerRequirement.peerPolicy(
+                forPeer: XPCPeerRequirement.appIdentifier, own: linker, ownExpectedIdentifier: XPCPeerRequirement.helperIdentifier),
+            .linkerSignedBuild)
+    }
+
+    /// The app sets "never" on its helper connection when it must refuse; an unparsable
+    /// requirement would raise instead of refusing.
+    func testRefusalRequirementParses() {
+        var parsed: SecRequirement?
+        XCTAssertEqual(SecRequirementCreateWithString("never" as CFString, [], &parsed), errSecSuccess)
+    }
+
     func testHelperAcceptsOnlyItsOwnHostApp() {
         let helper = URL(fileURLWithPath: "/Applications/Notchyard.app/Contents/XPCServices/H.xpc/Contents/MacOS/H")
         let host = URL(fileURLWithPath: "/Applications/Notchyard.app/Contents/MacOS/Notchyard")

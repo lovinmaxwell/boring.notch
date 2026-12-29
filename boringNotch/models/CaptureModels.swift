@@ -303,6 +303,7 @@ struct SampledColor: Equatable, Sendable {
         case .hex: return hex
         case .rgb: return rgb
         case .hsl: return hsl
+        case .oklch: return oklch
         }
     }
 }
@@ -311,6 +312,7 @@ enum ColorFormat: String, CaseIterable, Identifiable, Sendable {
     case hex
     case rgb
     case hsl
+    case oklch
 
     var id: String { rawValue }
 
@@ -319,6 +321,7 @@ enum ColorFormat: String, CaseIterable, Identifiable, Sendable {
         case .hex: return "HEX"
         case .rgb: return "RGB"
         case .hsl: return "HSL"
+        case .oklch: return "OKLCH"
         }
     }
 }
