@@ -133,6 +133,20 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         return service
     }
 
+    /// For feature extensions in other files: records a failed helper call.
+    func recordTransportError(_ error: Error) {
+        lastError = .transport(underlying: error)
+    }
+
+    /// A proxy for one-way calls whose order matters (terminal input): messages sent on one
+    /// connection arrive in the order they were sent, which separate async calls do not promise.
+    func orderedProxy() -> BoringNotchXPCHelperProtocol? {
+        _ = ensureRemoteService()
+        return connection?.remoteObjectProxyWithErrorHandler { [weak self] error in
+            Task { @MainActor in self?.lastError = .transport(underlying: error) }
+        } as? BoringNotchXPCHelperProtocol
+    }
+
     private func makeAppDelegateInterface() -> NSXPCInterface {
         let interface = NSXPCInterface(with: (any BoringNotchXPCAppDelegate).self)
         interface.setClasses(

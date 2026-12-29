@@ -22,6 +22,8 @@ final class BatteryStatusViewModel: ObservableObject {
         case plugged(Bool)
         case lowPower(Bool)
         case charging(isCharging: Bool, level: Float)
+        case fullyCharged
+        case lowBattery
     }
 
     /// Each label is a literal so the string catalog picks it up for translation;
@@ -41,11 +43,16 @@ final class BatteryStatusViewModel: ObservableObject {
                 return "Not charging"
             }
             return "Full charge"
+        case .fullyCharged:
+            return "Fully charged"
+        case .lowBattery:
+            return "Low battery"
         }
     }
 
     private let managerBattery = BatteryActivityManager.shared
     private var managerBatteryId: Int?
+    private var alertTracker: BatteryAlertTracker?
 
     static let shared = BatteryStatusViewModel()
 
@@ -90,6 +97,7 @@ final class BatteryStatusViewModel: ObservableObject {
             withAnimation {
                 self.levelBattery = level
             }
+            checkChargeAlerts()
 
         case .lowPowerModeChanged(let isEnabled):
             Log.battery.debug("⚡ Low power mode: \(isEnabled ? "Enabled" : "Disabled")")
@@ -133,6 +141,23 @@ final class BatteryStatusViewModel: ObservableObject {
         }
     }
 
+    /// Shows the "fully charged" or "low battery" notice once when the charge crosses it.
+    private func checkChargeAlerts() {
+        let threshold = Defaults[.batteryLowThreshold]
+        var tracker = alertTracker
+            ?? BatteryAlertTracker(level: levelBattery, isPluggedIn: isPluggedIn, lowThreshold: threshold)
+        let alert = tracker.update(
+            level: levelBattery, isPluggedIn: isPluggedIn, lowThreshold: threshold,
+            fullEnabled: Defaults[.batteryFullAlert], lowEnabled: Defaults[.batteryLowAlert]
+        )
+        alertTracker = tracker
+        guard let alert else { return }
+        withAnimation {
+            lastStatus = alert == .fullyCharged ? .fullyCharged : .lowBattery
+        }
+        notifyImportanChangeStatus()
+    }
+
     /// Updates the battery information with the given BatteryInfo instance
     /// - Parameter batteryInfo: The BatteryInfo instance containing the battery data
     private func updateBatteryInfo(_ batteryInfo: BatteryInfo) {
@@ -147,6 +172,9 @@ final class BatteryStatusViewModel: ObservableObject {
             self.maxAdapterWatts = batteryInfo.maxAdapterWatts
             self.lastStatus = .plugged(batteryInfo.isPluggedIn)
         }
+        alertTracker = BatteryAlertTracker(
+            level: batteryInfo.currentCapacity, isPluggedIn: batteryInfo.isPluggedIn,
+            lowThreshold: Defaults[.batteryLowThreshold])
     }
 
     /// Notifies important changes in the battery status with an optional delay

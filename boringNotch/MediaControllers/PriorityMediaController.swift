@@ -33,7 +33,14 @@ final class PriorityMediaController: MediaControllerProtocol {
     /// `active`/`playing` are parallel arrays in priority order. Because generic Now Playing is
     /// pinned last and reports `isActive() == true`, a running app source always outranks it, and a
     /// dedicated controller outranks Now Playing mirroring the same app whenever the app is playing.
-    nonisolated static func selectLiveIndex(active: [Bool], playing: [Bool]) -> Int? {
+    ///
+    /// `followed` is the source the user picked while several play: it wins for as long as it is
+    /// active and playing, and the rule above applies again once it stops.
+    nonisolated static func selectLiveIndex(active: [Bool], playing: [Bool], followed: Int? = nil) -> Int? {
+        if let followed, active.indices.contains(followed), active[followed],
+           playing.indices.contains(followed), playing[followed] {
+            return followed
+        }
         for i in active.indices where active[i] && playing.indices.contains(i) && playing[i] { return i }
         for i in active.indices where active[i] { return i }
         return nil
@@ -44,6 +51,19 @@ final class PriorityMediaController: MediaControllerProtocol {
     @Published private var playbackState = PlaybackState(bundleIdentifier: "")
     /// Type of the source whose state is currently surfaced (nil until one is live).
     @Published private(set) var liveType: MediaControllerType?
+    /// Sources that are playing right now, in priority order.
+    @Published private(set) var playingTypes: [MediaControllerType] = []
+
+    /// The source the user picked to follow while several play (nil = priority order).
+    var followedType: MediaControllerType? {
+        didSet {
+            guard followedType != oldValue else { return }
+            // A pick is a deliberate switch: no debounce.
+            cancelPendingFlip()
+            if let desired = currentDesiredIndex() { liveIndex = desired }
+            publishCurrentLive()
+        }
+    }
 
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> {
         $playbackState.eraseToAnyPublisher()
@@ -116,8 +136,16 @@ final class PriorityMediaController: MediaControllerProtocol {
     private func currentDesiredIndex() -> Int? {
         Self.selectLiveIndex(
             active: sources.map { $0.controller.isActive() },
-            playing: childStates.map(\.isPlaying)
+            playing: childStates.map(\.isPlaying),
+            followed: followedType.flatMap { type in sources.firstIndex { $0.type == type } }
         )
+    }
+
+    private func updatePlayingTypes() {
+        let playing = sources.indices
+            .filter { childStates.indices.contains($0) && childStates[$0].isPlaying && sources[$0].controller.isActive() }
+            .map { sources[$0].type }
+        if playing != playingTypes { playingTypes = playing }
     }
 
     private func cancelPendingFlip() {
@@ -126,6 +154,7 @@ final class PriorityMediaController: MediaControllerProtocol {
     }
 
     private func recomputeAndRepublish() {
+        updatePlayingTypes()
         guard let desired = currentDesiredIndex() else {
             // Nothing active: keep the last live source (freeze).
             cancelPendingFlip()

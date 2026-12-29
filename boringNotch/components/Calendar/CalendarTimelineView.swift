@@ -16,6 +16,7 @@ struct CalendarTimelineView: View {
     @Default(.hideCompletedReminders) private var hideCompletedReminders
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewportWidth = 524.0
+    @State private var addingEvent = false
     @State private var windowCenter: Date
     @State private var displayedDate: Date
     @State private var targetDay: Date
@@ -57,7 +58,10 @@ struct CalendarTimelineView: View {
     var body: some View {
         VStack(spacing: 8) {
             header
-            if hasAccess {
+            if addingEvent {
+                AddCalendarEventView(day: displayedDate) { addingEvent = false }
+                    .frame(maxHeight: .infinity, alignment: .top)
+            } else if hasAccess {
                 ZStack(alignment: .bottom) {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
                         let ranges = visibleRanges
@@ -128,6 +132,7 @@ struct CalendarTimelineView: View {
             if loading { ProgressView().controlSize(.mini) }
             Spacer(minLength: 8)
             Text("↕ DAYS   ↔ HOURS").font(.system(size: 9, weight: .medium)).foregroundStyle(.white.opacity(0.4))
+            CalendarAddEventButton { addingEvent = true }
             CalendarScaleControl(scale: $timelineScale, minimumScale: fitScale)
             dayArrow("chevron.up", offset: -1)
             Button("Today", action: goToToday)

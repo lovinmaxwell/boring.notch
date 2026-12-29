@@ -334,6 +334,21 @@ final class CalendarManager: ObservableObject {
         await updateEvents()
     }
 
+    func writableEventCalendars() async -> (calendars: [CalendarModel], defaultID: String?) {
+        await calendarService.writableEventCalendars()
+    }
+
+    /// Saves the event the add-event form describes; the store-changed notification reloads.
+    func addEvent(_ draft: NewCalendarEventDraft) async throws {
+        guard let calendarID = draft.calendarID, !draft.trimmedTitle.isEmpty else {
+            throw NewCalendarEventError.invalid
+        }
+        let interval = draft.interval()
+        try await calendarService.createEvent(
+            title: draft.trimmedTitle, start: interval.start, end: interval.end,
+            isAllDay: interval.isAllDay, calendarID: calendarID)
+    }
+
     func setReminderCompleted(reminderID: String, completed: Bool) async {
         await calendarService.setReminderCompleted(reminderID: reminderID, completed: completed)
         invalidateDaysWithEventsCache()

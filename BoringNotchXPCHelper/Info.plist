@@ -2,12 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Shown in the Automation permission prompt when replying to an
-	     iMessage notification. Required here, on the helper, because the
-	     helper is the process that sends the Apple event — without it macOS
-	     kills the process instead of prompting. -->
+	<!-- Shown in the Automation permission prompt when a reply typed in the
+	     notch is sent to the app it belongs to (an iMessage conversation, or a
+	     coding agent's Terminal or iTerm tab). Required here, on the helper,
+	     because the helper is the process that sends the Apple event — without
+	     it macOS kills the process instead of prompting. -->
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Notchyard sends your replies to iMessage conversations from the notch.</string>
+	<string>Notchyard sends the replies you type in the notch to the conversation or terminal tab they belong to.</string>
 	<key>XPCService</key>
 	<dict>
 		<key>ServiceType</key>

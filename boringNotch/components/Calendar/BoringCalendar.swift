@@ -629,7 +629,7 @@ struct CalendarView: View {
     }
 
     private enum CalendarPane {
-        case day, month, year
+        case day, month, year, addEvent
     }
 
     /// Height of the month/year grids. The header above them is ~22pt, and header + grid must stay
@@ -674,6 +674,12 @@ struct CalendarView: View {
                     calendarPane = .month
                 }
                 .frame(height: Self.gridPaneHeight, alignment: .top)
+
+            case .addEvent:
+                AddCalendarEventView(day: selectedDate) {
+                    calendarPane = .day
+                }
+                .frame(height: Self.gridPaneHeight + 22, alignment: .top)
             }
         }
         .onChange(of: selectedDate) {
@@ -758,6 +764,10 @@ struct CalendarView: View {
         .buttonStyle(.plain)
     }
 
+    private var addEventButton: some View {
+        CalendarAddEventButton { calendarPane = .addEvent }
+    }
+
     /// Header for month/year panes: tappable month + year, optional month chevrons.
     private func monthYearHeader(showChevrons: Bool) -> some View {
         HStack(alignment: .center, spacing: 6) {
@@ -803,6 +813,7 @@ struct CalendarView: View {
                 monthLabelButton(for: selectedDate)
                 yearLabelButton(for: selectedDate)
                 Spacer()
+                addEventButton
             }
             .padding(.horizontal, 4)
 
@@ -816,7 +827,10 @@ struct CalendarView: View {
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 monthLabelButton(for: selectedDate)
-                yearLabelButton(for: selectedDate)
+                HStack(spacing: 4) {
+                    yearLabelButton(for: selectedDate)
+                    addEventButton
+                }
             }
 
                 WheelPicker(selectedDate: $selectedDate, config: Config())
@@ -830,7 +844,10 @@ struct CalendarView: View {
             VStack(alignment: .leading, spacing: 4) {
                 VStack(alignment: .leading, spacing: 0) {
                     monthLabelButton(for: selectedDate)
-                    yearLabelButton(for: selectedDate)
+                    HStack(spacing: 4) {
+                        yearLabelButton(for: selectedDate)
+                        addEventButton
+                    }
                 }
                 .padding(.leading, 4)
 

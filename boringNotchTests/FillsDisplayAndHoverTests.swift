@@ -89,7 +89,7 @@ final class FullscreenPolicyTests: XCTestCase {
     func testEveryActivityMapsToAKind() {
         XCTAssert(FullscreenActivityKind(.music) == .music)
         XCTAssert(FullscreenActivityKind(.pomodoro) == .timer)
-        XCTAssert(FullscreenActivityKind(.codex) == .agents)
+        XCTAssert(FullscreenActivityKind(.agents) == .agents)
         XCTAssert(FullscreenActivityKind(.keepAwake) == .keepAwake)
         XCTAssert(FullscreenActivityKind(.microphone) == .microphone)
     }

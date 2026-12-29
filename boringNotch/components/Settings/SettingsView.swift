@@ -104,8 +104,8 @@ struct SettingsView: View {
                         KeepAwake()
                     case .wellness:
                         WellnessSettings()
-                    case .codex:
-                        CodexActivitySettingsView()
+                    case .agents:
+                        AgentsSettingsView()
                     case .osd:
                         OSDSettings()
                     case .externalDisplay:
@@ -134,6 +134,10 @@ struct SettingsView: View {
                         WebcamSettingsView(camera: camera)
                     case .extensions:
                         ExtensionsSettingsView()
+                    case .terminal:
+                        TerminalSettingsView()
+                    case .runShortcuts:
+                        RunShortcutsSettingsView()
                     case .shortcuts:
                         ShortcutsSettingsView()
                     case .about:

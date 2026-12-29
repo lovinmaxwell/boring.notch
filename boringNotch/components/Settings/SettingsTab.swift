@@ -19,7 +19,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notes
     case keepAwake
     case wellness
-    case codex
+    case agents
     case shelf
     case dock
     case todos
@@ -36,6 +36,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notifications
     case liveActivities
     case extensions
+    case terminal
+    case runShortcuts
     case shortcuts
     case about
 
@@ -61,7 +63,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notes: "Notes"
         case .keepAwake: "Keep Awake"
         case .wellness: "Wellness"
-        case .codex: "Codex"
+        case .agents: "Agents"
         case .shelf: "Shelf"
         case .dock: "Dock"
         case .todos: "Todos"
@@ -78,6 +80,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: "Notifications"
         case .liveActivities: "Live Activities"
         case .extensions: "Extensions"
+        case .terminal: "Terminal"
+        case .runShortcuts: "Run Shortcuts"
         case .shortcuts: "Shortcuts"
         case .about: "About"
         }
@@ -98,7 +102,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notes: .system("note.text")
         case .keepAwake: .system("cup.and.heat.waves")
         case .wellness: .system("eye")
-        case .codex: .system("terminal.fill")
+        case .agents: .system("terminal.fill")
         case .shelf: .system("tray.and.arrow.down")
         case .dock: .system("bookmark.fill")
         case .todos: .system("checklist")
@@ -115,6 +119,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: .system("bell.badge")
         case .liveActivities: .system("sparkles.rectangle.stack")
         case .extensions: .system("puzzlepiece.extension")
+        case .terminal: .system("apple.terminal")
+        case .runShortcuts: .system("bolt.circle")
         case .shortcuts: .system("keyboard")
         case .about: .system("info.circle")
         }
@@ -138,7 +144,7 @@ extension SettingsTab {
         case .notes: NotesSettings.SearchKey.entries
         case .keepAwake: KeepAwake.SearchKey.entries
         case .wellness: WellnessSettings.SearchKey.entries
-        case .codex: CodexActivitySettingsView.SearchKey.entries
+        case .agents: AgentsSettingsView.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
         case .dock: DockSettingsView.SearchKey.entries
         case .todos: TodoSettings.SearchKey.entries
@@ -155,6 +161,8 @@ extension SettingsTab {
         case .notifications: NotificationSettingsView.SearchKey.entries
         case .liveActivities: LiveActivitySettingsView.SearchKey.entries
         case .extensions: ExtensionsSettingsView.SearchKey.entries
+        case .terminal: TerminalSettingsView.SearchKey.entries
+        case .runShortcuts: RunShortcutsSettingsView.SearchKey.entries
         case .shortcuts: ShortcutsSettingsView.SearchKey.entries
         case .about: []
         }

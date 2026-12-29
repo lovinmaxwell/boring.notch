@@ -240,7 +240,23 @@ class MusicVisualizerModel: NSView, AudioCaptureLevelsConsumer {
     }
 }
 
-struct MusicVisualizer: NSViewRepresentable {
+/// The small visualizer beside the album art, in the style picked in Settings.
+struct MusicVisualizer: View {
+    let isPlaying: Bool
+    let tintColor: Color
+    @Default(.playerVisualizerStyle) private var style
+
+    var body: some View {
+        switch style {
+        case .bars:
+            MusicBarsVisualizer(isPlaying: isPlaying, tintColor: tintColor)
+        case .circle, .wave:
+            PlayerShapeVisualizer(style: style, isPlaying: isPlaying, tintColor: tintColor)
+        }
+    }
+}
+
+struct MusicBarsVisualizer: NSViewRepresentable {
     let isPlaying: Bool
     let tintColor: Color
     @Default(.realtimeAudioWaveform) var realtimeEnabled: Bool
