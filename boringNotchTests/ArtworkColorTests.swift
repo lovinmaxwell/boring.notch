@@ -48,4 +48,28 @@ final class ArtworkColorTests: XCTestCase {
         XCTAssertEqual(color.greenComponent, 0, accuracy: 0.02)
         XCTAssertEqual(color.blueComponent, 0, accuracy: 0.02)
     }
+
+    private func pngData(width: Int, height: Int) throws -> Data {
+        let artwork = try image(width: width, height: height, color: CGColor(red: 0, green: 0, blue: 1, alpha: 1))
+        let cgImage = try XCTUnwrap(artwork.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        return try XCTUnwrap(NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:]))
+    }
+
+    func testDownsampledArtworkCapsLongSideAndKeepsAspectRatio() throws {
+        let artwork = try XCTUnwrap(NSImage.downsampled(from: try pngData(width: 3000, height: 1500), maxPixelSize: 600))
+        let cgImage = try XCTUnwrap(artwork.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        XCTAssertEqual(cgImage.width, 600)
+        XCTAssertEqual(cgImage.height, 300)
+    }
+
+    func testDownsampledArtworkNeverUpscalesSmallImages() throws {
+        let artwork = try XCTUnwrap(NSImage.downsampled(from: try pngData(width: 100, height: 100), maxPixelSize: 600))
+        let cgImage = try XCTUnwrap(artwork.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        XCTAssertEqual(cgImage.width, 100)
+        XCTAssertEqual(cgImage.height, 100)
+    }
+
+    func testDownsampledArtworkRejectsNonImageData() {
+        XCTAssertNil(NSImage.downsampled(from: Data("not an image".utf8), maxPixelSize: 600))
+    }
 }

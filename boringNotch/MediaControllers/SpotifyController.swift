@@ -11,9 +11,9 @@ import SwiftUI
 
 @MainActor
 final class SpotifyController: MediaControllerProtocol {
-    func setFavorite(_ favorite: Bool) async {
-        // Placeholder
-    }
+    /// Spotify offers no way to like a track: its scripting dictionary only has
+    /// a read-only `starred` flag, and it publishes no like command to Now Playing.
+    func setFavorite(_ favorite: Bool) async {}
 
     // MARK: - Properties
     @Published private var playbackState: PlaybackState = PlaybackState(

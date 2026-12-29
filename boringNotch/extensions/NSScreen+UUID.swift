@@ -88,6 +88,11 @@ final class NSScreenUUIDCache {
     }
 
     func screen(forUUID uuid: String) -> NSScreen? {
+        if let screen = cache[uuid] { return screen }
+        // Right after a wake a display can be listed before its UUID resolves, so the rebuild
+        // on that screen-parameter change skipped it. Rescan rather than keep it unfindable
+        // until the next change, which may never come.
+        rebuildCache()
         return cache[uuid]
     }
 
