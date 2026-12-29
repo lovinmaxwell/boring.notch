@@ -361,7 +361,8 @@ final class NotchWindowManager {
             window?.visibleNotchFrame = frame
         }
 
-        // Keep the open notch above other menu bar extras' expanded panels
+        // Keep the open notch above other menu bar extras' expanded panels, and below a
+        // full-screen app's menu bar tracking window
         window.observeNotchState(of: viewModel)
 
         // Taller tabs (Apple Notes, stacked-days calendar) grow the window to fit the notch.
