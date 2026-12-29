@@ -24,6 +24,19 @@ struct LiveActivitySettingsView: View {
     var body: some View {
         Form {
             Section {
+                Defaults.Toggle(key: .showSecondActivityBubble) {
+                    Text("Show a second activity beside the notch")
+                }
+                .settingsSearchAnchor(SearchKey.secondBubble)
+            } header: {
+                Text("Several activities")
+            } footer: {
+                Text("When more than one activity runs, a small bubble beside the closed notch shows the next one. Swipe the notch sideways to bring it forward.")
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+            }
+
+            Section {
                 Defaults.Toggle(key: .downloadsActivity) {
                     Text("Show browser downloads in the notch")
                 }
@@ -139,6 +152,7 @@ struct LiveActivitySettingsView: View {
 extension LiveActivitySettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case meetings
+        case secondBubble
         case downloads
 
         static let tab = SettingsTab.liveActivities
@@ -146,6 +160,7 @@ extension LiveActivitySettingsView {
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .meetings: .init("Show meetings in the notch", section: "Meetings")
+            case .secondBubble: .init("Show a second activity beside the notch", section: "Several activities", keywords: ["Bubble", "Stack"])
             case .downloads: .init("Show browser downloads in the notch", section: "Downloads", keywords: ["download", "progress", "Safari", "Chrome", "Firefox"])
             }
         }

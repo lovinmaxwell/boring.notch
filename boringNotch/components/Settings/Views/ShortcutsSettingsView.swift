@@ -16,6 +16,8 @@ struct ShortcutsSettingsView: View {
                     .settingsSearchAnchor(SearchKey.toggleNotchOpen)
                 KeyboardShortcuts.Recorder("Open Clipboard History:", name: .openClipboardHistory)
                     .settingsSearchAnchor(SearchKey.openClipboardHistory)
+                KeyboardShortcuts.Recorder("Open Clipboard Strip:", name: .openClipboardShelf)
+                    .settingsSearchAnchor(SearchKey.openClipboardShelf)
             } header: {
                 Text("Notch")
             }
@@ -59,6 +61,7 @@ extension ShortcutsSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case toggleNotchOpen
         case openClipboardHistory
+        case openClipboardShelf
         case toggleSneakPeek
         case openTodos
 
@@ -68,6 +71,7 @@ extension ShortcutsSettingsView {
             switch self {
             case .toggleNotchOpen: .init("Toggle Notch Open:", section: "Notch")
             case .openClipboardHistory: .init("Open Clipboard History:", section: "Notch")
+            case .openClipboardShelf: .init("Open Clipboard Strip:", section: "Notch")
             case .toggleSneakPeek: .init("Toggle Sneak Peek:", section: "Media")
             case .openTodos: .init("Open Todos:", section: "Todos")
             }

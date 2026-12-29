@@ -15,7 +15,7 @@ extension ContentView {
     var showingPersistentMusicPeek: Bool {
         Defaults[.sneakPeekAlwaysVisible]
             && vm.notchState == .closed
-            && !vm.hideOnClosed
+            && !musicHiddenByFullscreen
             && !coordinator.expandingView.show
             && (musicManager.isPlaying || !musicManager.isPlayerIdle)
             && coordinator.musicLiveActivityEnabled
@@ -36,7 +36,7 @@ extension ContentView {
         if showingPersistentStandardPeek && !shouldHideNowPlayingForMenuBar { return true }
         guard coordinator.shouldShowSneakPeek(on: vm.screenUUID) else { return false }
         guard coordinator.sneakPeekState(for: vm.screenUUID).type == .music else { return true }
-        return !vm.hideOnClosed && !shouldHideNowPlayingForMenuBar && Defaults[.sneakPeekStyles] == .standard
+        return !musicHiddenByFullscreen && !shouldHideNowPlayingForMenuBar && Defaults[.sneakPeekStyles] == .standard
     }
 
     func standardMusicPeek() -> some View {

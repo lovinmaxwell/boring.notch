@@ -57,6 +57,8 @@ final class PomodoroManager: ObservableObject {
     @Published private(set) var completedFocusSessions = 0
     /// Today's completed focus sessions and focus time (only recorded while statistics are on).
     @Published private(set) var today = PomodoroDayStat(sessions: 0, focusSeconds: 0)
+    /// What the current focus session is for (a to-do's title), shown under the phase name.
+    @Published private(set) var focusTitle: String?
 
     private var endDate: Date?
     private var ticker: Task<Void, Never>?
@@ -134,9 +136,19 @@ final class PomodoroManager: ObservableObject {
         ticker?.cancel()
     }
 
+    /// Starts a fresh focus session for `title` (a to-do), replacing whatever was running.
+    func startFocus(on title: String) {
+        stopTicker()
+        phase = .focus
+        remaining = Self.duration(for: .focus)
+        focusTitle = title
+        start()
+    }
+
     /// Stops the timer and returns to a fresh focus session.
     func reset() {
         stopTicker()
+        focusTitle = nil
         phase = .focus
         completedFocusSessions = 0
         remaining = Self.duration(for: .focus)

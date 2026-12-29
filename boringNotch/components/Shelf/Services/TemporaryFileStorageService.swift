@@ -93,6 +93,12 @@ final class TemporaryFileStorageService: Sendable {
         return false
     }
 
+    /// Reduces a name supplied by another app to a single path component.
+    nonisolated static func safeFilename(_ name: String?, fallback: String) -> String {
+        let component = ((name ?? "") as NSString).lastPathComponent
+        return ["", ".", "..", "/"].contains(component) ? fallback : component
+    }
+
     // MARK: - Private Implementation
 
     private func createTempFile(for type: TempFileType, deduplicationKey: String?) -> URL? {
@@ -101,7 +107,7 @@ final class TemporaryFileStorageService: Sendable {
 
         switch type {
         case .data(let data, let suggestedName):
-            let filename = suggestedName ?? ".dat"
+            let filename = Self.safeFilename(suggestedName, fallback: ".dat")
             let dirURL = tempDir.appendingPathComponent(directoryName, isDirectory: true)
             let fileURL = dirURL.appendingPathComponent(filename)
 
