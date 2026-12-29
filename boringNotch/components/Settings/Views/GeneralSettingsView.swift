@@ -90,6 +90,15 @@ struct GeneralSettings: View {
             }
 
             Section {
+                Defaults.Toggle("Show time tab", key: .showTimeTab)
+                    .settingsSearchAnchor(SearchKey.timeTab)
+                Defaults.Toggle("Show date tab", key: .showDateTab)
+                    .settingsSearchAnchor(SearchKey.dateTab)
+            } header: {
+                Text("Time & date")
+            }
+
+            Section {
                 Defaults.Toggle("Enable Screen Recording Detection", key: .enableScreenRecordingDetection)
                 Defaults.Toggle("Show Recording Indicator", key: .showRecordingIndicator)
                     .disabled(!enableScreenRecordingDetection)
@@ -151,6 +160,8 @@ extension GeneralSettings {
         case language
         case displayBehavior
         case preferredDisplay
+        case timeTab
+        case dateTab
 
         static let tab = SettingsTab.general
 
@@ -161,6 +172,8 @@ extension GeneralSettings {
             case .language: .init("Language", section: "App")
             case .displayBehavior: .init("Display behavior", section: "Displays")
             case .preferredDisplay: .init("Preferred display", section: "Displays")
+            case .timeTab: .init("Show time tab", section: "Time & date")
+            case .dateTab: .init("Show date tab", section: "Time & date")
             }
         }
     }

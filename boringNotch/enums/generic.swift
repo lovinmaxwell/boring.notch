@@ -45,6 +45,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case display
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
+    /// Current time, large (PR 1369).
+    case time
+    /// Today's date (PR 1369).
+    case date
     case dailyPlanning
 
     var id: String { self.rawValue }
@@ -92,6 +96,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .dock
         case "display":
             self = .display
+        case "time":
+            self = .time
+        case "date":
+            self = .date
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -135,6 +143,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Dock"
         case .display:
             "Display"
+        case .time:
+            "Time"
+        case .date:
+            "Date"
         case .dailyPlanning:
             "Planning"
         }
@@ -176,6 +188,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "bookmark.fill"
         case .display:
             "sun.max.fill"
+        case .time:
+            "clock.fill"
+        case .date:
+            "calendar.day.timeline.left"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -220,6 +236,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.showDock]
         case .display:
             return Defaults[.showDisplayTab]
+        case .time:
+            return Defaults[.showTimeTab]
+        case .date:
+            return Defaults[.showDateTab]
         case .dailyPlanning:
             return false
         }

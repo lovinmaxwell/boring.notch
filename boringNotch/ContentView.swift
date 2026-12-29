@@ -1234,6 +1234,10 @@ struct ContentView: View {
                             NotificationHistoryView()
                         case .camera:
                             CameraTabView()
+                        case .time:
+                            NotchTimeView()
+                        case .date:
+                            NotchDateView()
                         }
                         }
                         // One identity per tab, so a tab change is a removal plus an insertion
