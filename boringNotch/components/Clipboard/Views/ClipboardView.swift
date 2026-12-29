@@ -9,8 +9,12 @@ import SwiftUI
 
 struct ClipboardView: View {
     @EnvironmentObject var vm: BoringViewModel
-    @StateObject private var store = ClipboardStore.shared
+    @ObservedObject private var store: ClipboardStore
+    @StateObject private var model: ClipboardBrowserModel
     @Default(.clipboardHistoryEnabled) private var isEnabled
+
+    @FocusState private var searchFocused: Bool
+    @State private var hostWindow: BoringNotchSkyLightWindow?
 
     /// Cards are wider than the Shelf's 105pt because text is the dominant kind here and four
     /// readable lines is the whole point.
@@ -20,9 +24,23 @@ struct ClipboardView: View {
     @State private var confirmingClear = false
     @State private var clearConfirmTask: Task<Void, Never>?
 
+    init(store: ClipboardStore = .shared) {
+        _store = ObservedObject(wrappedValue: store)
+        _model = StateObject(wrappedValue: ClipboardBrowserModel(store: store))
+    }
+
     var body: some View {
         panel
             .transaction { $0.animation = vm.animation }
+            .background(ClipboardHostWindowReader { hostWindow = $0 as? BoringNotchSkyLightWindow })
+            // Typing in the search field needs the notch window to be key; give it back as
+            // soon as the field loses focus so the notch never holds the keyboard otherwise.
+            .onChange(of: searchFocused) { _, focused in
+                hostWindow?.wantsKeyForTextInput = focused
+            }
+            .onDisappear {
+                hostWindow?.wantsKeyForTextInput = false
+            }
     }
 
     private var panel: some View {
@@ -31,15 +49,26 @@ struct ClipboardView: View {
             // and this panel accepts no drops.
             .fill(Color.white.opacity(0.05))
             .overlay {
-                content
-                    .padding(12)
-            }
-            .overlay(alignment: .topTrailing) {
-                if !store.isEmpty {
-                    clearAllButton
-                        .padding(8)
+                VStack(spacing: 8) {
+                    if isEnabled && (!store.isEmpty || model.editor != nil) {
+                        header
+                    }
+                    content
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                .padding(12)
             }
+    }
+
+    private var header: some View {
+        HStack(spacing: 6) {
+            ClipboardSearchField(model: model, focus: $searchFocused)
+                .frame(maxWidth: 220)
+            ClipboardTypeMenu(model: model)
+            ClipboardScopeMenu(model: model, store: store)
+            Spacer(minLength: 0)
+            clearAllButton
+        }
     }
 
     @ViewBuilder
@@ -49,14 +78,33 @@ struct ClipboardView: View {
         } else if store.isEmpty {
             emptyState
         } else {
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: spacing) {
-                    ForEach(store.items) { item in
-                        ClipboardItemCard(item: item, width: cardWidth)
+            let items = model.visibleItems
+            if items.isEmpty {
+                noMatchesState
+            } else {
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: spacing) {
+                        ForEach(items) { item in
+                            ClipboardItemCard(
+                                item: item, width: cardWidth, model: model, store: store,
+                                onActivate: activate)
+                        }
                     }
                 }
+                .scrollIndicators(.never)
             }
-            .scrollIndicators(.never)
+        }
+    }
+
+    private var noMatchesState: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .imageScale(.large)
+                .foregroundStyle(.gray)
+            Text("No matching items")
+                .foregroundStyle(.gray)
+                .font(.system(.callout, design: .rounded))
+                .fontWeight(.medium)
         }
     }
 
@@ -99,14 +147,25 @@ struct ClipboardView: View {
         }
     }
 
+    /// Click: the card has copied the item. With "Paste into the active app" on, close the
+    /// notch and paste; the checkmark shows briefly first so you can see what was picked.
+    private func activate(_ item: ClipboardItem) {
+        guard ClipboardActionService.pastesOnSelect else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(220))
+            vm.close()
+            ClipboardActionService.pasteIntoFrontmostApp()
+        }
+    }
+
     /// Two-stage inline confirm. A `.confirmationDialog` would be orphaned here — the notch
-    /// closes on mouse-exit and would leave the dialog stranded.
+    /// closes on mouse-exit and would leave the dialog stranded. Pinned items stay.
     private var clearAllButton: some View {
         Button {
             if confirmingClear {
                 clearConfirmTask?.cancel()
                 confirmingClear = false
-                ClipboardActionService.clearAll()
+                ClipboardActionService.clearUnpinned()
             } else {
                 confirmingClear = true
                 clearConfirmTask?.cancel()
@@ -119,28 +178,36 @@ struct ClipboardView: View {
         } label: {
             HStack(spacing: 3) {
                 Image(systemName: "trash")
-                Text(confirmingClear ? "Confirm?" : "Clear All")
+                Text(confirmingClear ? "Confirm?" : "Clear")
             }
-            .font(.caption2)
+            .font(.system(size: 10, weight: .medium))
             .foregroundStyle(confirmingClear ? Color.red : Color.gray)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, 8)
+            .frame(height: 22)
             .background(Capsule().fill(Color.white.opacity(0.08)))
         }
         .buttonStyle(.plain)
+        .help(String(localized: "Clears every item that is not pinned", comment: "Clipboard clear button tooltip"))
         .animation(.easeInOut(duration: 0.15), value: confirmingClear)
     }
 }
 
 // MARK: - Card
 
-private struct ClipboardItemCard: View {
+/// One history entry. Used by the notch tab and the bottom strip; a click copies it and then
+/// hands it to `onActivate`, which decides whether to paste.
+struct ClipboardItemCard: View {
     let item: ClipboardItem
     let width: CGFloat
+    @ObservedObject var model: ClipboardBrowserModel
+    @ObservedObject var store: ClipboardStore
+    /// Keyboard selection in the bottom strip.
+    var isSelected = false
+    /// Shown as ⌘1…⌘9 in the bottom strip.
+    var number: Int?
+    let onActivate: (ClipboardItem) -> Void
 
-    @EnvironmentObject private var vm: BoringViewModel
     @Default(.enableHaptics) private var enableHaptics
-    @Default(.clipboardPasteOnClick) private var pasteOnClick
 
     @State private var thumbnail: NSImage?
     @State private var isHovering = false
@@ -175,6 +242,17 @@ private struct ClipboardItemCard: View {
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.1)) { isHovering = hovering }
         }
+        .overlay(alignment: .bottomTrailing) {
+            if let number, number <= 9 {
+                Text("⌘\(number)")
+                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(.black.opacity(0.55)))
+                    .padding(6)
+            }
+        }
         .onTapGesture(perform: select)
         .contextMenu { contextMenu }
         .sensoryFeedback(.success, trigger: copyFeedback)
@@ -191,6 +269,11 @@ private struct ClipboardItemCard: View {
             Image(systemName: item.iconSymbolName)
                 .font(.system(size: 10))
                 .foregroundStyle(.gray)
+            if item.isPinned {
+                Image(systemName: "pin.fill")
+                    .font(.system(size: 9))
+                    .foregroundStyle(Color.effectiveAccent)
+            }
 
             if isHovering {
                 Spacer(minLength: 0)
@@ -218,6 +301,23 @@ private struct ClipboardItemCard: View {
     @ViewBuilder
     private func content(for kind: ClipboardItemKind) -> some View {
         switch kind {
+        case .text where item.detectedColor != nil:
+            let color = item.detectedColor ?? ClipboardColor(red: 0, green: 0, blue: 0)
+            VStack(alignment: .leading, spacing: 5) {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(color.color)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(.white.opacity(0.15), lineWidth: 1)
+                    }
+                    .frame(maxHeight: .infinity)
+                Text(item.previewText)
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+
         case .text:
             Text(item.previewText)
                 .font(.system(size: 11))
@@ -285,12 +385,13 @@ private struct ClipboardItemCard: View {
 
     private var background: some View {
         RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(.white.opacity(isHovering ? 0.12 : 0.06))
+            .fill(.white.opacity(isHovering || isSelected ? 0.12 : 0.06))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(
-                        isHovering ? Color.effectiveAccent.opacity(0.6) : .clear,
-                        lineWidth: 1
+                        isSelected ? Color.effectiveAccent
+                            : isHovering ? Color.effectiveAccent.opacity(0.6) : .clear,
+                        lineWidth: isSelected ? 2 : 1
                     )
             }
     }
@@ -312,21 +413,19 @@ private struct ClipboardItemCard: View {
 
         Divider()
 
+        ClipboardItemOrganizeMenu(item: item, model: model, store: store)
+
+        Divider()
+
         Button("Delete", role: .destructive) { ClipboardActionService.delete(item) }
     }
 
     // MARK: Actions
 
-    /// Click: copy, and with "Paste into the active app on click" on, close the notch and
-    /// paste. The checkmark shows briefly first so you can see what was picked.
+    /// Click: copy, then let the surface decide whether to paste.
     private func select() {
         copy()
-        guard pasteOnClick else { return }
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(220))
-            vm.close()
-            ClipboardActionService.pasteIntoFrontmostApp()
-        }
+        onActivate(item)
     }
 
     /// Deliberately does not reorder the list. Move-to-front would make alternating pastes of

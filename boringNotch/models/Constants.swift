@@ -25,6 +25,8 @@ let spacing: CGFloat = 16
 enum HideNotchOption: String, Defaults.Serializable {
     case always
     case nowPlayingOnly
+    /// Hide over full-screen apps only on displays without a camera housing.
+    case withoutNotchOnly
     case never
 }
 
@@ -103,8 +105,13 @@ enum DisplayMode: String, Codable, CaseIterable, Identifiable, Defaults.Serializ
     case fallbackIfPreferredUnavailable
     case activeDisplay
     case allDisplays
+    /// A notch on each display the user ticked (`notchDisplayUUIDs`).
+    case chosenDisplays
 
     var id: String { rawValue }
+
+    /// One notch window per display rather than a single notch.
+    var isPerDisplay: Bool { self == .allDisplays || self == .chosenDisplays }
 
     var title: LocalizedStringKey {
         switch self {
@@ -116,6 +123,8 @@ enum DisplayMode: String, Codable, CaseIterable, Identifiable, Defaults.Serializ
             "Always follow active display"
         case .allDisplays:
             "Show on all displays"
+        case .chosenDisplays:
+            "Show on the displays I choose"
         }
     }
 }
@@ -616,6 +625,7 @@ extension Defaults.Keys {
         default: WindowHeightMode.matchMenuBar
     )
     static let nonNotchHeight = Key<CGFloat>("nonNotchHeight", default: 32)
+    static let fullHeightIdleNotch = Key<Bool>("fullHeightIdleNotch", default: false)
     static let notchHeight = Key<CGFloat>("notchHeight", default: 32)
     static let nonNotchWidth = Key<CGFloat>("nonNotchWidth", default: 185)
     static let openNotchWidth = Key<CGFloat>("openNotchWidth", default: 640)
@@ -877,7 +887,6 @@ extension Defaults.Keys {
     // MARK: Todos
     static let showTodosTab = Key<Bool>("showTodosTab", default: true)
     static let todosCheckboxColor = Key<Color>("todosCheckboxColor", default: .white)
-    static let todosAutoRemoveDelay = Key<Double>("todosAutoRemoveDelay", default: 1.5)
     
     // MARK: Time & date tabs (PR 1369)
     static let showTimeTab = Key<Bool>("showTimeTab", default: false)

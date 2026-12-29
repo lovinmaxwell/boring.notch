@@ -126,6 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var observers: [Any] = []
     private var activeDisplayObserver: NSObjectProtocol?
     private var displayModeTask: Task<Void, Never>?
+    private var notchDisplaysTask: Task<Void, Never>?
     private var observedDisplayMode: DisplayMode?
 
     /// Kept for existing internal readers; the state itself moved to the manager.
@@ -177,6 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MusicManager.shared.destroy()
             NotchAvoidanceController.shared.stop()
             windowManager.cleanup()
+            LockScreenWidgetsController.shared.stop()
             LockScreenWidgetCoordinator.shared.shutdown()
             FloatingDropTargetController.shared.stop()
             ScreenTimeManager.shared.stop()
@@ -196,6 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         observers.removeAll()
 
         displayModeTask?.cancel()
+        notchDisplaysTask?.cancel()
         MainActor.assumeIsolated { setActiveDisplayObserver(enabled: false, reposition: false) }
     }
 
@@ -266,6 +269,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // loads extensions the user installed and enabled (no network).
         BuiltinLiveActivitySource.shared.start()
         ExtensionManager.shared.start()
+        // Lock-screen widgets: nothing is shown until the user turns one on.
+        LockScreenWidgetsController.shared.start()
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()
 
@@ -434,15 +439,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor [weak self] in
                 guard let self, Defaults[.showTodosTab] else { return }
 
-                let mouseLocation = NSEvent.mouseLocation
-                var viewModel = self.vm
-                if Defaults[.displayMode] == .allDisplays,
-                   let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }),
-                   let uuid = screen.displayUUID,
-                   let screenViewModel = self.viewModels[uuid] {
-                    viewModel = screenViewModel
-                }
-
+                let viewModel = self.viewModelUnderPointer()
                 _ = viewModel.open()
                 self.coordinator.currentView = .todos
             }
@@ -452,20 +449,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { [weak self] in
                 guard let self = self else { return }
 
-                let mouseLocation = NSEvent.mouseLocation
-
-                var viewModel = self.vm
-
-                if Defaults[.displayMode] == .allDisplays {
-                    for screen in NSScreen.screens {
-                        if screen.frame.contains(mouseLocation) {
-                            if let uuid = screen.displayUUID, let screenViewModel = self.viewModels[uuid] {
-                                viewModel = screenViewModel
-                                break
-                            }
-                        }
-                    }
-                }
+                let viewModel = await MainActor.run { self.viewModelUnderPointer() }
 
                 self.closeNotchTask?.cancel()
                 self.closeNotchTask = nil
@@ -500,14 +484,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor [weak self] in
                 guard let self, Defaults[.clipboardHistoryEnabled] else { return }
 
-                let mouseLocation = NSEvent.mouseLocation
-                var viewModel = self.vm
-                if Defaults[.displayMode] == .allDisplays,
-                   let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }),
-                   let uuid = screen.displayUUID,
-                   let screenViewModel = self.viewModels[uuid] {
-                    viewModel = screenViewModel
-                }
+                let viewModel = self.viewModelUnderPointer()
                 self.closeNotchTask?.cancel()
                 self.closeNotchTask = nil
 
@@ -519,6 +496,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
+        // Shows clipboard history in the strip along the bottom of the screen.
+        ClipboardShelfController.shared.installShortcut()
 
         // Sync notch height with real value on app launch if mode is matchRealNotchSize
         syncNotchHeightIfNeeded()
@@ -535,11 +514,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let previousMode = self.observedDisplayMode
                 self.observedDisplayMode = mode
 
-                if let previousMode, (previousMode == .allDisplays) != (mode == .allDisplays) {
+                if let previousMode, previousMode.isPerDisplay != mode.isPerDisplay {
                     self.windowManager.cleanupWindows(shouldInvert: true)
                 }
 
                 self.setActiveDisplayObserver(enabled: mode == .activeDisplay, reposition: false)
+                self.windowManager.adjustWindowPosition(changeAlpha: true)
+                self.windowManager.setupDragDetectors()
+            }
+        }
+
+        notchDisplaysTask = Task { @MainActor [weak self] in
+            for await _ in Defaults.updates(.notchDisplayUUIDs, initial: false) {
+                guard let self else { return }
+                guard Defaults[.displayMode] == .chosenDisplays else { continue }
                 self.windowManager.adjustWindowPosition(changeAlpha: true)
                 self.windowManager.setupDragDetectors()
             }
@@ -704,7 +692,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         dailyWorkflowDismissTask = nil
         coordinator.currentView = .dailyPlanning
 
-        if Defaults[.displayMode] == .allDisplays {
+        if Defaults[.displayMode].isPerDisplay {
             let preferredViewModel = viewModels[coordinator.selectedScreenUUID] ?? viewModels.values.first
             _ = preferredViewModel?.open()
         } else {

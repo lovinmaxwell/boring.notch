@@ -194,9 +194,14 @@ struct MediaSettingsView: View {
                     Text("Hide for all apps").tag(HideNotchOption.always)
                     Text("Hide for media app only").tag(
                         HideNotchOption.nowPlayingOnly)
+                    Text("Hide only on displays without a notch").tag(HideNotchOption.withoutNotchOnly)
                     Text("Never hide").tag(HideNotchOption.never)
                 }
                 .settingsSearchAnchor(SearchKey.fullScreenBehavior)
+                Defaults.Toggle(key: .hideNowPlayingWhenPlayerFrontmost) {
+                    Text("Hide while the player app is in front")
+                }
+                .settingsSearchAnchor(SearchKey.hideWhenPlayerFrontmost)
                 Picker("Menu bar overlap behavior", selection: $menuBarCollisionBehavior) {
                     ForEach(MenuBarCollisionBehavior.allCases) { behavior in
                         Text(LocalizedStringKey(behavior.rawValue)).tag(behavior)
@@ -208,6 +213,10 @@ struct MediaSettingsView: View {
                 Text("Detects menu bar items that would overlap the closed Now Playing pill and hides or makes it transparent.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            if hideNotchOption != .never {
+                FullscreenActivitySettingsSection()
             }
 
             Section {
@@ -488,6 +497,8 @@ extension MediaSettingsView {
         case sneakPeekStyle
         case inactivityTimeout
         case fullScreenBehavior
+        case fullscreenActivities
+        case hideWhenPlayerFrontmost
         case lyrics
         case liveLyrics
         case remainingTime
@@ -521,6 +532,8 @@ extension MediaSettingsView {
             case .inactivityTimeout:
                 .init("Media inactivity timeout", section: "Media playback live activity")
             case .fullScreenBehavior: .init("Full screen behavior", section: "Media playback live activity")
+            case .fullscreenActivities: .init("Show over full-screen apps", keywords: ["timer", "meetings", "battery", "fullscreen"])
+            case .hideWhenPlayerFrontmost: .init("Hide while the player app is in front", section: "Media playback live activity")
             case .lyrics: .init("Show lyrics below artist name", section: "Media controls")
             case .liveLyrics:
                 .init("Show flowing lyrics below artist name", section: "Media controls", keywords: ["Karaoke"])
