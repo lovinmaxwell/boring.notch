@@ -71,6 +71,8 @@ struct CaptureSettingsView: View {
             }
             .disabled(!enabled)
 
+            ColourReaderSettingsSection(captureEnabled: enabled)
+
             Section {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "lock.shield")
@@ -160,6 +162,8 @@ extension CaptureSettingsView {
         case destination
         case playSound
         case colorFormat
+        case colourReader
+        case colourReaderShortcut
 
         static let tab = SettingsTab.capture
 
@@ -169,6 +173,8 @@ extension CaptureSettingsView {
             case .destination: .init("Save captures to")
             case .playSound: .init("Play the camera sound")
             case .colorFormat: .init("Copy colours as")
+            case .colourReader: .init("Read the colour of things held to the screen", section: "Colour reader (camera off)")
+            case .colourReaderShortcut: .init("Open the colour reader", section: "Colour reader (camera off)")
             }
         }
     }

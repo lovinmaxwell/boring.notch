@@ -81,13 +81,20 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
 
         let conn = NSXPCConnection(serviceName: serviceName)
         // Authenticate the helper too: it runs outside the sandbox, so the app only talks to
-        // a helper signed like itself.
-        if let requirement = XPCPeerRequirement.requirement(
+        // a helper signed like itself. A signed app whose own signature yields no usable
+        // requirement talks to no helper: "never" is satisfied by no code, so the first
+        // message invalidates the connection and the helper shows as unavailable.
+        switch XPCPeerRequirement.peerPolicy(
             forPeer: XPCPeerRequirement.helperIdentifier,
             own: XPCPeerRequirement.ownSigningInfo(),
             ownExpectedIdentifier: XPCPeerRequirement.appIdentifier
         ) {
+        case .require(let requirement):
             conn.setCodeSigningRequirement(requirement)
+        case .refuse:
+            conn.setCodeSigningRequirement("never")
+        case .linkerSignedBuild:
+            break
         }
 
         // One exported object serves both callback protocols.

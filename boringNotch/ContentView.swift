@@ -120,6 +120,7 @@ struct ContentView: View {
     private var musicMargin: MusicLiveActivityMargin { .init(musicLiveActivityMarginSetting) }
     @Default(.showClockWithoutNotch) var showClockWithoutNotch
     @Default(.fullHeightIdleNotch) var fullHeightIdleNotch
+    @Default(.shrinkIdleNotchOverMenuBar) private var shrinkIdleNotch
     @Default(.sneakPeekInMenuBarWithoutNotch) private var peekKeptInMenuBar
     @Default(.albumArtDisplayMode) var albumArtDisplayMode
     @Default(.showMuteIndicator) var showMuteIndicator
@@ -566,6 +567,21 @@ struct ContentView: View {
         return .idle
     }
 
+    /// Whether a closed notch with nothing to show on a display without a notch steps aside for
+    /// the menu bar items under it.
+    private var idleNotchYields: Bool {
+        guard shrinkIdleNotch, vm.notchState == .closed, !vm.hasNotch, vm.idleNotchCoversMenuBar else {
+            return false
+        }
+        switch closedNotchContent {
+        case .idle, .face: break
+        default: return false
+        }
+        return !showsRecordingActivity
+            && !isShowingPendingWorkflowNotification
+            && !(capsLockManager.isOn && Defaults[.showCapsLockIndicator])
+    }
+
     private var showBluetoothActivity: Bool {
         coordinator.expandingView.show && coordinator.expandingView.type == .bluetooth
             && vm.notchState == .closed && Defaults[.showBluetoothAccessories]
@@ -625,7 +641,7 @@ struct ContentView: View {
             }
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
-            && !vm.fullscreenHiding && !isNotchNarrow {
+            && !vm.fullscreenHiding && !isNotchNarrow && !idleNotchYields {
             chinWidth += (2 * max(0, displayClosedNotchHeight - 12) + 20)
         }
 
@@ -828,7 +844,7 @@ struct ContentView: View {
                             ? nil
                             : vm.notchState == .open
                                 ? (openNotchHeight ?? vm.notchSize.height)
-                                : displayClosedNotchHeight,
+                                : (idleNotchYields ? yieldedIdleNotchHeight : displayClosedNotchHeight),
                         alignment: .top
                     )
                     .background(
@@ -1188,7 +1204,7 @@ struct ContentView: View {
                           }
                       } else if showsRecordingActivity && !vm.hideOnClosed {
                           RecordingLiveActivity()
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.fullscreenHiding && !isNotchNarrow {
+                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.fullscreenHiding && !isNotchNarrow && !idleNotchYields {
                           BoringFaceAnimation()
                        } else if showsHeader {
                            // No tab bar over a notification: it's a glance,
@@ -1209,7 +1225,11 @@ struct ContentView: View {
                         else if !vm.hasNotch {
                            // Compact mode also lands here while open, so the
                            // clock is limited to the closed, visible notch.
-                           if showClockWithoutNotch && vm.notchState == .closed && !isNotchHeightZero {
+                           if idleNotchYields {
+                               Rectangle().fill(.clear).frame(
+                                   width: vm.closedNotchSize.width - 20,
+                                   height: yieldedIdleNotchHeight)
+                           } else if showClockWithoutNotch && vm.notchState == .closed && !isNotchHeightZero {
                                NotchClockView()
                                    .frame(width: vm.closedNotchSize.width - 20, height: displayClosedNotchHeight)
                            } else {

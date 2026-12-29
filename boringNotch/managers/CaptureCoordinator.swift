@@ -117,6 +117,7 @@ final class CaptureCoordinator: ObservableObject {
                 alpha: Double(srgb.alphaComponent)
             )
             self.lastColor = sampled
+            ColourHistoryStore.shared.add(sampled, source: .screen)
 
             let text = sampled.string(for: Defaults[.captureColorFormat])
             Self.writeToClipboard(text)

@@ -38,6 +38,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         - DynamicNotchKit, Copyright (c) 2025 Kai Azim
         - KeyboardShortcuts, Copyright (c) Sindre Sorhus <sindresorhus@gmail.com>
         - LaunchAtLogin-Modern, Copyright (c) Sindre Sorhus <sindresorhus@gmail.com>
+        - nocamera, Copyright (c) 2026 Cody Collier
+          (the colour reader's method and code, adapted from
+          https://github.com/os6/nocamera at commit
+          8ba735699183468fe8ce8e969a29dd7aa392cb52)
         - NotchDrop Copyright (c) 2024 Lakr Aream
         - Pow, Copyright (c) 2023 Emerge Tools, Inc.
         - SkyLightWindow, Copyright (c) 2025 Lakr Aream

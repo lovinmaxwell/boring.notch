@@ -51,6 +51,11 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
     /// Per-session status line after sending a reply or copying.
     @Published private(set) var notices: [String: String] = [:]
 
+    /// Opens the notch on the Agents workspace. Set at launch by the app delegate, which owns
+    /// the notches: `NSApp.delegate` is SwiftUI's adaptor, not `AppDelegate`, so it can't be
+    /// looked up from here.
+    var showWorkspace: @MainActor () -> Void = {}
+
     private var server: AgentHookServer?
     private var resolvers: [UUID: CheckedContinuation<AgentDecision, Never>] = [:]
     private var requestForConnection: [UUID: UUID] = [:]
@@ -270,7 +275,7 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
         requestForConnection[connectionID] = request.id
         rebuildSessions()
         if Defaults[.agentOpenNotchOnRequest] {
-            (NSApp.delegate as? AppDelegate)?.showAgentsWorkspace()
+            showWorkspace()
         }
         let decision = await withCheckedContinuation { continuation in
             resolvers[request.id] = continuation
