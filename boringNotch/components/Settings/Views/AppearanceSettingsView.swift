@@ -266,6 +266,22 @@ struct AppearanceSettingsView: View {
         Section {
             Toggle("Always show tabs", isOn: $coordinator.alwaysShowTabs)
                 .settingsSearchAnchor(SearchKey.alwaysShowTabs)
+            Defaults.Toggle(key: .hideTabStrip) {
+                Text("Hide the workspace switcher")
+            }
+            .settingsSearchAnchor(SearchKey.hideTabStrip)
+            Defaults.Toggle(key: .showTabLabels) {
+                Text("Show the selected workspace's name")
+            }
+            .settingsSearchAnchor(SearchKey.showTabLabels)
+            Defaults.Toggle(key: .showShelfTabBadge) {
+                Text("Show the Shelf's file count")
+            }
+            .settingsSearchAnchor(SearchKey.showShelfTabBadge)
+            Defaults.Toggle(key: .showWidgetsTab) {
+                Text("Widgets workspace")
+            }
+            .settingsSearchAnchor(SearchKey.showWidgetsTab)
             Defaults.Toggle(key: .settingsIconInNotch) {
                 Text("Show settings icon in notch")
             }
@@ -558,6 +574,10 @@ extension AppearanceSettingsView {
         case notchBorderColor
         case notchBorderWidth
         case alwaysShowTabs
+        case hideTabStrip
+        case showTabLabels
+        case showShelfTabBadge
+        case showWidgetsTab
         case settingsIcon
         case backgroundAppIcons
         case idleFace
@@ -571,6 +591,10 @@ extension AppearanceSettingsView {
             case .notchBorderColor: .init("Pick a Color", section: "Notch border", keywords: ["Border color", "Outline"], revealedBy: .notchBorder)
             case .notchBorderWidth: .init("Border width", section: "Notch border", keywords: ["Outline"], revealedBy: .notchBorder)
             case .alwaysShowTabs: .init("Always show tabs", section: "Notch chrome")
+            case .hideTabStrip: .init("Hide the workspace switcher", section: "Notch chrome", keywords: ["Tabs", "Tab bar"])
+            case .showTabLabels: .init("Show the selected workspace's name", section: "Notch chrome", keywords: ["Tabs", "Labels"])
+            case .showShelfTabBadge: .init("Show the Shelf's file count", section: "Notch chrome", keywords: ["Badge", "Tray"])
+            case .showWidgetsTab: .init("Widgets workspace", section: "Notch chrome", keywords: ["Grid", "Edit widgets"])
             case .settingsIcon: .init("Show settings icon in notch", section: "Notch chrome")
             case .backgroundAppIcons: .init("Show running app icons in notch header", section: "Notch chrome", keywords: ["Background apps", "Running apps"])
             case .idleFace: .init("Show cool face animation while inactive", section: "Idle state")

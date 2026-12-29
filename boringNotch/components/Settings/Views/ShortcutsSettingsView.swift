@@ -48,6 +48,7 @@ struct ShortcutsSettingsView: View {
             } header: {
                 Text("System")
             }
+            WorkspaceShortcutsSection()
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Shortcuts")

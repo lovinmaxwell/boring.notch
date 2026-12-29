@@ -32,6 +32,9 @@ struct TabSelectionView: View {
     @Default(.compactMode) private var compactMode
     @Default(.boringShelf) private var shelfEnabled
     @Default(.clipboardHistoryEnabled) private var clipboardEnabled
+    @Default(.showTabLabels) private var showTabLabels
+    @Default(.showShelfTabBadge) private var showShelfTabBadge
+    @ObservedObject private var shelf = ShelfStateViewModel.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace var animation
 
@@ -90,7 +93,9 @@ struct TabSelectionView: View {
                     LazyHStack(spacing: 0) {
                         ForEach(tabs) { tab in
                             TabButton(label: tab.label, icon: tab.icon, selected: selection == tab.selection,
-                                      iconImage: tab.iconImage) {
+                                      iconImage: tab.iconImage,
+                                      showsLabel: showTabLabels && selection == tab.selection,
+                                      badge: badge(for: tab.selection)) {
                                 select(tab.selection)
                             }
                             .frame(height: NotchTabStripMetrics.buttonHeight)
@@ -138,6 +143,11 @@ struct TabSelectionView: View {
                 .accessibilityLabel("All tabs")
             }
         }
+    }
+
+    private func badge(for tab: NotchTabSelection) -> Int {
+        guard showShelfTabBadge, tab == .builtIn(.shelf) else { return 0 }
+        return shelf.items.count
     }
 
     private func select(_ tab: NotchTabSelection) {

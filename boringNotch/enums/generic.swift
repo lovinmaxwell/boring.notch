@@ -49,6 +49,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case time
     /// Today's date (PR 1369).
     case date
+    /// A grid of small widgets, edited in place.
+    case widgets
     case dailyPlanning
 
     var id: String { self.rawValue }
@@ -100,6 +102,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .time
         case "date":
             self = .date
+        case "widgets":
+            self = .widgets
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -147,6 +151,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Time"
         case .date:
             "Date"
+        case .widgets:
+            "Widgets"
         case .dailyPlanning:
             "Planning"
         }
@@ -192,6 +198,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "clock.fill"
         case .date:
             "calendar.day.timeline.left"
+        case .widgets:
+            "square.grid.2x2.fill"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -240,6 +248,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.showTimeTab]
         case .date:
             return Defaults[.showDateTab]
+        case .widgets:
+            return Defaults[.showWidgetsTab]
         case .dailyPlanning:
             return false
         }

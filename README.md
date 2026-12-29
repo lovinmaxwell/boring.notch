@@ -22,6 +22,8 @@ Everything from Boring Notch, plus the merged community work. Many additions are
 - **Productivity:** clipboard history, a focus timer with app hiding, focus sounds and statistics, todos and daily planning, Apple Notes, screen time, screenshots with text recognition, a colour picker and GIF recording, an Apple Intelligence PDF summary, a website dock, Keep Awake.
 - **System:** weather (Open-Meteo), Bluetooth accessory batteries including AirPods left/right/case, system stats, battery and power notices, network activity, external display brightness over DDC, a camera mirror tab, time and date tabs.
 - **Look and feel:** tabs you can show or hide, adjustable notch size, Liquid Glass finishes, compact mode, tab swipes.
+- **Workspaces:** a Widgets workspace (a grid of small widgets you add, remove and reorder from the notch's right-click menu), workspace names and a Shelf file count in the switcher, an option to hide the switcher, and a recordable shortcut for each workspace.
+- **Security:** the helper that runs outside the App Sandbox only accepts its own app, and the app only talks to a helper signed like itself.
 - **Extensions:** the upstream extension platform for live activities and tabs (library validation stays on, so only extensions signed by the same team load).
 
 ## Build from source
