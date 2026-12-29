@@ -12,6 +12,7 @@ import SwiftUI
 struct AgentsSettingsView: View {
     @ObservedObject private var manager = AgentsManager.shared
     @ObservedObject private var data = AgentsDataStore.shared
+    @ObservedObject private var codexApp = CodexAppSource.shared
     @Default(.agentsEnabled) private var enabled
     @Default(.agentUsageEnabled) private var usageEnabled
     @Default(.agentApprovalsInNotch) private var approvalsInNotch
@@ -48,6 +49,36 @@ struct AgentsSettingsView: View {
                     Text("Connections")
                 } footer: {
                     Text("Connecting adds Notchyard entries to the agent's hook file (~/.claude/settings.json or ~/.codex/hooks.json) and keeps your own hooks. The entries send each event (session, prompt, tool, permission request, reply) to Notchyard; when Notchyard is not running they do nothing and the agent works as usual. Codex asks you to review new hooks once: run /hooks in Codex and trust the Notchyard entries.")
+                }
+
+                Section {
+                    Toggle("Follow Codex app tasks from its local databases", isOn: Binding(
+                        get: { codexApp.isEnabled },
+                        set: { codexApp.setEnabled($0) }
+                    ))
+                    .settingsSearchAnchor(SearchKey.codexApp)
+                    if codexApp.isEnabled {
+                        Toggle("Notify when a Codex task finishes", isOn: Binding(
+                            get: { codexApp.taskNotificationsEnabled },
+                            set: { codexApp.setTaskNotificationsEnabled($0) }
+                        ))
+                        .settingsSearchAnchor(SearchKey.codexAppNotifications)
+                        HStack {
+                            Button(codexApp.hasSavedFolder ? "Change Codex data folder…" : "Choose ~/.codex folder…") {
+                                codexApp.chooseCodexFolder()
+                            }
+                            if codexApp.hasSavedFolder {
+                                Button("Forget folder access", role: .destructive) { codexApp.forgetCodexFolder() }
+                            }
+                        }
+                        Text(codexApp.statusDescription)
+                            .font(.caption)
+                            .foregroundStyle(codexApp.errorMessage == nil ? Color.secondary : .orange)
+                    }
+                } header: {
+                    Text("Codex app")
+                } footer: {
+                    Text("For the Codex desktop app, which may not run hooks. Notchyard checks the local Codex databases in the folder you choose every two seconds, through read-only SQLite connections: task titles and turn status only, never prompts or replies. A task the Codex hooks also report is shown once, with the hook details.")
                 }
 
                 Section {
@@ -238,6 +269,8 @@ extension AgentsSettingsView {
         case privacy
         case privacyWhenSharing
         case liveActivity
+        case codexApp
+        case codexAppNotifications
         case usage
         case limitsClaude
         case limitsCodex
@@ -263,6 +296,10 @@ extension AgentsSettingsView {
                 .init("Hide them while the screen is shared", section: "Privacy and display", keywords: ["screen sharing"], revealedBy: .enableAgents)
             case .liveActivity:
                 .init("Show agents on the closed notch", section: "Privacy and display", revealedBy: .enableAgents)
+            case .codexApp:
+                .init("Follow Codex app tasks from its local databases", section: "Codex app", keywords: ["Codex", "SQLite"], revealedBy: .enableAgents)
+            case .codexAppNotifications:
+                .init("Notify when a Codex task finishes", section: "Codex app", revealedBy: .codexApp)
             case .usage:
                 .init("Read token usage from the agents' local logs", section: "Usage", keywords: ["tokens", "cost"], revealedBy: .enableAgents)
             case .limitsClaude:
