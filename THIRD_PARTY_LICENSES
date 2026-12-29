@@ -38,6 +38,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         - DynamicNotchKit, Copyright (c) 2025 Kai Azim
         - KeyboardShortcuts, Copyright (c) Sindre Sorhus <sindresorhus@gmail.com>
         - LaunchAtLogin-Modern, Copyright (c) Sindre Sorhus <sindresorhus@gmail.com>
+        - nocamera, Copyright (c) 2026 Cody Collier
+          (the colour reader's method and code, adapted from
+          https://github.com/os6/nocamera at commit
+          8ba735699183468fe8ce8e969a29dd7aa392cb52)
         - NotchDrop Copyright (c) 2024 Lakr Aream
         - Pow, Copyright (c) 2023 Emerge Tools, Inc.
         - SkyLightWindow, Copyright (c) 2025 Lakr Aream
@@ -633,3 +637,24 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
    warranty or additional liability or indemnity.
 
 END OF TERMS AND CONDITIONS
+
+-----------------------------------------------------------------------------
+                GNU Library General Public License, version 2
+        applies to:
+        - LAME 4.1 (MP3 encoding library), Copyright (c) 1999-2011 The LAME
+          Project, (c) 1999-2001 Mark Taylor, (c) 1998 Michael Cheng, and
+          contributors. Source and checksums: Packages/LAME/README.md
+-----------------------------------------------------------------------------
+
+LAME is free software; you can redistribute it and/or modify it under the
+terms of the GNU Library General Public License as published by the Free
+Software Foundation; either version 2 of the License, or (at your option) any
+later version. The library is built from the unmodified source files listed in
+Packages/LAME/README.md; that folder holds the complete source used for this
+app, so you can change and rebuild it. The full licence text is in
+Packages/LAME/COPYING.
+
+LAME is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU Library General Public License for more
+details.

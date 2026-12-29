@@ -14,8 +14,12 @@
 	<string>This app uses the calendar to display your calendar events</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>This app uses Reminders to display your scheduled reminders in the calendar</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>The Cue Reader can follow your voice as you read a script aloud. Speech is recognized on this Mac only and never sent anywhere.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The Cue Reader listens to you read your script aloud so the text keeps up with you. The microphone is used only while voice following is playing.</string>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Notchyard analyzes audio from your music app to draw a real-time waveform in the notch. Audio is processed locally and never leaves your Mac.</string>
+	<string>Notchyard analyzes audio from your music app to draw a real-time waveform in the notch and, if you turn on per-app volume, plays each app back at the level you choose. Audio is processed locally and never leaves your Mac.</string>
 	<key>BNUpdateChannel</key>
 	<string>stable</string>
 	<key>UTImportedTypeDeclarations</key>

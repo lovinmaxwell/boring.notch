@@ -47,6 +47,10 @@ final class SystemNotificationManager: ObservableObject {
     /// user being present, or the countdown would never run.
     private(set) var isAutoPresenting = false
 
+    /// The notification whose card has a reply or an attachment in progress.
+    /// It stays on screen, and the notch open, until that ends.
+    private(set) var composingNotificationID: String?
+
     /// 0 keeps the notification until the user dismisses it.
     private var displayDuration: TimeInterval {
         Defaults[.notificationDisplayDuration]
@@ -118,7 +122,19 @@ final class SystemNotificationManager: ObservableObject {
         dismissTask = nil
     }
 
+    func beginComposing(_ id: String) {
+        guard activeNotification?.id == id else { return }
+        composingNotificationID = id
+        holdActive()
+    }
+
+    func endComposing(_ id: String) {
+        guard composingNotificationID == id else { return }
+        composingNotificationID = nil
+    }
+
     func resumeDismiss(after delay: TimeInterval = 2) {
+        if let composingNotificationID, composingNotificationID == activeNotification?.id { return }
         isUserPresent = false
         queuedNotifications.removeAll()
         guard let notification = activeNotification, displayDuration > 0 else { return }
@@ -135,6 +151,9 @@ final class SystemNotificationManager: ObservableObject {
         dismissTask?.cancel()
         dismissTask = nil
         isAutoPresenting = false
+        if composingNotificationID == activeNotification?.id {
+            composingNotificationID = nil
+        }
         activeNotification = nil
         if isUserPresent {
             promoteNext()
@@ -275,21 +294,28 @@ final class SystemNotificationManager: ObservableObject {
 
     func updateFilter() {
         XPCHelperClient.shared.setNotificationFilter(
-            bundleIDs: Defaults[.notificationAllowedApps],
+            bundleIDs: mirroredBundleIDs,
             allApps: Defaults[.notificationsFromAllApps]
         )
     }
 
+    /// The apps picked in Settings plus the chat apps whose message cards
+    /// are switched on.
+    private var mirroredBundleIDs: Set<String> {
+        Defaults[.notificationAllowedApps].union(MessageApp.bundleIDs(enabled: MessageApp.enabledApps))
+    }
+
     private func isAllowed(_ notification: SystemNotification) -> Bool {
         if Defaults[.notificationsFromAllApps] { return true }
+        let allowed = mirroredBundleIDs
         if let bundleID = notification.bundleID {
-            return Defaults[.notificationAllowedApps].contains(bundleID)
+            return allowed.contains(bundleID)
         }
         guard let appName = notification.appName.map(BundleIDResolver.normalizedAppName),
               !appName.isEmpty else {
             return false
         }
-        return Defaults[.notificationAllowedApps].contains { bundleID in
+        return allowed.contains { bundleID in
             guard let lastComponent = bundleID.split(separator: ".").last else { return false }
             return appName == BundleIDResolver.normalizedAppName(String(lastComponent))
         }

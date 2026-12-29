@@ -281,7 +281,10 @@ final class NotchAvoidanceController: ObservableObject {
 
     /// Whether the notch is drawn on the screen at all.
     private func hasNotch(on screenUUID: String) -> Bool {
-        Defaults[.displayMode] == .allDisplays || BoringViewCoordinator.shared.selectedScreenUUID == screenUUID
+        guard Defaults[.displayMode].isPerDisplay else {
+            return BoringViewCoordinator.shared.selectedScreenUUID == screenUUID
+        }
+        return NotchDisplaySelection.notchScreens().contains { $0.displayUUID == screenUUID }
     }
 
     private func apply() {

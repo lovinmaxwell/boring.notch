@@ -8,6 +8,7 @@ import SwiftUI
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general
     case notch
+    case lockScreen
     case appearance
     case media
     case spotify
@@ -16,9 +17,10 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case calendarLayout
     case dailyPlanning
     case notes
+    case quickNotes
     case keepAwake
     case wellness
-    case codex
+    case agents
     case shelf
     case dock
     case todos
@@ -26,6 +28,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case stats
     case clipboard
     case timer
+    case timers
+    case scripts
+    case cueReader
     case screenTime
     case capture
     case mirror
@@ -35,6 +40,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notifications
     case liveActivities
     case extensions
+    case terminal
+    case runShortcuts
     case shortcuts
     case about
 
@@ -49,6 +56,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .notch: "Notch"
+        case .lockScreen: "Lock Screen"
         case .appearance: "Appearance"
         case .media: "Media"
         case .spotify: "Spotify"
@@ -57,9 +65,10 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .calendarLayout: "Calendar Layout"
         case .dailyPlanning: "Planning & Review"
         case .notes: "Notes"
+        case .quickNotes: "Quick Notes"
         case .keepAwake: "Keep Awake"
         case .wellness: "Wellness"
-        case .codex: "Codex"
+        case .agents: "Agents"
         case .shelf: "Shelf"
         case .dock: "Dock"
         case .todos: "Todos"
@@ -67,6 +76,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .stats: "System Stats"
         case .clipboard: "Clipboard"
         case .timer: "Timer"
+        case .timers: "Timers"
+        case .scripts: "Scripts"
+        case .cueReader: "Cue Reader"
         case .screenTime: "Screen Time"
         case .capture: "Capture"
         case .mirror: "Mirror"
@@ -76,6 +88,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: "Notifications"
         case .liveActivities: "Live Activities"
         case .extensions: "Extensions"
+        case .terminal: "Terminal"
+        case .runShortcuts: "Run Shortcuts"
         case .shortcuts: "Shortcuts"
         case .about: "About"
         }
@@ -85,6 +99,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: .system("gear")
         case .notch: .custom("notch")
+        case .lockScreen: .system("lock.fill")
         case .appearance: .system("paintbrush")
         case .media: .system("play.rectangle")
         case .spotify: .system("music.note.list")
@@ -93,9 +108,10 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .calendarLayout: .system("arrow.left.and.right")
         case .dailyPlanning: .system("sun.horizon")
         case .notes: .system("note.text")
+        case .quickNotes: .system("square.and.pencil")
         case .keepAwake: .system("cup.and.heat.waves")
         case .wellness: .system("eye")
-        case .codex: .system("terminal.fill")
+        case .agents: .system("terminal.fill")
         case .shelf: .system("tray.and.arrow.down")
         case .dock: .system("bookmark.fill")
         case .todos: .system("checklist")
@@ -103,6 +119,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .stats: .system("cpu")
         case .clipboard: .system("doc.on.clipboard")
         case .timer: .system("timer")
+        case .timers: .system("timer.circle")
+        case .scripts: .system("chevron.left.forwardslash.chevron.right")
+        case .cueReader: .system("text.alignleft")
         case .screenTime: .system("hourglass")
         case .capture: .system("camera.viewfinder")
         case .mirror: .system("video")
@@ -112,6 +131,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: .system("bell.badge")
         case .liveActivities: .system("sparkles.rectangle.stack")
         case .extensions: .system("puzzlepiece.extension")
+        case .terminal: .system("apple.terminal")
+        case .runShortcuts: .system("bolt.circle")
         case .shortcuts: .system("keyboard")
         case .about: .system("info.circle")
         }
@@ -124,6 +145,7 @@ extension SettingsTab {
         switch self {
         case .general: GeneralSettings.SearchKey.entries
         case .notch: NotchSettingsView.SearchKey.entries
+        case .lockScreen: LockScreenSettingsView.SearchKey.entries
         case .appearance: AppearanceSettingsView.SearchKey.entries
         case .media: MediaSettingsView.SearchKey.entries
         case .spotify: SpotifySettings.SearchKey.entries
@@ -132,9 +154,10 @@ extension SettingsTab {
         case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
         case .dailyPlanning: DailyPlanningSettingsView.SearchKey.entries
         case .notes: NotesSettings.SearchKey.entries
+        case .quickNotes: QuickNotesSettingsView.SearchKey.entries
         case .keepAwake: KeepAwake.SearchKey.entries
         case .wellness: WellnessSettings.SearchKey.entries
-        case .codex: CodexActivitySettingsView.SearchKey.entries
+        case .agents: AgentsSettingsView.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
         case .dock: DockSettingsView.SearchKey.entries
         case .todos: TodoSettings.SearchKey.entries
@@ -142,6 +165,9 @@ extension SettingsTab {
         case .stats: SystemStatsSettingsView.SearchKey.entries
         case .clipboard: ClipboardSettings.SearchKey.entries
         case .timer: PomodoroSettingsView.SearchKey.entries
+        case .timers: TimersSettingsView.SearchKey.entries
+        case .scripts: ScriptsSettingsView.SearchKey.entries
+        case .cueReader: CueReaderSettingsView.SearchKey.entries
         case .screenTime: ScreenTimeSettings.SearchKey.entries
         case .capture: CaptureSettingsView.SearchKey.entries
         case .mirror: WebcamSettingsView.SearchKey.entries
@@ -151,6 +177,8 @@ extension SettingsTab {
         case .notifications: NotificationSettingsView.SearchKey.entries
         case .liveActivities: LiveActivitySettingsView.SearchKey.entries
         case .extensions: ExtensionsSettingsView.SearchKey.entries
+        case .terminal: TerminalSettingsView.SearchKey.entries
+        case .runShortcuts: RunShortcutsSettingsView.SearchKey.entries
         case .shortcuts: ShortcutsSettingsView.SearchKey.entries
         case .about: []
         }

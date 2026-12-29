@@ -173,7 +173,13 @@ struct MusicControlsView: View {
             songInfoAndSlider
                 .drawingGroup()
                 .compositingGroup()
-                .overlay(alignment: .topTrailing) { audioSourceSwitcher }
+                .overlay(alignment: .topTrailing) {
+                    HStack(alignment: .top, spacing: 4) {
+                        PlayingSourceSwitcher()
+                            .padding(.top, showsLyricsStrip ? 2 : 10)
+                        audioSourceSwitcher
+                    }
+                }
             slotToolbar
         }
         .buttonStyle(PlainButtonStyle())
@@ -191,7 +197,8 @@ struct MusicControlsView: View {
 
     /// Room kept free next to the title for the source arrows
     private var switcherReservedWidth: CGFloat {
-        musicManager.audioSources.count > 1 ? 68 : 0
+        (musicManager.audioSources.count > 1 ? 68 : 0)
+            + (PlayingSourceSwitcher.isShown(musicManager) ? PlayingSourceSwitcher.width + 4 : 0)
     }
 
     /// Arrows to cycle between browser tabs that play audio
@@ -417,6 +424,8 @@ struct MusicControlSlotButton: View {
     @ObservedObject var musicManager = MusicManager.shared
     @Default(.skipInterval) private var skipInterval
     @Default(.enableSpotifyQueue) private var enableSpotifyQueue
+    @Default(.appleMusicPlayingNextEnabled) private var appleMusicPlayingNextEnabled
+    @Default(.appVolumeMixerEnabled) private var appVolumeMixerEnabled
     let slot: MusicControlButton
     let horizontalMediaGestureFeedback: CGFloat
 
@@ -466,8 +475,16 @@ struct MusicControlSlotButton: View {
             case .share:
                 ShareButtonOverlay()
             case .queue:
-                if enableSpotifyQueue {
+                if showsAppleMusicPlayingNext {
+                    AppleMusicPlayingNextControlButton()
+                } else if enableSpotifyQueue {
                     SpotifyQueueControlButton()
+                } else {
+                    Color.clear.frame(height: 1)
+                }
+            case .appVolume:
+                if appVolumeMixerEnabled {
+                    AppVolumeControlButton()
                 } else {
                     Color.clear.frame(height: 1)
                 }
@@ -487,6 +504,12 @@ struct MusicControlSlotButton: View {
         slot == .volume || slot == .favorite
     }
 
+    /// The queue control shows Apple Music's list while Music is the playing app and the list is
+    /// switched on; otherwise the Spotify queue.
+    private var showsAppleMusicPlayingNext: Bool {
+        appleMusicPlayingNextEnabled && musicManager.bundleIdentifier == MusicPlayingNextParser.musicBundleIdentifier
+    }
+
     private var channelSupport: ChannelSupport {
         switch slot {
         case .shuffle:                return musicManager.channelPolicy.shuffle
@@ -497,7 +520,7 @@ struct MusicControlSlotButton: View {
         case .volume:                 return musicManager.channelPolicy.volume
         case .favorite:               return musicManager.channelPolicy.favorite
         case .goBackward, .goForward: return musicManager.channelPolicy.seek
-        case .share, .mediaOutput, .queue, .none: return .supported
+        case .share, .mediaOutput, .queue, .appVolume, .none: return .supported
         }
     }
 

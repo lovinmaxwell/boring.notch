@@ -132,6 +132,16 @@ struct MediaSettingsView: View {
                     Text("Show lyrics in closed notch")
                 }
                 .disabled(!coordinator.musicLiveActivityEnabled)
+                Defaults.Toggle(key: .closedNotchQuickControls) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Quick controls on the closed notch")
+                        Text("Hover the artwork to see the song, click the visualizer to play or pause, without opening the notch.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(!coordinator.musicLiveActivityEnabled)
+                .settingsSearchAnchor(SearchKey.quickControls)
                 Toggle("Show sneak peek on playback changes", isOn: $enableSneakPeek)
                     .settingsSearchAnchor(SearchKey.sneakPeek)
                 Picker("Sneak Peek Style", selection: $sneakPeekStyles) {
@@ -194,9 +204,14 @@ struct MediaSettingsView: View {
                     Text("Hide for all apps").tag(HideNotchOption.always)
                     Text("Hide for media app only").tag(
                         HideNotchOption.nowPlayingOnly)
+                    Text("Hide only on displays without a notch").tag(HideNotchOption.withoutNotchOnly)
                     Text("Never hide").tag(HideNotchOption.never)
                 }
                 .settingsSearchAnchor(SearchKey.fullScreenBehavior)
+                Defaults.Toggle(key: .hideNowPlayingWhenPlayerFrontmost) {
+                    Text("Hide while the player app is in front")
+                }
+                .settingsSearchAnchor(SearchKey.hideWhenPlayerFrontmost)
                 Picker("Menu bar overlap behavior", selection: $menuBarCollisionBehavior) {
                     ForEach(MenuBarCollisionBehavior.allCases) { behavior in
                         Text(LocalizedStringKey(behavior.rawValue)).tag(behavior)
@@ -208,6 +223,10 @@ struct MediaSettingsView: View {
                 Text("Detects menu bar items that would overlap the closed Now Playing pill and hides or makes it transparent.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            if hideNotchOption != .never {
+                FullscreenActivitySettingsSection()
             }
 
             Section {
@@ -344,6 +363,8 @@ struct MediaSettingsView: View {
 
             LastFMSettingsSection()
             SpotifyQueueSettingsSection()
+            AppleMusicPlayingNextSettingsSection()
+            AppVolumeSettingsSection()
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Media")
@@ -486,6 +507,9 @@ extension MediaSettingsView {
         case sneakPeekStyle
         case inactivityTimeout
         case fullScreenBehavior
+        case fullscreenActivities
+        case hideWhenPlayerFrontmost
+        case quickControls
         case lyrics
         case liveLyrics
         case remainingTime
@@ -501,6 +525,8 @@ extension MediaSettingsView {
         case wavySlider
         case lastFMScrobbling
         case spotifyQueue
+        case appleMusicPlayingNext
+        case appVolume
 
         static let tab = SettingsTab.media
 
@@ -517,6 +543,9 @@ extension MediaSettingsView {
             case .inactivityTimeout:
                 .init("Media inactivity timeout", section: "Media playback live activity")
             case .fullScreenBehavior: .init("Full screen behavior", section: "Media playback live activity")
+            case .fullscreenActivities: .init("Show over full-screen apps", keywords: ["timer", "meetings", "battery", "fullscreen"])
+            case .hideWhenPlayerFrontmost: .init("Hide while the player app is in front", section: "Media playback live activity")
+            case .quickControls: .init("Quick controls on the closed notch", keywords: ["play", "pause", "artwork"])
             case .lyrics: .init("Show lyrics below artist name", section: "Media controls")
             case .liveLyrics:
                 .init("Show flowing lyrics below artist name", section: "Media controls", keywords: ["Karaoke"])
@@ -536,6 +565,10 @@ extension MediaSettingsView {
                 .init("Scrobble to last.fm", section: "last.fm Scrobbling", keywords: ["Last.fm", "Scrobbling"])
             case .spotifyQueue:
                 .init("Show Spotify queue", section: "Spotify Queue", keywords: ["Spotify", "Queue", "Up next"])
+            case .appleMusicPlayingNext:
+                .init("Show Apple Music's Playing Next list", section: "Apple Music Playing Next", keywords: ["Music", "Queue", "Up next"])
+            case .appVolume:
+                .init("Per-app volume", section: "App Volume", keywords: ["Mixer", "Mute", "Volume", "Sound"])
             }
         }
     }

@@ -100,8 +100,26 @@ struct ShelfSettingsView: View {
             }
 
             Section {
+                Defaults.Toggle(key: .shelfConvertTarget) {
+                    Text("Show Convert target")
+                }
+                .settingsSearchAnchor(SearchKey.convertTarget)
+            } header: {
+                Text("Convert")
+            } footer: {
+                Text("Drop files on Convert and pick a format: videos to MP4, MOV, GIF or sound only (M4A, WAV, AIFF, MP3), audio between M4A, WAV, AIFF and MP3, images to other image formats or PDF, and documents to TXT or PDF. Converted files appear on the shelf. Everything runs on your Mac.")
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+            }
+            .disabled(!boringShelf)
+
+            VideoDownloadsSettingsSection()
+                .disabled(!boringShelf)
+
+            Section {
                 Defaults.Toggle(key: .floatingDropTarget) {
-                    Text("Enable drop target")
+                    Text("Enable floating holders")
                 }
                 Defaults.Toggle(key: .floatingDropTargetShakeTrigger) {
                     Text("Open by shaking while dragging")
@@ -118,9 +136,9 @@ struct ShelfSettingsView: View {
                 }
                 .disabled(!floatingDropTarget)
             } header: {
-                Text("Drop target")
+                Text("Floating holders")
             } footer: {
-                Text("Shows a target beside the pointer while dragging files or text. Dropped items are added to the shelf, and the target closes when the pointer leaves.")
+                Text("Opens a holder beside the pointer while dragging files or text. Dropped items stay in the holder until you drag them out, keep them on the shelf, or close it. Each drag can open another holder.")
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(.secondary)
                     .font(.caption)
@@ -269,6 +287,8 @@ extension ShelfSettingsView {
         case appleIntelligencePDFSummary
         case linkedFolder
         case quickShareService
+        case convertTarget
+        case videoDownloads
 
         static let tab = SettingsTab.shelf
 
@@ -288,6 +308,8 @@ extension ShelfSettingsView {
             )
             case .linkedFolder: .init("Linked folder", section: "Linked Folder")
             case .quickShareService: .init("Quick Share Service", section: "Quick Share")
+            case .videoDownloads: .init("Download videos from copied links", section: "Video links", keywords: ["video", "YouTube", "yt-dlp", "download"])
+            case .convertTarget: .init("Show Convert target", section: "Convert", keywords: ["convert", "MP4", "GIF", "PDF", "WAV"])
             }
         }
     }

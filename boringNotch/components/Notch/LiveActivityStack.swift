@@ -32,9 +32,12 @@ enum LiveActivityItem: Identifiable, Equatable {
     case microphone
     case music
     case pomodoro
+    /// One of the countdown timers (running, paused, or just finished).
+    case countdown(UUID)
     /// Keep Awake is holding off display sleep (PR 1311).
     case keepAwake
-    case codex
+    /// Coding agents working or waiting for an answer.
+    case agents
     /// An activity an installed extension registered with LiveActivityCenter.
     case extensionActivity(LiveActivityID)
 
@@ -46,8 +49,9 @@ enum LiveActivityItem: Identifiable, Equatable {
         case .microphone: "microphone"
         case .music: "music"
         case .pomodoro: "pomodoro"
+        case .countdown(let id): "countdown-\(id)"
         case .keepAwake: "keepAwake"
-        case .codex: "codex"
+        case .agents: "agents"
         case .extensionActivity(let id): "extension-\(id)"
         }
     }

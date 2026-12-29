@@ -51,6 +51,18 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case date
     /// A grid of small widgets, edited in place.
     case widgets
+    /// Quick notes kept in the app's own storage.
+    case quickNotes
+    /// Several countdown timers at once.
+    case timers
+    /// The user's scripts from the Application Scripts folder.
+    case scripts
+    /// Coding agent sessions, permission requests and usage.
+    case agents
+    /// A shell run by the helper.
+    case terminal
+    /// Favourite Shortcuts to run.
+    case shortcuts
     case dailyPlanning
 
     var id: String { self.rawValue }
@@ -104,6 +116,18 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .date
         case "widgets":
             self = .widgets
+        case "quickNotes":
+            self = .quickNotes
+        case "timers":
+            self = .timers
+        case "scripts":
+            self = .scripts
+        case "agents":
+            self = .agents
+        case "terminal":
+            self = .terminal
+        case "shortcuts":
+            self = .shortcuts
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -153,6 +177,18 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Date"
         case .widgets:
             "Widgets"
+        case .quickNotes:
+            "Quick Notes"
+        case .timers:
+            "Timers"
+        case .scripts:
+            "Scripts"
+        case .agents:
+            "Agents"
+        case .terminal:
+            "Terminal"
+        case .shortcuts:
+            "Shortcuts"
         case .dailyPlanning:
             "Planning"
         }
@@ -200,6 +236,18 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "calendar.day.timeline.left"
         case .widgets:
             "square.grid.2x2.fill"
+        case .quickNotes:
+            "square.and.pencil"
+        case .timers:
+            "timer.circle.fill"
+        case .scripts:
+            "chevron.left.forwardslash.chevron.right"
+        case .agents:
+            "terminal.fill"
+        case .terminal:
+            "apple.terminal.fill"
+        case .shortcuts:
+            "bolt.circle.fill"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -250,6 +298,18 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.showDateTab]
         case .widgets:
             return Defaults[.showWidgetsTab]
+        case .quickNotes:
+            return Defaults[.quickNotesEnabled]
+        case .timers:
+            return Defaults[.timersEnabled]
+        case .scripts:
+            return Defaults[.scriptsEnabled]
+        case .agents:
+            return Defaults[.agentsEnabled]
+        case .terminal:
+            return Defaults[.showTerminalTab]
+        case .shortcuts:
+            return Defaults[.showShortcutsTab]
         case .dailyPlanning:
             return false
         }
@@ -258,17 +318,6 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     static var enabledViews: [NotchViews] {
         allCases.filter(\.isEnabled)
     }
-}
-
-enum DownloadIndicatorStyle: String, Defaults.Serializable {
-    case progress = "Progress"
-    case percentage = "Percentage"
-}
-
-enum DownloadIconStyle: String, Defaults.Serializable {
-    case onlyAppIcon = "Only app icon"
-    case onlyIcon = "Only download icon"
-    case iconAndAppIcon = "Icon and app icon"
 }
 
 enum MirrorShapeEnum: String, Defaults.Serializable {

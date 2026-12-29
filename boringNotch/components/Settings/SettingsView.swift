@@ -78,6 +78,8 @@ struct SettingsView: View {
                         GeneralSettings()
                     case .notch:
                         NotchSettingsView()
+                    case .lockScreen:
+                        LockScreenSettingsView()
                     case .appearance:
                         AppearanceSettingsView()
                     case .media:
@@ -98,12 +100,14 @@ struct SettingsView: View {
                         DailyPlanningSettingsView()
                     case .notes:
                         NotesSettings()
+                    case .quickNotes:
+                        QuickNotesSettingsView()
                     case .keepAwake:
                         KeepAwake()
                     case .wellness:
                         WellnessSettings()
-                    case .codex:
-                        CodexActivitySettingsView()
+                    case .agents:
+                        AgentsSettingsView()
                     case .osd:
                         OSDSettings()
                     case .externalDisplay:
@@ -126,12 +130,22 @@ struct SettingsView: View {
                         ClipboardSettings()
                     case .timer:
                         PomodoroSettingsView()
+                    case .timers:
+                        TimersSettingsView()
+                    case .scripts:
+                        ScriptsSettingsView()
+                    case .cueReader:
+                        CueReaderSettingsView()
                     case .screenTime:
                         ScreenTimeSettings()
                     case .mirror:
                         WebcamSettingsView(camera: camera)
                     case .extensions:
                         ExtensionsSettingsView()
+                    case .terminal:
+                        TerminalSettingsView()
+                    case .runShortcuts:
+                        RunShortcutsSettingsView()
                     case .shortcuts:
                         ShortcutsSettingsView()
                     case .about:

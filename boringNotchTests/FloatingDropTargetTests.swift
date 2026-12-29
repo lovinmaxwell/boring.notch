@@ -205,41 +205,17 @@ final class FloatingDropTargetTests: XCTestCase {
         XCTAssertTrue(presenting(shake: true, shakeTriggerEnabled: false, shiftHeld: true))
     }
 
-    // MARK: - Panel
+    // MARK: - Holder panel
 
     @MainActor
-    func testPointerExitStaysArmedUntilANewDropSuspendsIt() {
-        let panel = FloatingDropTargetPanel()
-        panel.dismissWhenPointerLeaves {}
-        XCTAssertTrue(panel.isWaitingForPointerExit)
-
-        panel.suspendPointerExit()
-        XCTAssertFalse(panel.isWaitingForPointerExit)
-    }
-
-    @MainActor
-    func testDropTargetSitsAboveTheNotchWindow() {
-        let panel = FloatingDropTargetPanel()
+    func testHolderSitsAboveTheNotchWindow() {
+        let panel = FloatingHolderPanel()
         XCTAssertEqual(panel.level.rawValue, BoringNotchSkyLightWindow.windowLevel.rawValue + 1)
         XCTAssertLessThan(panel.level.rawValue, NSWindow.Level.screenSaver.rawValue)
     }
 
     @MainActor
-    func testPreviewSessionRejectsOlderDropsAndPresentations() {
-        let session = FloatingDropTargetPreviewSession()
-        session.beginPresentation(generation: 1)
-        let firstDrop = session.beginDrop()
-        let secondDrop = session.beginDrop()
-
-        XCTAssertFalse(session.isCurrent(firstDrop))
-        XCTAssertTrue(session.isCurrent(secondDrop))
-
-        session.beginPresentation(generation: 2)
-        XCTAssertFalse(session.isCurrent(secondDrop))
-    }
-
-    @MainActor
-    func testShowDuringHideDoesNotFinishTheInterruptedDismissal() async throws {
+    func testShowDuringCloseKeepsTheHolder() async throws {
         let previousAnimationSetting = Defaults[.enableOpeningAnimation]
         let previousSpeed = Defaults[.animationSpeedMultiplier]
         Defaults[.enableOpeningAnimation] = true
@@ -249,17 +225,17 @@ final class FloatingDropTargetTests: XCTestCase {
             Defaults[.animationSpeedMultiplier] = previousSpeed
         }
 
-        let panel = FloatingDropTargetPanel()
-        panel.show(growingFrom: .zero)
-        panel.dropInteraction.dropEvent = true
-        var hideCompleted = false
-        panel.hide { hideCompleted = true }
-        panel.show(growingFrom: .zero)
+        let panel = FloatingHolderPanel()
+        let frame = CGRect(origin: CGPoint(x: 100, y: 100), size: FloatingDropTargetPlacement.panelSize)
+        var closed = false
+        panel.onClose = { _ in closed = true }
+        panel.show(at: frame, growingFrom: .zero)
+        panel.closeHolder(discarding: true)
+        panel.show(at: frame, growingFrom: .zero)
 
         try await Task.sleep(for: .milliseconds(300))
 
-        XCTAssertFalse(hideCompleted)
-        XCTAssertFalse(panel.dropInteraction.dropEvent)
+        XCTAssertFalse(closed)
         XCTAssertTrue(panel.isVisible)
         panel.orderOut(nil)
     }

@@ -37,6 +37,7 @@ struct HomeCalendarTimelineView: View {
     @State private var loading = true
     @State private var calendarAccess = EKEventStore.authorizationStatus(for: .event)
     @State private var reminderAccess = EKEventStore.authorizationStatus(for: .reminder)
+    @State private var addingEvent = false
 
     init(showMonth: @escaping () -> Void) {
         self.showMonth = showMonth
@@ -77,7 +78,10 @@ struct HomeCalendarTimelineView: View {
     var body: some View {
         VStack(spacing: 6) {
             header
-            if hasAccess {
+            if addingEvent {
+                AddCalendarEventView(day: displayedDate) { addingEvent = false }
+                    .frame(height: 100, alignment: .top)
+            } else if hasAccess {
                 ZStack {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
                         HomeCalendarScrollView(days: days, targetDay: displayedDate, targetDate: targetDate, resetID: resetID, centerTarget: centerTarget && (timelineScale > fitScale || awaitingHighlight), onPositioned: didPosition,
@@ -168,6 +172,7 @@ struct HomeCalendarTimelineView: View {
                 .help("All-day events and reminders")
                 .accessibilityLabel("\(special.count) all-day events and reminders")
             }
+            CalendarAddEventButton { addingEvent = true }
             CalendarScaleControl(scale: $timelineScale, minimumScale: fitScale)
             dayArrow("chevron.left", offset: -1)
             Button("Today") { jump(to: Date(), showCurrentTime: true) }

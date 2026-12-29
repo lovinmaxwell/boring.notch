@@ -130,7 +130,7 @@ final class LockScreenWidgetContainer {
 
         let frame = frameProvider(context)
         let panel = ensurePanel(frame: frame)
-        let hostingView = NSHostingView(rootView: content())
+        let hostingView = LockScreenWidgetHostingView(rootView: content())
         hostingView.frame = NSRect(origin: .zero, size: frame.size)
         hostingView.autoresizingMask = [.width, .height]
         hostingView.wantsLayer = true
@@ -180,8 +180,7 @@ final class LockScreenWidgetContainer {
             contentRect: frame,
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
-            defer: false,
-            allowsInteraction: allowsInteraction
+            defer: false
         )
         panel.isReleasedWhenClosed = false
         panel.isOpaque = false
@@ -198,20 +197,14 @@ final class LockScreenWidgetContainer {
     }
 }
 
+/// The panel is never key, so the first click has to reach the widget's buttons directly.
+private final class LockScreenWidgetHostingView: NSHostingView<AnyView> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 private final class LockScreenWidgetPanel: NSPanel {
-    private let allowsInteraction: Bool
-
-    init(
-        contentRect: NSRect,
-        styleMask: NSWindow.StyleMask,
-        backing: NSWindow.BackingStoreType,
-        defer flag: Bool,
-        allowsInteraction: Bool
-    ) {
-        self.allowsInteraction = allowsInteraction
-        super.init(contentRect: contentRect, styleMask: styleMask, backing: backing, defer: flag)
-    }
-
-    override var canBecomeKey: Bool { allowsInteraction }
+    /// Never key, even with interaction on: the password field on the lock screen must keep
+    /// the keyboard. Buttons still take clicks without the panel becoming key.
+    override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }

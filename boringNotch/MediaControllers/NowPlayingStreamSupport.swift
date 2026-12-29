@@ -161,6 +161,13 @@ enum NowPlayingAvailability: Equatable, Sendable {
 
     var offersManualRetry: Bool { failure == .probe }
 
+    /// Whether a check that ended this way has to be made again. A lost stream is recovered with
+    /// checks, and one that fails while the system is busy (a display or dock change) must not be
+    /// the last, or Now Playing stays gone until the app is relaunched.
+    func needsAnotherRecovery(afterAttempts attempts: Int) -> Bool {
+        attempts > 0 && failure == .probe
+    }
+
     var usesTemporaryFallback: Bool {
         guard let failure else { return false }
         return failure != .setup

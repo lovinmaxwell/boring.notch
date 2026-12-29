@@ -4,16 +4,16 @@ import XCTest
 
 @testable import boringNotch
 
-final class CodexActivityScannerTests: XCTestCase {
+final class CodexAppSourceTests: XCTestCase {
     func testFinishedTasksOnlyReportsTransitionsFromRunning() {
         func activity(_ id: String, _ status: CodexTaskStatus) -> CodexActivity {
             CodexActivity(id: id, title: id, startedAt: .distantPast, updatedAt: .distantPast, status: status)
         }
         let current = [activity("a", .completed), activity("b", .running), activity("c", .failed), activity("d", .completed)]
-        let finished = CodexActivityManager.finishedTasks(
+        let finished = CodexAppSource.finishedTasks(
             previous: ["a": .running, "b": .running, "c": .running, "d": .completed], current: current)
         XCTAssertEqual(finished.map(\.id), ["a", "c"])
-        XCTAssertTrue(CodexActivityManager.finishedTasks(previous: [:], current: current).isEmpty,
+        XCTAssertTrue(CodexAppSource.finishedTasks(previous: [:], current: current).isEmpty,
                       "The first scan has no history and must not notify")
     }
     func testRuntimeIDsResolveToConversationNamesAndPersistLocally() async throws {
@@ -27,6 +27,7 @@ final class CodexActivityScannerTests: XCTestCase {
             XCTAssertEqual(result.totalCount, 1)
             XCTAssertEqual(result.activities.first?.id, id)
             XCTAssertEqual(result.activities.first?.title, "Build release")
+            XCTAssertEqual(result.activities.first?.aliases, ["00000000-0000-0000-0000-000000000101"], "the runtime id a hook may report")
             XCTAssertEqual(try Data(contentsOf: fixture.state), before, "The source index must remain read-only")
             let index = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: fixture.cache))
             XCTAssertEqual(index[id], "Build release")
@@ -89,7 +90,75 @@ final class CodexActivityScannerTests: XCTestCase {
             XCTAssertTrue(result.activities.isEmpty)
         }
     }
+    func testEarlierChoicesCarryOver() {
+        XCTAssertFalse(CodexAppSource.initialEnabled(stored: nil, hasBookmark: false), "off for new users")
+        XCTAssertTrue(CodexAppSource.initialEnabled(stored: nil, hasBookmark: true), "on for someone who had chosen a folder")
+        XCTAssertFalse(CodexAppSource.initialEnabled(stored: false, hasBookmark: true))
+        XCTAssertTrue(CodexAppSource.initialEnabled(stored: true, hasBookmark: false))
+    }
+
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func thread(_ id: String, _ status: CodexTaskStatus, minutesAgo: Double = 1, aliases: Set<String> = []) -> CodexActivity {
+        CodexActivity(id: id, title: "Task \(id)", startedAt: now.addingTimeInterval(-3600),
+                      updatedAt: now.addingTimeInterval(-minutesAgo * 60), status: status, aliases: aliases)
+    }
+
+    private func hookSession(_ agent: AgentHookAgent, _ id: String, status: AgentSessionStatus = .working) -> AgentSession {
+        var session = AgentSession(agent: agent, sessionID: id, startedAt: now, updatedAt: now)
+        session.status = status
+        session.cwd = "/Users/me/app"
+        return session
+    }
+
+    func testAppThreadsJoinTheHookSessions() {
+        let merged = AgentSessionMerge.merge(
+            hookSessions: [hookSession(.claude, "c1")], endedHookSessions: [],
+            appThreads: [thread("t1", .running), thread("t2", .failed)], now: now
+        )
+        XCTAssertEqual(merged.map(\.id), ["claude:c1", "codex:t1", "codex:t2"])
+        XCTAssertEqual(merged[1].source, .codexApp)
+        XCTAssertEqual(merged[1].status, .working)
+        XCTAssertEqual(merged[1].project, "Task t1")
+        XCTAssertEqual(merged[2].status, .idle)
+        XCTAssertEqual(merged[2].currentStep, "Failed")
+    }
+
+    func testAThreadTheHooksReportIsShownOnceWithTheHookData() {
+        let hook = hookSession(.codex, "t1", status: .waiting)
+        let byRuntimeID = hookSession(.codex, "runtime-2")
+        let merged = AgentSessionMerge.merge(
+            hookSessions: [hook, byRuntimeID], endedHookSessions: [],
+            appThreads: [thread("t1", .running), thread("t2", .completed, aliases: ["runtime-2"])], now: now
+        )
+        XCTAssertEqual(merged.count, 2)
+        XCTAssertEqual(merged[0].status, .waiting, "hook status wins")
+        XCTAssertEqual(merged[0].source, .hooks)
+        XCTAssertEqual(merged[0].cwd, "/Users/me/app")
+        XCTAssertEqual(merged[0].title, "Task t1", "the hook session borrows the title it lacks")
+        XCTAssertEqual(merged[1].sessionID, "runtime-2", "matched through the runtime id")
+    }
+
+    func testEndedHookSessionsAndStaleThreadsStayOut() {
+        let merged = AgentSessionMerge.merge(
+            hookSessions: [], endedHookSessions: [hookSession(.codex, "t1", status: .ended)],
+            appThreads: [thread("t1", .completed), thread("old", .completed, minutesAgo: 300), thread("long", .running, minutesAgo: 300)],
+            now: now
+        )
+        XCTAssertEqual(merged.map(\.sessionID), ["long"], "a running thread stays however long it runs")
+    }
+
+    func testAHookEventTakesOverAnAppSession() {
+        let fromApp = AgentSession(codexThread: thread("t1", .running))
+        let event = AgentHookEvent.parse(agent: .codex, eventName: "Stop",
+            body: Data(#"{"session_id":"t1","hook_event_name":"Stop","last_assistant_message":"Done."}"#.utf8), host: AgentHost())!
+        let updated = fromApp.applying(event, at: now)
+        XCTAssertEqual(updated.source, .hooks)
+        XCTAssertEqual(updated.lastReply, "Done.")
+        XCTAssertEqual(updated.title, "Task t1")
+    }
 }
+
 
 private final class Fixture {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

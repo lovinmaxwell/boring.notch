@@ -18,6 +18,7 @@ struct OSDSettings: View {
     @Default(.osdKeyStepCount) private var osdKeyStepCountDefault
     @Default(.osdBrightnessSource) private var osdBrightnessSourceDefault
     @Default(.osdVolumeSource) private var osdVolumeSourceDefault
+    @Default(.inlineOSD) private var inlineOSDDefault
     @State private var isAccessibilityAuthorized = true
     @State private var menuBarBrightnessSupported = true
     @ObservedObject private var xpcClient = XPCHelperClient.shared
@@ -63,6 +64,12 @@ struct OSDSettings: View {
                         Text("Use inline style")
                     }
                     .settingsSearchAnchor(SearchKey.inlineStyle)
+                    if inlineOSDDefault {
+                        Defaults.Toggle(key: .inlineOSDIconOnly) {
+                            Text("Icon, bar and value only")
+                        }
+                        .settingsSearchAnchor(SearchKey.inlineIconOnly)
+                    }
                 }
             }
 
@@ -228,6 +235,7 @@ extension OSDSettings {
     enum SearchKey: String, SettingsSearchKey {
         case osdMode
         case inlineStyle
+        case inlineIconOnly
         case brightnessSource
         case volumeSource
         case gradient
@@ -251,6 +259,7 @@ extension OSDSettings {
                         "Keep both", "Replace System OSD",
                     ])
             case .inlineStyle: .init("Use inline style", section: "General", revealedBy: .osdMode)
+            case .inlineIconOnly: .init("Icon, bar and value only", section: "General", revealedBy: .inlineStyle)
             case .brightnessSource:
                 .init("Brightness Source", section: "Control Sources", revealedBy: .osdMode)
             case .volumeSource:
