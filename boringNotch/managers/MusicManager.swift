@@ -540,6 +540,10 @@ final class MusicManager: ObservableObject {
             self.availabilityTask = nil
             self.nowPlayingAvailability = availability
 
+            if availability.needsAnotherRecovery(afterAttempts: self.runtimeRecoveryAttempts), self.wantsNowPlaying {
+                self.scheduleRuntimeRecovery()
+            }
+
             if self.activeSourceTypes != nil {
                 // Multiple sources: Now Playing joins or leaves the composite; other sources keep running.
                 if availability == .available {
