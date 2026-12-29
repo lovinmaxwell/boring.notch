@@ -18,6 +18,10 @@ struct ShelfView: View {
     var compact: Bool = false
     @Default(.appleIntelligencePDFSummary) private var appleIntelligencePDFSummary
     @Default(.shelfConvertTarget) private var shelfConvertTarget
+    @Default(.videoDownloadsEnabled) private var videoDownloadsEnabled
+    @ObservedObject private var videoTools = VideoToolsManager.shared
+
+    private var showsVideoTile: Bool { videoDownloadsEnabled && videoTools.isInstalled }
 
     var body: some View {
         HStack(spacing: compact ? 8 : 12) {
@@ -28,11 +32,19 @@ struct ShelfView: View {
                     ConvertDropView(dropInteraction: dropInteraction, compact: true)
                         .frame(width: 72)
                 }
+                if showsVideoTile {
+                    VideoLinkTile(compact: true)
+                        .frame(width: 72)
+                }
             } else {
                 FileShareView(dropInteraction: dropInteraction)
                     .aspectRatio(1, contentMode: .fit)
                 if shelfConvertTarget {
                     ConvertDropView(dropInteraction: dropInteraction)
+                        .aspectRatio(1, contentMode: .fit)
+                }
+                if showsVideoTile {
+                    VideoLinkTile()
                         .aspectRatio(1, contentMode: .fit)
                 }
             }
