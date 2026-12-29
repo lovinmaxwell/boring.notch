@@ -21,13 +21,17 @@ as a stream of JSON lines on stdout.
 
 ## Pinned version
 
-- **Upstream tag: `v0.7.7`**
-  (commit [`e3ff502`](https://github.com/ungive/mediaremote-adapter/commit/e3ff502))
-- Previously pinned at `v0.7.2` (commit `61487af`, 2025-08-14); artifacts were
-  updated to an untagged post-`v0.7.3` build in `1600df61` before this pin was
-  corrected.
+- **Upstream tag: `v0.9.0`**
+  (commit [`2ef957c`](https://github.com/ungive/mediaremote-adapter/commit/2ef957c736256cee7905c9f3f1c7e279087bf195))
+- v0.9.0 is the first release that reports `supportedCommands`, which the
+  favorite and repeat controls read.
+- Previously pinned at `v0.7.7`.
 - `mediaremote-adapter.pl` is byte-identical to the upstream
   `bin/mediaremote-adapter.pl` at that tag.
+- Built from the official source with
+  `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0`
+  and `cmake --build build`. Keep the deployment target in step with the app's:
+  without it the binaries only load on the macOS version they were built on.
 - The framework binary reports `CFBundleShortVersionString = 0.1`
   (upstream does not sync this with release tags; the script match is the
   authoritative pin).
@@ -41,9 +45,8 @@ as a stream of JSON lines on stdout.
    [releases page](https://github.com/ungive/mediaremote-adapter/releases)
    and pick a tag.
 2. Build the framework and test client from source at that tag
-   (see the upstream `README.md` / `Makefile`), **or** download the
-   release artifacts published on the tag and verify their checksums
-   against the values published upstream.
+   (see the upstream `README.md` / `Makefile`). Upstream publishes no release
+   binaries.
 3. Replace `MediaRemoteAdapter.framework`, `MediaRemoteAdapterTestClient`
    and `mediaremote-adapter.pl` (upstream path: `bin/mediaremote-adapter.pl`)
    in this directory.

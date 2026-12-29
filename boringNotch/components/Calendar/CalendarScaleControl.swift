@@ -29,16 +29,57 @@ struct CalendarScaleControl: View {
         return "\(percent)%"
     }
 
+    private func drawTicks(in context: GraphicsContext, size: CGSize) {
+        let phase: CGFloat = reduceMotion ? 0 : CGFloat((effectiveScale * 40).truncatingRemainder(dividingBy: 5))
+        let halfWidth: CGFloat = size.width / 2
+        for index in -1...6 {
+            let x: CGFloat = CGFloat(index) * 5 + phase
+            let distance: CGFloat = abs(x - halfWidth) / halfWidth
+            let height: CGFloat = max(4, 12 - distance * 7)
+            let tick = CGRect(x: x, y: (size.height - height) / 2, width: 1.5, height: height)
+            let opacity: Double = max(0.25, 1 - Double(distance) * 0.6)
+            let shading = GraphicsContext.Shading.color(Color.white.opacity(opacity))
+            context.fill(Path(roundedRect: tick, cornerRadius: 0.75), with: shading)
+        }
+    }
+
+    private var scaleDrag: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($isDragging) { _, active, _ in active = true }
+            .onChanged { (value: DragGesture.Value) in dragChanged(value) }
+            .onEnded { (value: DragGesture.Value) in dragEnded(value) }
+    }
+
+    private func dragChanged(_ value: DragGesture.Value) {
+        if dragOrigin == nil {
+            dragOrigin = effectiveScale
+            hasDragged = false
+            SharingStateManager.shared.beginInteraction()
+        }
+        let travel: CGFloat = hypot(value.translation.width, value.translation.height)
+        hasDragged = hasDragged || travel >= 4
+        let offset: Double = Double(value.translation.width) / 160
+        let proposed: Double = (dragOrigin ?? 1.0) + offset
+        setScale(proposed)
+        if proposed < lowerBound || proposed > CalendarTimelineScale.range.upperBound {
+            // Reverse immediately at a limit, without unwinding the overshoot first.
+            let limit: Double = max(lowerBound, CalendarTimelineScale.clamped(proposed))
+            dragOrigin = limit - offset
+        }
+    }
+
+    private func dragEnded(_ value: DragGesture.Value) {
+        // A round trip is still a drag, even when the pointer comes home.
+        let travel: CGFloat = hypot(value.translation.width, value.translation.height)
+        if dragOrigin != nil, !hasDragged, travel < 4 {
+            setScale(1.0)
+        }
+        finishDragging()
+    }
+
     var body: some View {
         Canvas { context, size in
-            let phase = reduceMotion ? 0 : (effectiveScale * 40).truncatingRemainder(dividingBy: 5)
-            for index in -1...6 {
-                let x = CGFloat(index) * 5 + phase
-                let distance = abs(x - size.width / 2) / (size.width / 2)
-                let height = max(4, 12 - distance * 7)
-                let tick = CGRect(x: x, y: (size.height - height) / 2, width: 1.5, height: height)
-                context.fill(Path(roundedRect: tick, cornerRadius: 0.75), with: .color(.white.opacity(max(0.25, 1 - distance * 0.6))))
-            }
+            drawTicks(in: context, size: size)
         }
         .frame(width: 24, height: 16)
         .clipped()
@@ -46,31 +87,7 @@ struct CalendarScaleControl: View {
         .background(.white.opacity(isHovered || isDragging ? 0.16 : 0.08), in: RoundedRectangle(cornerRadius: 5))
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
-        .highPriorityGesture(
-            DragGesture(minimumDistance: 0)
-                .updating($isDragging) { _, active, _ in active = true }
-                .onChanged { value in
-                    if dragOrigin == nil {
-                        dragOrigin = effectiveScale
-                        hasDragged = false
-                        SharingStateManager.shared.beginInteraction()
-                    }
-                    hasDragged = hasDragged || hypot(value.translation.width, value.translation.height) >= 4
-                    let proposed = (dragOrigin ?? 1.0) + value.translation.width / 160
-                    setScale(proposed)
-                    if proposed < lowerBound || proposed > CalendarTimelineScale.range.upperBound {
-                        // Reverse immediately at a limit, without unwinding the overshoot first.
-                        dragOrigin = max(lowerBound, CalendarTimelineScale.clamped(proposed)) - value.translation.width / 160
-                    }
-                }
-                .onEnded { value in
-                    // A round trip is still a drag, even when the pointer comes home.
-                    if dragOrigin != nil, !hasDragged, hypot(value.translation.width, value.translation.height) < 4 {
-                        setScale(1.0)
-                    }
-                    finishDragging()
-                }
-        )
+        .highPriorityGesture(scaleDrag)
         .onChange(of: isDragging) { _, active in
             if !active { finishDragging() }
         }

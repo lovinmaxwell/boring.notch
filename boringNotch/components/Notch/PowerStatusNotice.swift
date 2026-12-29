@@ -33,7 +33,8 @@ struct PowerStatusNotice: View {
             ZStack(alignment: .trailing) {
                 label.hidden()
                 // Read here, on the main actor: the animator closure is not isolated.
-                let isStatic = reduceMotion || !batteryModel.isCharging
+                let isCharging = batteryModel.isCharging
+                let isStatic = reduceMotion || !isCharging
                 battery
                     .keyframeAnimator(initialValue: CGFloat(1), trigger: pulse) { view, scale in
                         view.scaleEffect(isStatic ? 1 : scale)
