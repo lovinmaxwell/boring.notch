@@ -61,9 +61,10 @@ final class ExtensionStoreTransferTests: XCTestCase {
     }
 
     private func transfer(maximum: Int = 100, destination: ExtensionStoreTransfer.Destination = .memory,
-                          validators: ExtensionStoreTransfer.Validators = .init()) throws -> ExtensionStoreTransfer {
+                          validators: ExtensionStoreTransfer.Validators = .init(),
+                          progress: @escaping @Sendable (Double?) -> Void = { _ in }) throws -> ExtensionStoreTransfer {
         ExtensionStoreTransfer(url: try XCTUnwrap(URL(string: "https://downloads.example.org/extension.zip")),
-                               maximumBytes: maximum, destination: destination, configuration: configuration(), validators: validators)
+                               maximumBytes: maximum, destination: destination, configuration: configuration(), validators: validators, progress: progress)
     }
 
     func testChunksAreHashedAndWrittenWithoutAccumulatingPackageData() async throws {
@@ -155,17 +156,23 @@ final class ExtensionStoreTransferTests: XCTestCase {
     }
 
     func testCancellationRemovesPartialFile() async throws {
-        let started = expectation(description: "stream began")
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
         let file = directory.appendingPathComponent("extension.zip")
         StoreTestURLProtocol.configure { request in
-            request.respond(chunks: [Data("partial".utf8)], finish: false)
-            started.fulfill()
+            // Half of the declared length, so the transfer stays open after writing it.
+            request.respond(headers: ["Content-Length": "14", "Content-Type": "application/zip"],
+                            chunks: [Data("partial".utf8)], finish: false)
         }
-        let operation = try transfer(destination: .file(file))
+        // Cancel once the transfer says it has written, however long a busy machine takes to get
+        // there. The expectation's limit only stops a hang.
+        let written = expectation(description: "partial data written")
+        let operation = try transfer(destination: .file(file), progress: { value in
+            if value == 0.5 { written.fulfill() }
+        })
         let task = Task { try await operation.run() }
-        await fulfillment(of: [started], timeout: 2)
+        await fulfillment(of: [written], timeout: 60)
+        XCTAssertEqual(try Data(contentsOf: file), Data("partial".utf8))
         task.cancel()
         do { _ = try await task.value; XCTFail("cancelled transfer completed") }
         catch { XCTAssertTrue(error is CancellationError) }
