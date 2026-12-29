@@ -285,6 +285,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard installationLocationAllowsLaunch() else { return }
         didCompleteLaunch = true
+        // Adapters of a killed earlier run that predates the stdin watcher.
+        Task { await XPCHelperClient.shared.terminateOrphanedNowPlayingAdapters() }
         // Starts listening for accessory connections when enabled in Settings.
         _ = BluetoothAccessoryManager.shared
         SettingsWindowController.shared.setCamera(camera)

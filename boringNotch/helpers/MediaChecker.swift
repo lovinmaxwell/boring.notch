@@ -39,14 +39,7 @@ struct MediaChecker: Sendable {
     }
 
     private func runAvailabilityCheck(resources: NowPlayingResources) async throws -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
-        process.arguments = [
-            resources.adapterScriptURL.path,
-            resources.adapterFrameworkPath,
-            resources.testClientURL.path,
-            "test"
-        ]
+        let process = resources.adapterProcess([resources.testClientURL.path, "test"])
 
         return try await TimedProcessRunner.exitsSuccessfully(
             process,

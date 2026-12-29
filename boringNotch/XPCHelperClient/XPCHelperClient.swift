@@ -233,6 +233,25 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         }
     }
 
+    // MARK: - Now Playing
+
+    /// Kills Now Playing adapters left running by an earlier run of the app
+    /// that was killed. Replies how many were stopped.
+    @discardableResult
+    func terminateOrphanedNowPlayingAdapters() async -> Int {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.terminateOrphanedNowPlayingAdapters { killed in
+                    continuation.resume(returning: killed)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return 0
+        }
+    }
+
     // Fire-and-forget: callers invoke this from non-isolated contexts, and the work
     // itself hops onto the main actor.
     nonisolated func requestAccessibilityAuthorization() {
