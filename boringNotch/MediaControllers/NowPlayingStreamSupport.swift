@@ -254,6 +254,14 @@ struct NowPlayingPayload: Decodable, Sendable {
         supportedCommands?.first { $0.id == 21 }
     }
 
+    /// Whether the player accepts a repeat change (ChangeRepeatMode 25 or ToggleRepeat 7).
+    /// Browsers never register either, so their sessions cannot repeat. Nil when the list is absent.
+    var repeatCommandSupported: Bool? {
+        supportedCommands.map { commands in
+            commands.contains { ($0.id == 25 || $0.id == 7) && $0.enabled != false }
+        }
+    }
+
     var likeCommandEnabled: Bool? {
         supportedCommands.map { _ in likeCommand?.enabled == true && likeCommand?.active != nil }
     }

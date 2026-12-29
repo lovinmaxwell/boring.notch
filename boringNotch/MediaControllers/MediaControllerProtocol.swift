@@ -13,6 +13,8 @@ protocol MediaControllerProtocol: AnyObject {
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> { get }
     var supportsVolumeControl: Bool { get }
     var supportsFavorite: Bool { get }
+    /// False when the current player ignores repeat commands, so the button is disabled.
+    var supportsRepeat: Bool { get }
 
     func setFavorite(_ favorite: Bool) async
     func play() async
@@ -26,6 +28,10 @@ protocol MediaControllerProtocol: AnyObject {
     func setVolume(_ level: Double) async
     func isActive() -> Bool
     func updatePlaybackInfo() async
+}
+
+extension MediaControllerProtocol {
+    var supportsRepeat: Bool { true }
 }
 
 @MainActor

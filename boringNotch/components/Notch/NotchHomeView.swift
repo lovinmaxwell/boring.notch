@@ -353,6 +353,9 @@ struct MusicControlSlotButton: View {
                 HoverButton(icon: repeatIcon, iconColor: repeatIconColor, scale: .medium) {
                     MusicManager.shared.toggleRepeat()
                 }
+                // Browser sessions (YouTube in Chrome, Brave…) expose no repeat command.
+                .disabled(!musicManager.canRepeat)
+                .opacity(musicManager.canRepeat ? 1 : 0.35)
             case .mediaOutput:
                 MediaOutputSlotButton()
             case .volume:

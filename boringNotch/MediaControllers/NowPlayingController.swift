@@ -35,6 +35,8 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
             || nativeFavoriteSnapshot?.supports(NowPlayingFavoriteContext(playbackState)) == true
     }
 
+    private(set) var supportsRepeat = true
+
     func setFavorite(_ favorite: Bool) async {
         let bundleID = playbackState.bundleIdentifier
 
@@ -193,7 +195,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     }
 
     func toggleRepeat() async {
-        // MRMediaRemoteSendCommandFunction(7, nil)
+        guard supportsRepeat else { return }
         let newRepeatMode = (playbackState.repeatMode == .off) ? 3 : (playbackState.repeatMode.rawValue - 1)
         playbackState.repeatMode = RepeatMode(rawValue: newRepeatMode) ?? .off
         MRMediaRemoteSetRepeatModeFunction(newRepeatMode)
@@ -303,6 +305,13 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
             newPlaybackState.repeatMode = .off
         } else {
             newPlaybackState.repeatMode = self.playbackState.repeatMode
+        }
+
+        if let repeatSupported = payload.repeatCommandSupported {
+            supportsRepeat = repeatSupported
+        } else if !diff {
+            // Adapters without a command list cannot tell; keep the control usable.
+            supportsRepeat = true
         }
 
         if let artworkDataString = payload.artworkData {

@@ -116,6 +116,7 @@ final class MusicManager: ObservableObject {
     @Published var volumeControlSupported: Bool = true
     @Published var usingAppIconForArtwork: Bool = false
     @Published var canFavoriteTrack: Bool = false
+    @Published var canRepeat: Bool = true
 
     // Lyrics are now managed by LyricsService
     var lyricsService: LyricsService { LyricsService.shared }
@@ -422,6 +423,7 @@ final class MusicManager: ObservableObject {
         activeController = controller
         effectiveMediaController = type
         canFavoriteTrack = controller.supportsFavorite
+        canRepeat = controller.supportsRepeat
         volumeControlSupported = controller.supportsVolumeControl
 
         controller.playbackStatePublisher
@@ -673,6 +675,10 @@ final class MusicManager: ObservableObject {
         let favoriteSupported = activeController?.supportsFavorite ?? false
         if favoriteSupported != canFavoriteTrack {
             canFavoriteTrack = favoriteSupported
+        }
+        let repeatSupported = activeController?.supportsRepeat ?? true
+        if repeatSupported != canRepeat {
+            canRepeat = repeatSupported
         }
         let timeChanged = state.currentTime != self.elapsedTime
         let durationChanged = state.duration != self.songDuration
