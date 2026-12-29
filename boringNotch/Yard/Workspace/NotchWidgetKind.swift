@@ -22,6 +22,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
     case battery
     case scripts
     case cueReader
+    case shortcuts
+    case appVolume
 
     var id: String { rawValue }
 
@@ -44,6 +46,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .battery: String(localized: "Battery", comment: "Widget name")
         case .scripts: String(localized: "Scripts", comment: "Widget name")
         case .cueReader: String(localized: "Cue Reader", comment: "Widget name")
+        case .shortcuts: String(localized: "Shortcuts", comment: "Widget name")
+        case .appVolume: String(localized: "App Volume", comment: "Widget name")
         }
     }
 
@@ -61,6 +65,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .battery: "battery.75percent"
         case .scripts: "terminal"
         case .cueReader: "text.alignleft"
+        case .shortcuts: "bolt.circle"
+        case .appVolume: "slider.horizontal.3"
         }
     }
 
@@ -77,6 +83,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .shelf: .boringShelf
         case .scripts: .scriptsEnabled
         case .cueReader: .cueReaderEnabled
+        case .shortcuts: .showShortcutsTab
+        case .appVolume: .appVolumeMixerEnabled
         case .nowPlaying, .clock, .battery: nil
         }
     }

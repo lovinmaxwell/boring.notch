@@ -142,6 +142,10 @@ struct SettingsView: View {
                         WebcamSettingsView(camera: camera)
                     case .extensions:
                         ExtensionsSettingsView()
+                    case .terminal:
+                        TerminalSettingsView()
+                    case .runShortcuts:
+                        RunShortcutsSettingsView()
                     case .shortcuts:
                         ShortcutsSettingsView()
                     case .about:

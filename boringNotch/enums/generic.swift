@@ -57,6 +57,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case timers
     /// The user's scripts from the Application Scripts folder.
     case scripts
+    /// A shell run by the helper.
+    case terminal
+    /// Favourite Shortcuts to run.
+    case shortcuts
     case dailyPlanning
 
     var id: String { self.rawValue }
@@ -116,6 +120,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .timers
         case "scripts":
             self = .scripts
+        case "terminal":
+            self = .terminal
+        case "shortcuts":
+            self = .shortcuts
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -171,6 +179,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Timers"
         case .scripts:
             "Scripts"
+        case .terminal:
+            "Terminal"
+        case .shortcuts:
+            "Shortcuts"
         case .dailyPlanning:
             "Planning"
         }
@@ -224,6 +236,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "timer.circle.fill"
         case .scripts:
             "terminal.fill"
+        case .terminal:
+            "apple.terminal.fill"
+        case .shortcuts:
+            "bolt.circle.fill"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -280,6 +296,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.timersEnabled]
         case .scripts:
             return Defaults[.scriptsEnabled]
+        case .terminal:
+            return Defaults[.showTerminalTab]
+        case .shortcuts:
+            return Defaults[.showShortcutsTab]
         case .dailyPlanning:
             return false
         }
@@ -288,17 +308,6 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     static var enabledViews: [NotchViews] {
         allCases.filter(\.isEnabled)
     }
-}
-
-enum DownloadIndicatorStyle: String, Defaults.Serializable {
-    case progress = "Progress"
-    case percentage = "Percentage"
-}
-
-enum DownloadIconStyle: String, Defaults.Serializable {
-    case onlyAppIcon = "Only app icon"
-    case onlyIcon = "Only download icon"
-    case iconAndAppIcon = "Icon and app icon"
 }
 
 enum MirrorShapeEnum: String, Defaults.Serializable {

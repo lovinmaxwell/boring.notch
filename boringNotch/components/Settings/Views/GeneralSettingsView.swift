@@ -21,11 +21,33 @@ struct GeneralSettings: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
 
     @Default(.displayMode) var displayMode
+    @Default(.notchDisplayUUIDs) var notchDisplayUUIDs
     @Default(.hideDockIcon) var hideDockIcon
     @ObservedObject var recordingManager = ScreenRecordingManager.shared
     @Default(.enableScreenRecordingDetection) var enableScreenRecordingDetection
 
     private let appLanguages = AppLanguage.allCases
+
+    private func notchDisplayBinding(_ uuid: String) -> Binding<Bool> {
+        let connected = screens.map(\.uuid)
+        return Binding(
+            get: {
+                NotchDisplaySelection.notchDisplayUUIDs(
+                    mode: .chosenDisplays, connected: connected, chosen: notchDisplayUUIDs,
+                    main: NSScreen.main?.displayUUID
+                ).contains(uuid)
+            },
+            set: { _ in
+                let shown = Set(NotchDisplaySelection.notchDisplayUUIDs(
+                    mode: .chosenDisplays, connected: connected, chosen: notchDisplayUUIDs,
+                    main: NSScreen.main?.displayUUID
+                ))
+                // Start from what is on screen, so the fallback display counts as ticked.
+                notchDisplayUUIDs = NotchDisplaySelection.toggling(
+                    uuid, in: notchDisplayUUIDs.union(shown), connected: connected)
+            }
+        )
+    }
 
     var body: some View {
         Form {
@@ -72,21 +94,40 @@ struct GeneralSettings: View {
                 }
                 .settingsSearchAnchor(SearchKey.displayBehavior)
 
-                Picker("Preferred display", selection: $coordinator.preferredScreenUUID) {
+                if displayMode == .chosenDisplays {
                     ForEach(screens, id: \.uuid) { screen in
-                        Text(screen.name).tag(screen.uuid as String?)
+                        Toggle(screen.name, isOn: notchDisplayBinding(screen.uuid))
                     }
-                }
-                .onChange(of: NSScreen.screens) {
-                    screens = NSScreen.screens.compactMap { screen in
-                        guard let uuid = screen.displayUUID else { return nil }
-                        return (uuid, screen.localizedName)
+                    .settingsSearchAnchor(SearchKey.notchDisplays)
+                } else {
+                    Picker("Preferred display", selection: $coordinator.preferredScreenUUID) {
+                        ForEach(screens, id: \.uuid) { screen in
+                            Text(screen.name).tag(screen.uuid as String?)
+                        }
                     }
+                    .disabled(displayMode == .activeDisplay || displayMode == .allDisplays)
+                    .settingsSearchAnchor(SearchKey.preferredDisplay)
                 }
-                .disabled(displayMode == .activeDisplay || displayMode == .allDisplays)
-                .settingsSearchAnchor(SearchKey.preferredDisplay)
             } header: {
                 Text("Displays")
+            } footer: {
+                if displayMode == .chosenDisplays {
+                    Text("When none of the ticked displays is connected, the notch shows on the main display.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .onChange(of: NSScreen.screens) {
+                screens = NSScreen.screens.compactMap { screen in
+                    guard let uuid = screen.displayUUID else { return nil }
+                    return (uuid, screen.localizedName)
+                }
+            }
+            .onChange(of: displayMode) { _, mode in
+                // First switch to chosen displays: start from the display the notch is on now.
+                if mode == .chosenDisplays, notchDisplayUUIDs.isDisjoint(with: screens.map(\.uuid)) {
+                    notchDisplayUUIDs.insert(coordinator.selectedScreenUUID)
+                }
             }
 
             Section {
@@ -160,6 +201,7 @@ extension GeneralSettings {
         case language
         case displayBehavior
         case preferredDisplay
+        case notchDisplays
         case timeTab
         case dateTab
 
@@ -172,6 +214,7 @@ extension GeneralSettings {
             case .language: .init("Language", section: "App")
             case .displayBehavior: .init("Display behavior", section: "Displays")
             case .preferredDisplay: .init("Preferred display", section: "Displays")
+            case .notchDisplays: .init("Displays with a notch", section: "Displays", keywords: ["choose", "monitor"])
             case .timeTab: .init("Show time tab", section: "Time & date")
             case .dateTab: .init("Show date tab", section: "Time & date")
             }

@@ -38,6 +38,7 @@ struct ContentView: View {
     @ObservedObject var meetingManager = MeetingAlertManager.shared
     @ObservedObject var microphoneMonitor = MicrophoneActivityMonitor.shared
     @ObservedObject var eyeBreakReminder = EyeBreakReminderManager.shared
+    @ObservedObject private var downloadsMonitor = DownloadsMonitor.shared
     @ObservedObject private var activityCenter = LiveActivityCenter.shared
     @ObservedObject private var extensionTabs = ExtensionTabRegistry.shared
     @Default(.compactMode) private var compactMode
@@ -80,6 +81,9 @@ struct ContentView: View {
     @Default(.notchBorderWidth) var notchBorderWidth
     @Default(.cornerRadiusScaling) var cornerRadiusScaling
     @Default(.showNotchVisualizer) var showNotchVisualizer
+    @Default(.fullscreenShownActivities) var fullscreenShownActivities
+    @Default(.hideNowPlayingWhenPlayerFrontmost) private var hideNowPlayingWhenPlayerFrontmost
+    @ObservedObject private var frontmostApp = FrontmostAppObserver.shared
     @Default(.notchVisualizerBreathing) var notchBreathing
     @Default(.realtimeAudioWaveform) var realtimeAudioWaveform
     @ObservedObject var audioCapture = AudioCaptureManager.shared
@@ -96,7 +100,7 @@ struct ContentView: View {
             && menuBarCollisionBehavior != .off
             && (musicManager.isPlaying || !musicManager.isPlayerIdle)
             && coordinator.musicLiveActivityEnabled
-            && !vm.hideOnClosed
+            && !vm.fullscreenHiding
     }
 
     var shouldHideNowPlayingForMenuBar: Bool {
@@ -174,7 +178,17 @@ struct ContentView: View {
     /// Bars show only for the small notch, while real-time audio capture is running.
     private var showBarsVisualizer: Bool {
         showNotchVisualizer && realtimeAudioWaveform && audioCapture.isCapturing
-            && vm.notchState == .closed && !isHovering && musicManager.isPlaying && !vm.hideOnClosed
+            && vm.notchState == .closed && !isHovering && musicManager.isPlaying && !musicHiddenByFullscreen
+            && !nowPlayingStepsAside
+    }
+
+    /// The player app is in front and the user hides Now Playing then.
+    private var nowPlayingStepsAside: Bool {
+        FrontmostAppObserver.hidesNowPlaying(
+            enabled: hideNowPlayingWhenPlayerFrontmost,
+            playerBundleID: musicManager.bundleIdentifier,
+            frontmostBundleID: frontmostApp.bundleIdentifier
+        )
     }
 
     private var barsHorizontalInset: CGFloat {
@@ -298,6 +312,7 @@ struct ContentView: View {
         let musicIsShowing = (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
             && (musicManager.isPlaying || !musicManager.isPlayerIdle)
             && coordinator.musicLiveActivityEnabled
+            && !nowPlayingStepsAside
         // The inline song-change peek is drawn inside the music pill, so it
         // has to bring the pill with it even when the persistent live
         // activity is turned off — otherwise the peek never appears.
@@ -326,13 +341,59 @@ struct ContentView: View {
             items.append(.keepAwake)
         }
 
-        return items
+        return FullscreenPolicy.visibleActivities(
+            items, fullscreenHiding: vm.fullscreenHiding, shown: fullscreenShownActivities)
+    }
+
+    /// Whether `kind` may show now: always, unless a full-screen app hides the notch and the
+    /// user has not let `kind` through.
+    func allowedOverFullscreen(_ kind: FullscreenActivityKind) -> Bool {
+        FullscreenPolicy.allows(kind, fullscreenHiding: vm.fullscreenHiding, shown: fullscreenShownActivities)
+    }
+
+    /// Music content (pill, peeks, progress, spectrum) is hidden by a full-screen app.
+    var musicHiddenByFullscreen: Bool {
+        vm.hideOnClosed || !allowedOverFullscreen(.music)
+    }
+
+    /// Closed-notch content the user lets through over full-screen apps is on screen, so the
+    /// notch has to stay visible while a full-screen app would otherwise hide it.
+    private var showsFullscreenAllowedContent: Bool {
+        guard vm.fullscreenHiding, vm.notchState == .closed else { return false }
+        if !liveActivities.isEmpty { return true }
+        if showsPowerNotice || showBluetoothActivity { return true }
+        if coordinator.shouldShowSneakPeek(on: vm.screenUUID),
+           coordinator.sneakPeekState(for: vm.screenUUID).type != .music,
+           allowedOverFullscreen(.systemIndicators) {
+            return true
+        }
+        return showsRecordingActivity
+    }
+
+    private var showsPowerNotice: Bool {
+        coordinator.expandingView.type == .battery
+            && coordinator.expandingView.show
+            && Defaults[.showPowerStatusNotifications]
+            && allowedOverFullscreen(.powerAndBluetooth)
+    }
+
+    private var showsRecordingActivity: Bool {
+        (!coordinator.expandingView.show || coordinator.expandingView.type == .recording)
+            && vm.notchState == .closed
+            && (recordingManager.isRecording || !recordingManager.isRecorderIdle)
+            && Defaults[.enableScreenRecordingDetection]
+            && allowedOverFullscreen(.screenRecording)
+    }
+
+    /// The volume or brightness indicator (not the music peek) may show.
+    private var systemIndicatorAllowed: Bool {
+        allowedOverFullscreen(.systemIndicators)
     }
 
     private var activityContext: LiveActivityContext {
         LiveActivityContext(
             displayID: vm.screenUUID ?? NSScreen.main?.displayUUID,
-            isPresentationEnabled: !vm.hideOnClosed
+            isPresentationEnabled: allowedOverFullscreen(.extensions)
         )
     }
 
@@ -387,6 +448,7 @@ struct ContentView: View {
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
             && timerEndCard == nil
+            && finishedDownloadCard == nil
             && !dailyPlanningManager.isPresenting
             && coordinator.showsTabSelection
     }
@@ -416,13 +478,17 @@ struct ContentView: View {
     /// controlled by its own internal padding instead, which is the honest
     /// lever anyway.
     private var openNotchHeight: CGFloat? {
-        if notificationManager.activeNotification != nil { return 132 }
+        if let notification = notificationManager.activeNotification {
+            // A message card adds a row of actions or a reply field.
+            return MessageCardContent.card(for: notification) != nil ? 158 : 132
+        }
         // A meeting card is a glance with one button, same as a notification;
         // stretching it to the full panel height surrounds two lines of text
         // with empty black.
         if meetingManager.alert != nil { return 118 }
         if eyeBreakReminder.banner != nil { return 118 }
         if timerEndCard != nil { return 118 }
+        if finishedDownloadCard != nil { return 118 }
         return Defaults[.compactMode] ? nil : vm.notchSize.height
     }
 
@@ -436,7 +502,16 @@ struct ContentView: View {
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
             && timerEndCard == nil
+            && finishedDownloadCard == nil
             && (!Defaults[.compactMode] || codexActivityManager.isShowingDetails)
+    }
+
+    /// Downloads that just finished, offered with open / reveal / shelf buttons. Not over the
+    /// Shelf: a file drag opens the Shelf, and the card must not take the drop target away.
+    private var finishedDownloadCard: [DownloadsMonitor.Finished]? {
+        guard coordinator.currentView != .shelf else { return nil }
+        let downloads = downloadsMonitor.cardDownloads
+        return downloads.isEmpty ? nil : downloads
     }
 
     /// The activity currently on top of the stack — what the chin has to be
@@ -461,15 +536,14 @@ struct ContentView: View {
     private var closedNotchContent: ClosedNotchContent {
         if coordinator.helloAnimationRunning { return .hello }
         if nowPlayingFallbackNoticeActive { return .nowPlayingFallback }
-        if coordinator.expandingView.show,
-           coordinator.expandingView.type == .battery,
-           Defaults[.showPowerStatusNotifications] {
+        if showsPowerNotice {
             return .batteryStatus
         }
         if showBluetoothActivity {
             return .bluetoothStatus
         }
-        if coordinator.shouldShowSneakPeek(on: vm.screenUUID) {
+        if coordinator.shouldShowSneakPeek(on: vm.screenUUID),
+           systemIndicatorAllowed || coordinator.sneakPeekState(for: vm.screenUUID).type == .music {
             return .osd(coordinator.sneakPeekState(for: vm.screenUUID).type)
         }
         let activities = liveActivities
@@ -480,7 +554,7 @@ struct ContentView: View {
            !musicManager.isPlaying,
            musicManager.isPlayerIdle,
            Defaults[.showNotHumanFace],
-           !vm.hideOnClosed {
+           !vm.fullscreenHiding {
             return .face
         }
         return .idle
@@ -489,6 +563,7 @@ struct ContentView: View {
     private var showBluetoothActivity: Bool {
         coordinator.expandingView.show && coordinator.expandingView.type == .bluetooth
             && vm.notchState == .closed && Defaults[.showBluetoothAccessories]
+            && allowedOverFullscreen(.powerAndBluetooth)
     }
 
     private var computedChinWidth: CGFloat {
@@ -498,8 +573,7 @@ struct ContentView: View {
             chinWidth += 246
         } else if shouldDisplayNowPlayingFallbackNotice {
             chinWidth = nowPlayingFallbackNoticeWidth
-        } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
-            && vm.notchState == .closed && Defaults[.showPowerStatusNotifications] {
+        } else if showsPowerNotice && vm.notchState == .closed {
             chinWidth = 640
         } else if coordinator.expandingView.type == .network && coordinator.expandingView.show
             && vm.notchState == .closed
@@ -540,7 +614,7 @@ struct ContentView: View {
             }
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
-            && !vm.hideOnClosed && !isNotchNarrow {
+            && !vm.fullscreenHiding && !isNotchNarrow {
             chinWidth += (2 * max(0, displayClosedNotchHeight - 12) + 20)
         }
 
@@ -582,7 +656,8 @@ struct ContentView: View {
     private var isProgressBarVisible: Bool {
         vm.notchState == .closed
             && !isHovering
-            && !vm.hideOnClosed
+            && !musicHiddenByFullscreen
+            && !nowPlayingStepsAside
             && musicManager.isPlaying
             && musicManager.songDuration > 0
     }
@@ -600,7 +675,8 @@ struct ContentView: View {
     private var isShowingClosedNotchOSD: Bool {
         guard
             vm.notchState == .closed,
-            coordinator.shouldShowSneakPeek(on: vm.screenUUID)
+            coordinator.shouldShowSneakPeek(on: vm.screenUUID),
+            systemIndicatorAllowed
         else {
             return false
         }
@@ -610,10 +686,7 @@ struct ContentView: View {
     }
 
     private var isShowingPowerNotification: Bool {
-        coordinator.expandingView.type == .battery
-            && coordinator.expandingView.show
-            && vm.notchState == .closed
-            && Defaults[.showPowerStatusNotifications]
+        showsPowerNotice && vm.notchState == .closed
     }
 
     var body: some View {
@@ -949,6 +1022,11 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .environmentObject(vm)
         .environment(\.notchUsesGlass, notchSurface != .black)
+        .onChange(of: showsFullscreenAllowedContent, initial: true) { _, shows in
+            if vm.showsFullscreenAllowedContent != shows {
+                vm.showsFullscreenAllowedContent = shows
+            }
+        }
         .onChange(of: vm.notchState) { _, state in
             // Stats are sampled only while the notch is open, whichever tab
             // is showing, so the Stats tab is already up to date when picked.
@@ -1009,8 +1087,9 @@ struct ContentView: View {
     @ViewBuilder
     func NotchLayout() -> some View {
         @Bindable var dropInteraction = vm.dropInteraction
-        let sneakPeekShowing = coordinator.shouldShowSneakPeek(on: vm.screenUUID)
         let sneakPeekType = coordinator.sneakPeekState(for: vm.screenUUID).type
+        let sneakPeekShowing = coordinator.shouldShowSneakPeek(on: vm.screenUUID)
+            && (sneakPeekType == .music || systemIndicatorAllowed)
         let sneakPeekBinding = coordinator.binding(for: vm.screenUUID)
         let sneakPeekStyle = Defaults[.sneakPeekStyles]
         let inlineOSD = Defaults[.inlineOSD]
@@ -1040,8 +1119,7 @@ struct ContentView: View {
                        let notice = musicManager.nowPlayingNotice {
                         nowPlayingFallbackNotice(notice)
                             .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
-                    } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
-                        && vm.notchState == .closed && Defaults[.showPowerStatusNotifications] {
+                    } else if showsPowerNotice && vm.notchState == .closed {
                         PowerStatusNotice(notchWidth: vm.closedNotchSize.width, height: displayClosedNotchHeight)
                     } else if coordinator.expandingView.type == .network && coordinator.expandingView.show
                         && vm.notchState == .closed
@@ -1075,7 +1153,7 @@ struct ContentView: View {
                               height: max(32, displayClosedNotchHeight)
                           )
                           .transition(.opacity)
-                      } else if capsLockManager.isOn && Defaults[.showCapsLockIndicator] && vm.notchState == .closed && !coordinator.shouldShowSneakPeek(on: vm.screenUUID) && !vm.hideOnClosed {
+                      } else if capsLockManager.isOn && Defaults[.showCapsLockIndicator] && vm.notchState == .closed && !coordinator.shouldShowSneakPeek(on: vm.screenUUID) && !vm.fullscreenHiding {
                           CapsLockIndicatorView()
                               .transition(.opacity)
                       } else if !activities.isEmpty && vm.notchState == .closed && !vm.hideOnClosed && !isNotchNarrow {
@@ -1108,9 +1186,9 @@ struct ContentView: View {
                                   }
                               }
                           }
-                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .recording) && vm.notchState == .closed && (recordingManager.isRecording || !recordingManager.isRecorderIdle) && Defaults[.enableScreenRecordingDetection] && !vm.hideOnClosed {
+                      } else if showsRecordingActivity && !vm.hideOnClosed {
                           RecordingLiveActivity()
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed && !isNotchNarrow {
+                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.fullscreenHiding && !isNotchNarrow {
                           BoringFaceAnimation()
                        } else if showsHeader {
                            // No tab bar over a notification: it's a glance,
@@ -1169,7 +1247,7 @@ struct ContentView: View {
                           }
                            // Old sneak peek music
                            else if coordinator.sneakPeekState(for: vm.screenUUID).type == .music {
-                               if vm.notchState == .closed && !vm.hideOnClosed && !shouldHideNowPlayingForMenuBar && Defaults[.sneakPeekStyles] == .standard {
+                               if vm.notchState == .closed && !musicHiddenByFullscreen && !shouldHideNowPlayingForMenuBar && Defaults[.sneakPeekStyles] == .standard {
                                    standardMusicPeek()
                                        .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.18 : 1.0)
                                }
@@ -1202,6 +1280,8 @@ struct ContentView: View {
                     } else if let timer = timerEndCard {
                         TimerEndCardView(timer: timer)
                             .id(timer.id)
+                    } else if let downloads = finishedDownloadCard {
+                        DownloadFinishedCard(downloads: downloads)
                     } else if isExtensionTabVisible, let id = coordinator.selectedExtensionTabID {
                         ExtensionTabContent(id: id, displayID: activityContext.displayID, presentation: tabPresentation)
                             .frame(width: workspaceLayout.contentWidth, height: workspaceLayout.contentHeight)
@@ -1305,6 +1385,10 @@ struct ContentView: View {
                             TimersView()
                         case .scripts:
                             ScriptsView()
+                        case .terminal:
+                            TerminalWorkspaceView()
+                        case .shortcuts:
+                            ShortcutsWorkspaceView()
                         }
                         }
                         // One identity per tab, so a tab change is a removal plus an insertion
@@ -1811,7 +1895,7 @@ extension ContentView {
               extensionTabInput?.keepsNotchOpen != true else { return }
         hoverTask?.cancel()
         hoverTask = Task {
-            try? await Task.sleep(for: .milliseconds(hoverExitDelayMilliseconds))
+            try? await Task.sleep(for: .milliseconds(NotchHoverTiming.closeDelayMilliseconds))
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 if self.vm.notchState == .open,
@@ -1893,7 +1977,7 @@ extension ContentView {
             }
         } else {
             hoverTask = Task {
-                try? await Task.sleep(for: .milliseconds(hoverExitDelayMilliseconds))
+                try? await Task.sleep(for: .milliseconds(NotchHoverTiming.closeDelayMilliseconds))
                 guard !Task.isCancelled else { return }
 
                 await MainActor.run {

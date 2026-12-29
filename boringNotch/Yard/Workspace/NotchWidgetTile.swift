@@ -44,6 +44,8 @@ struct NotchWidgetTile: View {
         case .battery: BatteryWidget()
         case .scripts: ScriptsWidget()
         case .cueReader: CueReaderWidget()
+        case .shortcuts: ShortcutsWidget()
+        case .appVolume: AppVolumeWidget()
         }
     }
 }

@@ -22,7 +22,13 @@ final class BoringViewModel: NSObject, ObservableObject {
 
     var cancellables: Set<AnyCancellable> = []
 
+    /// The closed notch hides here: a full-screen app hides the notch (`fullscreenHiding`) and
+    /// nothing allowed over full-screen apps is showing.
     @Published var hideOnClosed: Bool = true
+    /// A full-screen app on this display hides the closed notch, per the full-screen setting.
+    @Published private(set) var fullscreenHiding: Bool = true
+    /// Set by the notch view while it shows content the user lets through over full-screen apps.
+    @Published var showsFullscreenAllowedContent: Bool = false
     @Published var menuBarCollisionDetected: Bool = false
 
     @Published var edgeAutoOpenActive: Bool = false
@@ -65,6 +71,8 @@ final class BoringViewModel: NSObject, ObservableObject {
         removeClickOutsideMonitor()
         cancellables.forEach { $0.cancel() }
         cancellables.removeAll()
+        let id = ObjectIdentifier(self)
+        Task { @MainActor in NotchAudioVisibility.shared.remove(id) }
     }
 
     init(screenUUID: String? = nil, camera: CameraModel) {
@@ -78,6 +86,7 @@ final class BoringViewModel: NSObject, ObservableObject {
         closedNotchSize = notchSize
 
         setupDetectorObserver()
+        setupAudioVisibilityReport()
         setupMenuBarCollisionObserver()
         setupContentSizeObserver()
 
@@ -138,8 +147,31 @@ final class BoringViewModel: NSObject, ObservableObject {
             .removeDuplicates()
             .receive(on: RunLoop.main)
             .sink { [weak self] shouldHide in
+                self?.fullscreenHiding = shouldHide
+            }
+            .store(in: &cancellables)
+
+        Publishers.CombineLatest($fullscreenHiding, $showsFullscreenAllowedContent.removeDuplicates())
+            .map { hiding, allowed in hiding && !allowed }
+            .removeDuplicates()
+            .sink { [weak self] shouldHide in
                 withAnimation(.smooth) {
                     self?.hideOnClosed = shouldHide
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Real-time audio capture pauses while every notch is closed and hidden by a full-screen app.
+    private func setupAudioVisibilityReport() {
+        let id = ObjectIdentifier(self)
+        Publishers.CombineLatest($hideOnClosed, $notchState)
+            .map { hidden, state in hidden && state == .closed }
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { hidden in
+                MainActor.assumeIsolated {
+                    NotchAudioVisibility.shared.report(id, hidden: hidden)
                 }
             }
             .store(in: &cancellables)
