@@ -271,6 +271,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ExtensionManager.shared.start()
         // Lock-screen widgets: nothing is shown until the user turns one on.
         LockScreenWidgetsController.shared.start()
+        // Watches the Downloads folder only while the user has the downloads activity on.
+        DownloadsMonitor.shared.activate()
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()
 

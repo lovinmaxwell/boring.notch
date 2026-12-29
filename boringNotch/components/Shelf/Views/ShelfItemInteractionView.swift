@@ -172,18 +172,11 @@ struct ShelfItemInteractionView<DragPreview: View>: NSViewRepresentable {
             _ session: NSDraggingSession,
             sourceOperationMaskFor context: NSDraggingContext
         ) -> NSDragOperation {
-            if Defaults[.copyOnDrag] {
-                return .copy
-            }
-
-            switch context {
-            case .outsideApplication:
-                return [.copy, .move]
-            case .withinApplication:
-                return [.copy, .move, .generic]
-            @unknown default:
-                return .copy
-            }
+            ShelfDragOperationPolicy.mask(
+                outsideApplication: context != .withinApplication,
+                copyOnDrag: Defaults[.copyOnDrag],
+                optionHeld: NSEvent.modifierFlags.contains(.option)
+            )
         }
 
         func draggingSession(_ session: NSDraggingSession, willBeginAt screenPoint: NSPoint) {
@@ -211,8 +204,19 @@ struct ShelfItemInteractionView<DragPreview: View>: NSViewRepresentable {
             draggedItems.removeAll()
         }
 
+        /// The mask above already reads Option; AppKit's own Option-means-copy filter would
+        /// otherwise turn an Option drag (move only) into no operation at all.
         func ignoreModifierKeys(for session: NSDraggingSession) -> Bool {
-            false
+            true
         }
+    }
+}
+
+/// Shelf files leave as copies, so the shelf keeps pointing at them; holding Option moves the file instead.
+enum ShelfDragOperationPolicy {
+    static func mask(outsideApplication: Bool, copyOnDrag: Bool, optionHeld: Bool) -> NSDragOperation {
+        if copyOnDrag { return .copy }
+        guard outsideApplication else { return [.copy, .move, .generic] }
+        return optionHeld ? .move : .copy
     }
 }

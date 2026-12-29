@@ -38,6 +38,7 @@ struct ContentView: View {
     @ObservedObject var meetingManager = MeetingAlertManager.shared
     @ObservedObject var microphoneMonitor = MicrophoneActivityMonitor.shared
     @ObservedObject var eyeBreakReminder = EyeBreakReminderManager.shared
+    @ObservedObject private var downloadsMonitor = DownloadsMonitor.shared
     @ObservedObject private var activityCenter = LiveActivityCenter.shared
     @ObservedObject private var extensionTabs = ExtensionTabRegistry.shared
     @Default(.compactMode) private var compactMode
@@ -438,6 +439,7 @@ struct ContentView: View {
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
+            && finishedDownloadCard == nil
             && !dailyPlanningManager.isPresenting
             && coordinator.showsTabSelection
     }
@@ -462,12 +464,16 @@ struct ContentView: View {
     /// controlled by its own internal padding instead, which is the honest
     /// lever anyway.
     private var openNotchHeight: CGFloat? {
-        if notificationManager.activeNotification != nil { return 132 }
+        if let notification = notificationManager.activeNotification {
+            // A message card adds a row of actions or a reply field.
+            return MessageCardContent.card(for: notification) != nil ? 158 : 132
+        }
         // A meeting card is a glance with one button, same as a notification;
         // stretching it to the full panel height surrounds two lines of text
         // with empty black.
         if meetingManager.alert != nil { return 118 }
         if eyeBreakReminder.banner != nil { return 118 }
+        if finishedDownloadCard != nil { return 118 }
         return Defaults[.compactMode] ? nil : vm.notchSize.height
     }
 
@@ -480,7 +486,16 @@ struct ContentView: View {
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
+            && finishedDownloadCard == nil
             && (!Defaults[.compactMode] || codexActivityManager.isShowingDetails)
+    }
+
+    /// Downloads that just finished, offered with open / reveal / shelf buttons. Not over the
+    /// Shelf: a file drag opens the Shelf, and the card must not take the drop target away.
+    private var finishedDownloadCard: [DownloadsMonitor.Finished]? {
+        guard coordinator.currentView != .shelf else { return nil }
+        let downloads = downloadsMonitor.cardDownloads
+        return downloads.isEmpty ? nil : downloads
     }
 
     /// The activity currently on top of the stack — what the chin has to be
@@ -1235,6 +1250,8 @@ struct ContentView: View {
                             .id(meeting.eventID)
                     } else if let eyeBreak = eyeBreakReminder.banner {
                         EyeBreakExpandedView(banner: eyeBreak)
+                    } else if let downloads = finishedDownloadCard {
+                        DownloadFinishedCard(downloads: downloads)
                     } else if isExtensionTabVisible, let id = coordinator.selectedExtensionTabID {
                         ExtensionTabContent(id: id, displayID: activityContext.displayID, presentation: tabPresentation)
                             .frame(width: workspaceLayout.contentWidth, height: workspaceLayout.contentHeight)
@@ -1332,6 +1349,10 @@ struct ContentView: View {
                             NotchDateView()
                         case .widgets:
                             WidgetGridView()
+                        case .terminal:
+                            TerminalWorkspaceView()
+                        case .shortcuts:
+                            ShortcutsWorkspaceView()
                         }
                         }
                         // One identity per tab, so a tab change is a removal plus an insertion

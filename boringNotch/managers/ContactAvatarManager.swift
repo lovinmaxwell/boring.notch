@@ -82,12 +82,11 @@ final class ContactAvatarManager: ObservableObject {
               // what a notification avatar can show.
               let image = NSImage.downsampled(from: data, maxPixelSize: 128)
         else {
-            NSLog("[boringNotch] avatar for \(name.debugDescription): no contact photo, using monogram")
+            // Sender names stay out of the system log.
             knownMisses.insert(name)
             return
         }
 
-        NSLog("[boringNotch] avatar for \(name.debugDescription): using contact photo")
         cache.setObject(image, forKey: name as NSString)
         objectWillChange.send()
     }
@@ -142,32 +141,44 @@ final class ContactAvatarManager: ObservableObject {
 struct PersonAvatarView: View {
     let name: String
     let size: CGFloat
+    /// False shows the monogram without reading Contacts.
+    var looksUpContact = true
 
     @ObservedObject private var contacts = ContactAvatarManager.shared
 
     var body: some View {
         Group {
-            if let photo = contacts.photo(forSenderNamed: name) {
+            if looksUpContact, let photo = contacts.photo(forSenderNamed: name) {
                 Image(nsImage: photo)
                     .resizable().scaledToFill()
             } else {
                 ZStack {
                     monogramColor
-                    Text(initials)
-                        .font(.system(size: size * 0.4, weight: .semibold))
-                        .foregroundStyle(.white)
+                    if let initials {
+                        Text(initials)
+                            .font(.system(size: size * 0.4, weight: .semibold))
+                            .foregroundStyle(.white)
+                    } else {
+                        // A phone number or an address has no initials.
+                        Image(systemName: "person.fill")
+                            .font(.system(size: size * 0.45))
+                            .foregroundStyle(.white)
+                    }
                 }
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .task { await contacts.prefetchPhoto(forSenderNamed: name) }
+        .task(id: looksUpContact) {
+            guard looksUpContact else { return }
+            await contacts.prefetchPhoto(forSenderNamed: name)
+        }
     }
 
-    private var initials: String {
+    private var initials: String? {
         let parts = name.split(separator: " ").prefix(2)
-        let letters = parts.compactMap { $0.first }.map(String.init)
-        return letters.isEmpty ? "?" : letters.joined().uppercased()
+        let letters = parts.compactMap { $0.first }.filter(\.isLetter).map(String.init)
+        return letters.isEmpty ? nil : letters.joined().uppercased()
     }
 
     /// Hashes the name to a hue so the same person gets the same color across
@@ -175,7 +186,7 @@ struct PersonAvatarView: View {
     private var monogramColor: Color {
         var hasher = Hasher()
         hasher.combine(name)
-        let hue = Double(abs(hasher.finalize()) % 360) / 360
+        let hue = Double(hasher.finalize().magnitude % 360) / 360
         return Color(hue: hue, saturation: 0.55, brightness: 0.75)
     }
 }

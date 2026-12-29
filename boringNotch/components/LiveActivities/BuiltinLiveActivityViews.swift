@@ -106,7 +106,7 @@ struct BuiltinNotificationLeading: View {
 
     var body: some View {
         if let notification = notifications.activeNotification, notification.id == notificationID {
-            NotificationSourceIcon(bundleID: notification.bundleID, size: max(0, context.height - 12))
+            NotificationLeadingIcon(notification: notification, size: max(0, context.height - 12))
                 .accessibilityLabel(Text(notification.appName ?? "Notification"))
         }
     }

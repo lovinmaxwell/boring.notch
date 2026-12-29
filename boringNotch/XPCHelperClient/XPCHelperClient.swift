@@ -62,7 +62,7 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
 
     // MARK: - Connection Management (Main Actor Isolated)
 
-    private func ensureRemoteService() -> RemoteXPCService<BoringNotchXPCHelperProtocol> {
+    func ensureRemoteService() -> RemoteXPCService<BoringNotchXPCHelperProtocol> {
         // Always reuse a live connection — never tear one down to attach a
         // listener. The exported object below serves *both* callback
         // protocols from the moment the connection is created, so there's
@@ -131,6 +131,15 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         helperAvailable = true
         lastError = nil
         return service
+    }
+
+    /// A proxy for one-way calls whose order matters (terminal input): messages sent on one
+    /// connection arrive in the order they were sent, which separate async calls do not promise.
+    func orderedProxy() -> BoringNotchXPCHelperProtocol? {
+        _ = ensureRemoteService()
+        return connection?.remoteObjectProxyWithErrorHandler { [weak self] error in
+            Task { @MainActor in self?.lastError = .transport(underlying: error) }
+        } as? BoringNotchXPCHelperProtocol
     }
 
     private func makeAppDelegateInterface() -> NSXPCInterface {

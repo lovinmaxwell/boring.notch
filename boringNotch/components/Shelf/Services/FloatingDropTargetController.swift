@@ -9,18 +9,18 @@ import AppKit
 import Defaults
 
 /// The notch drag detector stays responsible for opening the notch itself.
-/// This controller only decides when a content drag should also show a drop target beside the pointer.
+/// This controller decides when a content drag should also open a floating holder beside
+/// the pointer. Several holders can be open at once; each stays until it is emptied or closed.
 @MainActor
 final class FloatingDropTargetController {
     static let shared = FloatingDropTargetController()
 
     private var shakeDetector = PointerShakeDetector()
-    private var panel: FloatingDropTargetPanel?
-    private var isPresented = false
+    private var holders: [FloatingHolderPanel] = []
+    /// The empty holder this drag opened. It closes again unless something is dropped on it.
+    private var pendingHolder: FloatingHolderPanel?
     private var trackingContentDrag = false
-    private var dismissTask: Task<Void, Never>?
-    private var previewReady = false
-    private var awaitingPreview = false
+    private var releaseTask: Task<Void, Never>?
 
     private var dragSubscription: UUID?
     private var isNotchOpen: () -> Bool = { false }
@@ -43,8 +43,6 @@ final class FloatingDropTargetController {
                 }
             }
         )
-        // Create the panel before any drag so its drop registration already exists.
-        _ = ensurePanel()
     }
 
     func stop() {
@@ -52,14 +50,16 @@ final class FloatingDropTargetController {
             DragSession.shared.unsubscribe(dragSubscription)
             self.dragSubscription = nil
         }
-        dismiss()
+        releaseTask?.cancel()
+        pendingHolder = nil
+        holders.forEach { $0.closeHolder(discarding: true) }
     }
 
-    /// Called from the notch's SwiftUI update. Starting the close animation there lets it
-    /// land in the same frame as that update, so the panel vanishes instead of animating.
+    /// Called from the notch's SwiftUI update. The open notch shows the shelf, so the empty
+    /// holder this drag opened goes away; holders that already hold files stay.
     func notchDidOpen() {
         Task { @MainActor [weak self] in
-            self?.dismiss()
+            self?.dismissPendingIfEmpty()
         }
     }
 
@@ -71,7 +71,7 @@ final class FloatingDropTargetController {
 
         let shaken = shakeDetector.add(sample)
         if dragTriggerFires(shake: shaken, shiftHeld: Self.shiftIsHeld()) {
-            present(near: sample.point)
+            presentHolder(near: sample.point)
         }
     }
 
@@ -102,105 +102,52 @@ final class FloatingDropTargetController {
         return NSEvent.ModifierFlags(rawValue: UInt(flags.rawValue)).contains(.shift)
     }
 
-    private func present(near cursor: CGPoint) {
-        guard !isPresented else { return }
+    /// One new holder per drag, up to the limit.
+    private func presentHolder(near cursor: CGPoint) {
+        guard pendingHolder == nil, holders.count < FloatingHolderLayout.maximumHolders else { return }
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(cursor) }) ?? NSScreen.main else { return }
 
-        dismissTask?.cancel()
-        previewReady = false
-        awaitingPreview = false
-        let panel = ensurePanel()
-        let frame = FloatingDropTargetPlacement.frame(cursor: cursor, screenFrame: screen.frame)
-        panel.setFrame(frame, display: true)
-        panel.show(growingFrom: FloatingDropTargetPlacement.growthAnchor(cursor: cursor, frame: frame))
-        isPresented = true
+        releaseTask?.cancel()
+        let holder = FloatingHolderPanel()
+        holder.onClose = { [weak self] closed in
+            self?.holders.removeAll { $0 === closed }
+            if self?.pendingHolder === closed { self?.pendingHolder = nil }
+        }
+        let frame = FloatingHolderLayout.frame(cursor: cursor, screenFrame: screen.frame, avoiding: holders.map(\.frame))
+        holders.append(holder)
+        pendingHolder = holder
+        holder.show(at: frame, growingFrom: FloatingDropTargetPlacement.growthAnchor(cursor: cursor, frame: frame))
         if Defaults[.enableHaptics] {
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         }
-        Log.shelf.debug("Presented floating drop target")
+        Log.shelf.debug("Opened floating holder \(self.holders.count)")
     }
 
-    private func ensurePanel() -> FloatingDropTargetPanel {
-        if let panel {
-            return panel
-        }
-        let panel = FloatingDropTargetPanel()
-        panel.onPreviewEvent = { [weak self] event in
-            self?.handlePreview(event)
-        }
-        self.panel = panel
-        return panel
-    }
-
-    /// onDrop sets `dropEvent` on this mouse-up, but that can land after the global monitor.
+    /// onDrop sets `receivedDrop` on this mouse-up, but that can land after the global monitor.
     /// The notch waits the same 500ms before reading it.
     private func scheduleDropReleaseCheck() {
-        dismissTask?.cancel()
-        dismissTask = Task { @MainActor in
+        releaseTask?.cancel()
+        releaseTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(dropEventAcknowledgementDelayMilliseconds))
             guard !Task.isCancelled else { return }
-            self.finishDragRelease()
+            self.dismissPendingIfEmpty()
         }
     }
 
-    private func finishDragRelease() {
-        guard isPresented else { return }
-        let dropped = panel?.dropInteraction.dropEvent == true
-        panel?.dropInteraction.dropEvent = false
-        if dropped {
-            if previewReady {
-                armPointerLeave()
-            } else {
-                awaitingPreview = true
-            }
-            return
-        }
-        // A drop already committed this panel to staying up. A later drag that misses
-        // the square does not close it while that preview is unresolved or the pointer is still inside.
-        if awaitingPreview || panel?.isWaitingForPointerExit == true {
-            return
-        }
-        dismiss()
-    }
-
-    /// `load` can finish before or after the mouse-up acknowledgement. Pointer-leave starts
-    /// only once this drop's items are in the well, so a slow file stays on screen.
-    private func handlePreview(_ event: FloatingDropTargetPreviewEvent) {
-        guard isPresented else { return }
-        switch event {
-        case .started:
-            previewReady = false
-            panel?.suspendPointerExit()
-        case .resolved(let itemCount):
-            previewReady = true
-            panel?.showPreview(itemCount: itemCount)
-            guard awaitingPreview else { return }
-            awaitingPreview = false
-            armPointerLeave()
-        case .changed(let itemCount):
-            guard previewReady else { return }
-            if itemCount == 0 {
-                dismiss()
-            } else {
-                panel?.showPreview(itemCount: itemCount)
-            }
+    private func dismissPendingIfEmpty() {
+        guard let holder = pendingHolder else { return }
+        pendingHolder = nil
+        if FloatingHolderLifecycle.closesWhenDragEnds(receivedDrop: holder.model.receivedDrop, itemCount: holder.model.items.count) {
+            holder.closeHolder(discarding: true)
         }
     }
+}
 
-    private func armPointerLeave() {
-        panel?.dismissWhenPointerLeaves { [weak self] in
-            self?.dismiss()
-        }
-    }
-
-    private func dismiss() {
-        dismissTask?.cancel()
-        dismissTask = nil
-        previewReady = false
-        awaitingPreview = false
-        guard isPresented else { return }
-        isPresented = false
-        panel?.hide { [weak panel] in panel?.resetAppearance() }
+enum FloatingHolderLifecycle {
+    /// A holder nobody dropped on closes with the drag that opened it. A drop that is still
+    /// loading keeps it open; it closes by itself if that load turns out empty.
+    static func closesWhenDragEnds(receivedDrop: Bool, itemCount: Int) -> Bool {
+        !receivedDrop && itemCount == 0
     }
 }
 

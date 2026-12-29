@@ -122,6 +122,7 @@ struct CompactHomeView: View {
                     .frame(width: vizBarWidth, height: 16)
                 }
                 .frame(width: vizBlockWidth)
+                .spectrumAccessPrompt()
             }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: [musicManager.songTitle, musicManager.artistName])

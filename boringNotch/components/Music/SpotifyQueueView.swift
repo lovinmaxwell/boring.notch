@@ -328,7 +328,7 @@ struct SpotifyQueueControlButton: View {
 
 // MARK: - Dismiss popover on outside click (borderless notch window)
 
-private extension View {
+extension View {
     func popoverOutsideClickDismiss(isPresented: Binding<Bool>) -> some View {
         background(
             PopoverOutsideClickDismisser(isPresented: isPresented)
