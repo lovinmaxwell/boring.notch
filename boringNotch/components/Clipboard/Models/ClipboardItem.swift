@@ -92,19 +92,40 @@ struct ClipboardItem: Identifiable, Codable, Equatable, Sendable {
     /// SHA256 of the payload. Persisted so image dedup does not require re-reading blobs.
     let contentHash: String
     var sourceBundleID: String?
+    /// Pinned items are listed first and never trimmed by the history limit.
+    var isPinned: Bool
+    /// User-defined categories (`ClipboardCategory.id`) this item belongs to.
+    var categoryIDs: [UUID]
 
     init(
         id: UUID = UUID(),
         kind: ClipboardItemKind,
         createdAt: Date = Date(),
         contentHash: String,
-        sourceBundleID: String? = nil
+        sourceBundleID: String? = nil,
+        isPinned: Bool = false,
+        categoryIDs: [UUID] = []
     ) {
         self.id = id
         self.kind = kind
         self.createdAt = createdAt
         self.contentHash = contentHash
         self.sourceBundleID = sourceBundleID
+        self.isPinned = isPinned
+        self.categoryIDs = categoryIDs
+    }
+
+    /// History files written before pins and categories existed have neither key; they load
+    /// as unpinned and uncategorised.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        kind = try container.decode(ClipboardItemKind.self, forKey: .kind)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        contentHash = try container.decode(String.self, forKey: .contentHash)
+        sourceBundleID = try container.decodeIfPresent(String.self, forKey: .sourceBundleID)
+        isPinned = try container.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false
+        categoryIDs = try container.decodeIfPresent([UUID].self, forKey: .categoryIDs) ?? []
     }
 }
 
@@ -140,10 +161,25 @@ extension ClipboardItem {
 
     var iconSymbolName: String {
         switch kind {
-        case .text: return "text.alignleft"
+        case .text: return detectedColor == nil ? "text.alignleft" : "paintpalette"
         case .link: return "link"
         case .image: return "photo"
         case .files: return "doc.on.doc"
+        }
+    }
+
+    /// The colour a text item spells out (`#ff8800`, `rgb(…)`, `hsl(…)`), if it is only that.
+    var detectedColor: ClipboardColor? {
+        guard case .text(let string) = kind else { return nil }
+        return ClipboardColor.parse(string)
+    }
+
+    var contentType: ClipboardContentType {
+        switch kind {
+        case .text: return detectedColor == nil ? .text : .color
+        case .link: return .link
+        case .image: return .image
+        case .files: return .file
         }
     }
 

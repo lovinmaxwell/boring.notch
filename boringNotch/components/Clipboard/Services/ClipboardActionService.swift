@@ -4,6 +4,7 @@
 //
 
 import AppKit
+import Defaults
 import Foundation
 import UniformTypeIdentifiers
 
@@ -53,13 +54,28 @@ enum ClipboardActionService {
         }
     }
 
+    /// Whether a click (or Return in the bottom strip) should paste, not just copy. Both the
+    /// history and "Paste into the active app" must be switched on; both are off by default.
+    static var pastesOnSelect: Bool {
+        Defaults[.clipboardHistoryEnabled] && Defaults[.clipboardPasteOnClick]
+    }
+
     /// Presses ⌘V in the frontmost app through the XPC helper (opt-in, needs Accessibility).
-    /// The notch never takes keyboard focus, so that is the app the user was working in.
-    /// Without the permission the entry simply stays copied.
+    /// The notch and the bottom strip never activate the app, so that is the app the user was
+    /// working in. Without the permission the entry simply stays copied.
     static func pasteIntoFrontmostApp() {
+        guard pastesOnSelect else { return }
+        // A search field may have made one of our panels key; the keystroke must reach the
+        // other app's window, not ours.
+        for window in NSApp.windows where window.isKeyWindow && window is NSPanel {
+            if let notch = window as? BoringNotchSkyLightWindow { notch.wantsKeyForTextInput = false }
+            window.resignKey()
+        }
         Task {
             // Give the notch a moment to close before the keystroke goes out.
             try? await Task.sleep(for: .milliseconds(150))
+            // With the app itself frontmost (Settings open), ⌘V would land in our own window.
+            guard !NSApp.isActive else { return }
             _ = await XPCHelperClient.shared.postPasteKeystroke()
         }
     }
@@ -90,6 +106,13 @@ enum ClipboardActionService {
         Task { await ClipboardThumbnailCache.shared.evict(id) }
     }
 
+    /// Clears the history but keeps pinned items.
+    static func clearUnpinned() {
+        ClipboardStore.shared.clearAll(keepingPinned: true)
+        Task { await ClipboardThumbnailCache.shared.clear() }
+    }
+
+    /// Clears everything, pinned items included (Settings).
     static func clearAll() {
         ClipboardStore.shared.clearAll()
         Task { await ClipboardThumbnailCache.shared.clear() }
