@@ -15,6 +15,9 @@ protocol CalendarServiceProviding {
     func calendars() async -> [CalendarModel]
     func events(from start: Date, to end: Date, calendars: [String]) async -> [EventModel]
     func setReminderCompleted(reminderID: String, completed: Bool) async
+    /// Event calendars that can take new events, and the system's default one for new events.
+    func writableEventCalendars() async -> (calendars: [CalendarModel], defaultID: String?)
+    func createEvent(title: String, start: Date, end: Date, isAllDay: Bool, calendarID: String) async throws
 }
 
 class CalendarService: CalendarServiceProviding {
@@ -105,6 +108,26 @@ class CalendarService: CalendarServiceProviding {
                 continuation.resume(returning: eventModels)
             }
         }
+    }
+
+    func writableEventCalendars() async -> (calendars: [CalendarModel], defaultID: String?) {
+        guard hasAccess(to: .event) else { return ([], nil) }
+        let writable = store.calendars(for: .event).filter(\.allowsContentModifications)
+        return (writable.map { CalendarModel(from: $0) }, store.defaultCalendarForNewEvents?.calendarIdentifier)
+    }
+
+    func createEvent(title: String, start: Date, end: Date, isAllDay: Bool, calendarID: String) async throws {
+        guard hasAccess(to: .event) else { throw NewCalendarEventError.noAccess }
+        guard let calendar = store.calendar(withIdentifier: calendarID), calendar.allowsContentModifications else {
+            throw NewCalendarEventError.calendarUnavailable
+        }
+        let event = EKEvent(eventStore: store)
+        event.title = title
+        event.startDate = start
+        event.endDate = end
+        event.isAllDay = isAllDay
+        event.calendar = calendar
+        try store.save(event, span: .thisEvent, commit: true)
     }
 
     func setReminderCompleted(reminderID: String, completed: Bool) async {

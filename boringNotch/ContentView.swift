@@ -25,7 +25,7 @@ struct ContentView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
-    @ObservedObject var codexActivityManager = CodexActivityManager.shared
+    @ObservedObject var agentsManager = AgentsManager.shared
     @ObservedObject var pdfSummaryState = AppleIntelligencePDFSummaryState.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var networkModel = NetworkStatusViewModel.shared
@@ -83,6 +83,11 @@ struct ContentView: View {
     @Default(.showNotchVisualizer) var showNotchVisualizer
     @Default(.fullscreenShownActivities) var fullscreenShownActivities
     @Default(.hideNowPlayingWhenPlayerFrontmost) private var hideNowPlayingWhenPlayerFrontmost
+    @Default(.closedNotchQuickControls) private var closedNotchQuickControls
+    /// The pointer is on the closed music activity's artwork or spectrum (quick controls on).
+    @State private var isOverQuickControl = false
+    /// Hover-opening waits until then: the song peek the artwork brought up is showing.
+    @State private var quickControlHoldUntil: Date = .distantPast
     @ObservedObject private var frontmostApp = FrontmostAppObserver.shared
     @Default(.notchVisualizerBreathing) var notchBreathing
     @Default(.realtimeAudioWaveform) var realtimeAudioWaveform
@@ -295,8 +300,8 @@ struct ContentView: View {
             items.append(.eyeBreak(eyeBreak))
         }
 
-        if codexActivityManager.showsLiveActivity {
-            items.append(.codex)
+        if agentsManager.showsLiveActivity {
+            items.append(.agents)
         }
 
         if let meeting = meetingManager.alert {
@@ -503,7 +508,7 @@ struct ContentView: View {
             && eyeBreakReminder.banner == nil
             && timerEndCard == nil
             && finishedDownloadCard == nil
-            && (!Defaults[.compactMode] || codexActivityManager.isShowingDetails)
+            && !Defaults[.compactMode]
     }
 
     /// Downloads that just finished, offered with open / reveal / shelf buttons. Not over the
@@ -587,7 +592,7 @@ struct ContentView: View {
             // notification is still in the stack leaves the chin at the
             // notification's width.
             switch activity {
-            case .notification, .codex:
+            case .notification, .agents:
                 chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
             case .meeting, .eyeBreak:
                 // Glyph on one wing, "in 2 min" (or the break countdown) on
@@ -1036,15 +1041,6 @@ struct ContentView: View {
                 SystemStatsManager.shared.endObserving()
             }
         }
-        .onChange(of: codexActivityManager.canShowDetails) { _, available in
-            if !available { codexActivityManager.isShowingDetails = false }
-        }
-        .onChange(of: codexActivityManager.isShowingDetails) { _, _ in
-            // Tab changes are handled by BoringViewModel; this covers the Codex toggle.
-            if vm.notchState == .open {
-                vm.notchSize = notchOpenSize(for: coordinator.tabSelection)
-            }
-        }
         .onChange(of: pdfSummaryState.isPresented) { _, _ in
             // The PDF summary replaces the shelf at a taller size.
             if vm.notchState == .open {
@@ -1053,11 +1049,9 @@ struct ContentView: View {
                 }
             }
         }
-        .onChange(of: codexActivityManager.activeActivityCount) { _, count in
-            if count > 0 { activityIndex = 0 }
-        }
-        .onChange(of: codexActivityManager.taskNotice) { _, notice in
-            if notice != nil { activityIndex = 0 }
+        .onChange(of: agentsManager.requests.count) { old, new in
+            // A new question or permission request comes to the front of the stack.
+            if new > old { activityIndex = 0 }
         }
         .onChange(of: dropInteraction.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
@@ -1167,8 +1161,8 @@ struct ContentView: View {
                                   EyeBreakLiveActivity(banner: eyeBreak)
                               case .microphone:
                                   MicrophoneLiveActivity()
-                              case .codex:
-                                  CodexLiveActivityView()
+                              case .agents:
+                                  AgentsLiveActivity()
                               case .music:
                                   MusicLiveActivity()
                                       .frame(alignment: .center)
@@ -1286,8 +1280,6 @@ struct ContentView: View {
                         ExtensionTabContent(id: id, displayID: activityContext.displayID, presentation: tabPresentation)
                             .frame(width: workspaceLayout.contentWidth, height: workspaceLayout.contentHeight)
                             .clipped()
-                    } else if codexActivityManager.isShowingDetails && coordinator.currentView == .music {
-                        CodexActivityDetailsView()
                     } else if pdfSummaryState.isPresented && coordinator.currentView == .shelf {
                         AppleIntelligencePDFSummaryOverlay()
                             .padding(.horizontal, 8)
@@ -1385,6 +1377,8 @@ struct ContentView: View {
                             TimersView()
                         case .scripts:
                             ScriptsView()
+                        case .agents:
+                            AgentsWorkspaceView()
                         case .terminal:
                             TerminalWorkspaceView()
                         case .shortcuts:
@@ -1651,6 +1645,14 @@ struct ContentView: View {
                 // Only ever outwards: the center section would cover the art's inner edge.
                 .offset(x: min(0, artVerticalInset - (musicMargin.outer - cornerRadiusInsets.closed.top)))
                 .opacity(albumArtDisplayMode == .fade ? albumArtOpacity : 1.0)
+                .conditionalModifier(closedNotchQuickControls) { view in
+                    view
+                        .contentShape(Rectangle())
+                        .onHover { hovering in
+                            isOverQuickControl = hovering
+                            if hovering { showSongFromQuickControl() }
+                        }
+                }
 
             Rectangle()
                 .fill(.black)
@@ -1706,6 +1708,15 @@ struct ContentView: View {
                 .frame(width: 18, height: max(0, scaledArtSize))
                 .matchedGeometryEffect(id: "spectrum", in: albumArtNamespace)
             }
+            .conditionalModifier(closedNotchQuickControls) { view in
+                view
+                    .contentShape(Rectangle())
+                    .onHover { isOverQuickControl = $0 }
+                    .onTapGesture { musicManager.togglePlay() }
+                    .help(musicManager.isPlaying ? Text("Pause") : Text("Play"))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(musicManager.isPlaying ? Text("Pause") : Text("Play"))
+            }
             .frame(
                 width: max(
                     0,
@@ -1739,6 +1750,19 @@ struct ContentView: View {
         }
         .onChange(of: albumArtDisplayMode) { _, _ in
             refreshAlbumArtFade()
+        }
+        .onDisappear { isOverQuickControl = false }
+    }
+
+    /// Hovering the closed notch's artwork shows the song, as a song change does.
+    private func showSongFromQuickControl() {
+        guard !musicManager.songTitle.isEmpty else { return }
+        let duration = Defaults[.sneakPeekDuration]
+        quickControlHoldUntil = Date().addingTimeInterval(ClosedNotchQuickControls.holdDuration(peekDuration: duration))
+        if Defaults[.sneakPeekStyles] == .inline {
+            coordinator.toggleExpandingView(status: true, type: .music)
+        } else {
+            coordinator.toggleSneakPeek(status: true, type: .music, duration: duration, targetScreenUUID: vm.screenUUID)
         }
     }
 
@@ -1966,6 +1990,17 @@ extension ContentView {
                 while !Task.isCancelled, hasLyricsBelowNotch, isPointerBelowNotch {
                     try? await Task.sleep(for: .milliseconds(100))
                 }
+                // The closed-notch quick controls work without opening the notch.
+                var waitedOnQuickControl = false
+                while !Task.isCancelled,
+                      ClosedNotchQuickControls.holdsHoverOpen(
+                          isOverControl: isOverQuickControl, holdUntil: quickControlHoldUntil, now: Date()) {
+                    waitedOnQuickControl = true
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                if waitedOnQuickControl {
+                    try? await Task.sleep(for: .seconds(Defaults[.minimumHoverDuration]))
+                }
                 guard !Task.isCancelled else { return }
 
                 await MainActor.run {
@@ -1988,6 +2023,8 @@ extension ContentView {
                     withAnimation(animationSpring) {
                         self.isHovering = false
                     }
+                    self.isOverQuickControl = false
+                    self.quickControlHoldUntil = .distantPast
 
                     // Pointer left — let the notification age out again.
                     self.notificationManager.resumeDismiss()

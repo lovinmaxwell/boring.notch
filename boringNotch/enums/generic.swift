@@ -57,6 +57,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case timers
     /// The user's scripts from the Application Scripts folder.
     case scripts
+    /// Coding agent sessions, permission requests and usage.
+    case agents
     /// A shell run by the helper.
     case terminal
     /// Favourite Shortcuts to run.
@@ -120,6 +122,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .timers
         case "scripts":
             self = .scripts
+        case "agents":
+            self = .agents
         case "terminal":
             self = .terminal
         case "shortcuts":
@@ -179,6 +183,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Timers"
         case .scripts:
             "Scripts"
+        case .agents:
+            "Agents"
         case .terminal:
             "Terminal"
         case .shortcuts:
@@ -235,6 +241,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
         case .timers:
             "timer.circle.fill"
         case .scripts:
+            "chevron.left.forwardslash.chevron.right"
+        case .agents:
             "terminal.fill"
         case .terminal:
             "apple.terminal.fill"
@@ -296,6 +304,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.timersEnabled]
         case .scripts:
             return Defaults[.scriptsEnabled]
+        case .agents:
+            return Defaults[.agentsEnabled]
         case .terminal:
             return Defaults[.showTerminalTab]
         case .shortcuts:

@@ -36,8 +36,8 @@ struct TerminalWorkspaceView: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 6)
-            if controller.state == .running && !focused {
-                Text("Click to type")
+            if controller.state == .running {
+                Text(focused ? "Esc to stop typing" : "Click to type")
                     .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
             }

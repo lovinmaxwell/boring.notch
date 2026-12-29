@@ -62,7 +62,7 @@ enum FullscreenActivityKind: String, CaseIterable, Identifiable, Defaults.Serial
         case .pomodoro: self = .timer
         case .countdown: self = .countdowns
         case .keepAwake: self = .keepAwake
-        case .codex: self = .agents
+        case .agents: self = .agents
         case .extensionActivity: self = .extensions
         }
     }
