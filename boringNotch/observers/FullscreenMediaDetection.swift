@@ -69,16 +69,16 @@ final class FullscreenMediaDetector: ObservableObject {
 
     private func updateStatus(with spaces: [MacroVisionKit.FullScreenMonitor.SpaceInfo]) {
         var newStatus: [String: Bool] = [:]
+        let option = Defaults[.hideNotchOption]
+        let musicSourceBundle = MusicManager.shared.bundleIdentifier
 
         for space in spaces {
             if let uuid = space.screenUUID {
-                let shouldDetect: Bool
-                if Defaults[.hideNotchOption] == .nowPlayingOnly, let musicSourceBundle = MusicManager.shared.bundleIdentifier {
-                    shouldDetect = space.runningApps.contains(musicSourceBundle)
-                } else {
-                    shouldDetect = true
-                }
-                newStatus[uuid] = shouldDetect
+                newStatus[uuid] = FullscreenPolicy.hidesNotch(
+                    option: option,
+                    runsMediaApp: musicSourceBundle.map { space.runningApps.contains($0) },
+                    displayHasNotch: Self.displayHasNotch(uuid)
+                )
             }
         }
 
@@ -87,19 +87,19 @@ final class FullscreenMediaDetector: ObservableObject {
         // every display.
         if NSApp.currentSystemPresentationOptions.contains(.hideMenuBar) {
             let frontmost = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-            let shouldDetect: Bool
-            if Defaults[.hideNotchOption] == .nowPlayingOnly, let musicSourceBundle = MusicManager.shared.bundleIdentifier {
-                shouldDetect = frontmost == musicSourceBundle
-            } else {
-                shouldDetect = true
-            }
-            if shouldDetect {
-                for uuid in NSScreen.screens.compactMap(\.displayUUID) {
-                    newStatus[uuid] = true
-                }
+            for uuid in NSScreen.screens.compactMap(\.displayUUID) where FullscreenPolicy.hidesNotch(
+                option: option,
+                runsMediaApp: musicSourceBundle.map { frontmost == $0 },
+                displayHasNotch: Self.displayHasNotch(uuid)
+            ) {
+                newStatus[uuid] = true
             }
         }
 
         self.fullscreenStatus = newStatus
+    }
+
+    private static func displayHasNotch(_ uuid: String) -> Bool {
+        (NSScreen.screen(withUUID: uuid)?.safeAreaInsets.top ?? 0) > 0
     }
 }

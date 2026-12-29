@@ -191,16 +191,25 @@ final class AudioCaptureManager: ObservableObject {
                 .prepend(Defaults[.realtimeAudioWaveform])
                 .removeDuplicates()
 
-            Publishers.CombineLatest4(
-                music.$isPlaying.removeDuplicates(),
-                music.$bundleIdentifier.removeDuplicates(),
-                music.$audioCaptureBundleIdentifiers.removeDuplicates(),
-                enabledPublisher
+            // Nothing draws captured audio while every notch is closed and hidden by a
+            // full-screen app, so capture pauses then.
+            let visiblePublisher = NotchAudioVisibility.shared.$allNotchesHidden.removeDuplicates()
+
+            Publishers.CombineLatest(
+                Publishers.CombineLatest4(
+                    music.$isPlaying.removeDuplicates(),
+                    music.$bundleIdentifier.removeDuplicates(),
+                    music.$audioCaptureBundleIdentifiers.removeDuplicates(),
+                    enabledPublisher
+                ),
+                visiblePublisher
             )
                 .receive(on: DispatchQueue.main)
-                .sink { [weak self] isPlaying, bundleID, captureBundleIDs, enabled in
+                .sink { [weak self] inputs, allNotchesHidden in
+                    let (isPlaying, bundleID, captureBundleIDs, enabled) = inputs
                     self?.evaluate(
-                        isPlaying: isPlaying,
+                        isPlaying: NotchAudioVisibility.shouldCapture(
+                            enabled: true, isPlaying: isPlaying, allNotchesHidden: allNotchesHidden),
                         displayBundleID: bundleID,
                         captureBundleIDs: captureBundleIDs,
                         enabled: enabled
@@ -265,7 +274,9 @@ final class AudioCaptureManager: ObservableObject {
             Task { @MainActor [weak self] in
                 let music = MusicManager.shared
                 self?.evaluate(
-                    isPlaying: music.isPlaying,
+                    isPlaying: NotchAudioVisibility.shouldCapture(
+                        enabled: true, isPlaying: music.isPlaying,
+                        allNotchesHidden: NotchAudioVisibility.shared.allNotchesHidden),
                     displayBundleID: music.bundleIdentifier,
                     captureBundleIDs: music.audioCaptureBundleIdentifiers,
                     enabled: Defaults[.realtimeAudioWaveform]

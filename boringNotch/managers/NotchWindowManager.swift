@@ -153,7 +153,7 @@ final class NotchWindowManager {
     /// While locked, make the notch window(s) ignore mouse events so clicks/hover route straight
     /// to the lock screen behind — belt-and-suspenders to SwiftUI's `allowsHitTesting`.
     private func setNotchWindowsIgnoreMouse(_ ignore: Bool) {
-        if Defaults[.displayMode] == .allDisplays {
+        if Defaults[.displayMode].isPerDisplay {
             contexts.values.forEach { $0.window?.ignoresMouseEvents = ignore }
         } else {
             primaryWindow?.ignoresMouseEvents = ignore
@@ -230,7 +230,7 @@ final class NotchWindowManager {
         }
 
         var pending: [(old: NSWindow, snapshot: NSImageView)] = []
-        if Defaults[.displayMode] == .allDisplays {
+        if Defaults[.displayMode].isPerDisplay {
             for uuid in Array(contexts.keys) {
                 guard let context = contexts[uuid],
                       let oldWindow = context.window,
@@ -266,7 +266,7 @@ final class NotchWindowManager {
     }
 
     private func enableSkyLightOnAllWindows() {
-        if Defaults[.displayMode] == .allDisplays {
+        if Defaults[.displayMode].isPerDisplay {
             contexts.values.forEach { context in
                 (context.window as? BoringNotchSkyLightWindow)?.enableSkyLight()
             }
@@ -280,7 +280,7 @@ final class NotchWindowManager {
         Task {
             try? await Task.sleep(for: .milliseconds(150))
             await MainActor.run {
-                if Defaults[.displayMode] == .allDisplays {
+                if Defaults[.displayMode].isPerDisplay {
                     contexts.values.forEach { context in
                         (context.window as? BoringNotchSkyLightWindow)?.disableSkyLight()
                     }
@@ -294,7 +294,7 @@ final class NotchWindowManager {
     // MARK: - Window lifecycle
 
     func cleanupWindows(shouldInvert: Bool = false) {
-        let shouldCleanupMulti = shouldInvert ? Defaults[.displayMode] != .allDisplays : Defaults[.displayMode] == .allDisplays
+        let shouldCleanupMulti = shouldInvert ? !Defaults[.displayMode].isPerDisplay : Defaults[.displayMode].isPerDisplay
 
         if shouldCleanupMulti {
             for (uuid, context) in contexts {
@@ -434,8 +434,9 @@ final class NotchWindowManager {
 
     func adjustWindowPosition(changeAlpha: Bool = false) {
         let coordinator = BoringViewCoordinator.shared
-        if Defaults[.displayMode] == .allDisplays {
-            let currentScreenUUIDs = Set(NSScreen.screens.compactMap { $0.displayUUID })
+        if Defaults[.displayMode].isPerDisplay {
+            let notchScreens = NotchDisplaySelection.notchScreens()
+            let currentScreenUUIDs = Set(notchScreens.compactMap { $0.displayUUID })
 
             // Remove windows for screens that no longer exist
             for uuid in contexts.keys where !currentScreenUUIDs.contains(uuid) {
@@ -450,8 +451,8 @@ final class NotchWindowManager {
                 contexts.removeValue(forKey: uuid)
             }
 
-            // Create or update windows for all screens
-            for screen in NSScreen.screens {
+            // Create or update windows for every screen that gets a notch
+            for screen in notchScreens {
                 guard let uuid = screen.displayUUID else { continue }
 
                 if contexts[uuid] == nil {
@@ -515,7 +516,7 @@ final class NotchWindowManager {
         coordinator.applyOSDSources()
     }
 
-    /// The display the single notch belongs on, in every mode but `.allDisplays`.
+    /// The display the single notch belongs on, in every mode but the per-display ones.
     private func singleNotchScreen() -> NSScreen? {
         let preferredUUID = BoringViewCoordinator.shared.preferredScreenUUID ?? ""
         switch Defaults[.displayMode] {
@@ -525,7 +526,7 @@ final class NotchWindowManager {
             return NSScreen.screen(withUUID: preferredUUID) ?? NSScreen.main
         case .activeDisplay:
             return NSScreen.main
-        case .allDisplays:
+        case .allDisplays, .chosenDisplays:
             return nil
         }
     }
@@ -579,8 +580,8 @@ final class NotchWindowManager {
     }
 
     private func notchWindowsAreShowing() -> Bool {
-        if Defaults[.displayMode] == .allDisplays {
-            let screens = NSScreen.screens.compactMap { screen in screen.displayUUID.map { ($0, screen) } }
+        if Defaults[.displayMode].isPerDisplay {
+            let screens = NotchDisplaySelection.notchScreens().compactMap { screen in screen.displayUUID.map { ($0, screen) } }
             guard Set(contexts.keys) == Set(screens.map(\.0)) else { return false }
             return screens.allSatisfy { uuid, screen in isShowing(contexts[uuid]?.window, on: screen) }
         }
@@ -620,8 +621,8 @@ final class NotchWindowManager {
 
         guard Defaults[.expandedDragDetection] else { return }
 
-        if Defaults[.displayMode] == .allDisplays {
-            for screen in NSScreen.screens {
+        if Defaults[.displayMode].isPerDisplay {
+            for screen in NotchDisplaySelection.notchScreens() {
                 setupDragDetectorForScreen(screen)
             }
         } else {
@@ -638,7 +639,7 @@ final class NotchWindowManager {
     private func setupDragDetectorForScreen(_ screen: NSScreen) {
         guard let uuid = screen.displayUUID else { return }
         // Per-display detectors belong to windows created by adjustWindowPosition.
-        guard Defaults[.displayMode] != .allDisplays || contexts[uuid]?.window != nil else { return }
+        guard !Defaults[.displayMode].isPerDisplay || contexts[uuid]?.window != nil else { return }
 
         let screenFrame = screen.frame
         let notchHeight = CGFloat(Defaults[.expandedDragDetectionHeight])
@@ -660,7 +661,7 @@ final class NotchWindowManager {
             }
         }
 
-        if Defaults[.displayMode] == .allDisplays {
+        if Defaults[.displayMode].isPerDisplay {
             contexts[uuid]?.dragDetector = detector
         } else {
             primaryDragDetector = detector
@@ -673,12 +674,12 @@ final class NotchWindowManager {
         guard let uuid = screen.displayUUID else { return }
 
         let coordinator = BoringViewCoordinator.shared
-        if Defaults[.displayMode] == .allDisplays, let viewModel = contexts[uuid]?.viewModel {
+        if Defaults[.displayMode].isPerDisplay, let viewModel = contexts[uuid]?.viewModel {
             if viewModel.open() {
                 coordinator.currentView = .shelf
                 viewModel.shelfOpenedByDrag = true
             }
-        } else if Defaults[.displayMode] != .allDisplays, let windowScreen = primaryWindow?.screen, screen == windowScreen {
+        } else if !Defaults[.displayMode].isPerDisplay, let windowScreen = primaryWindow?.screen, screen == windowScreen {
             if primaryViewModel.open() {
                 coordinator.currentView = .shelf
                 primaryViewModel.shelfOpenedByDrag = true
@@ -691,7 +692,7 @@ final class NotchWindowManager {
     /// Creates the windows for the current configuration (previously inlined
     /// in applicationDidFinishLaunching).
     func prepareInitialWindows() {
-        if Defaults[.displayMode] != .allDisplays {
+        if !Defaults[.displayMode].isPerDisplay {
             let viewModel = primaryViewModel
             if let screen = NSScreen.main ?? NSScreen.screens.first {
                 let created = createBoringNotchWindow(for: screen, with: viewModel)
