@@ -37,6 +37,8 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
 
     /// Open sessions: waiting ones first, then working, then the most recently updated.
     @Published private(set) var sessions: [AgentSession] = []
+    /// Sessions reported by hooks; `sessions` adds the Codex app's threads to these.
+    private var hookSessions: [AgentSession] = []
     /// Ended sessions, newest first, until archived.
     @Published private(set) var completed: [AgentSession] = []
     @Published private(set) var requests: [AgentPendingRequest] = []
@@ -71,7 +73,10 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
         Defaults.publisher(keys: .agentPrivacyMode, .agentPrivacyWhenSharing, options: [.initial])
             .sink { [weak self] _ in Task { @MainActor in self?.updatePrivacy() } }
             .store(in: &cancellables)
-        Self.removeLegacyCodexActivityData()
+        Self.enableForEarlierCodexActivityUsers()
+        CodexAppSource.shared.onUpdate = { [weak self] finished in
+            self?.codexAppDidUpdate(finished: finished)
+        }
         if Defaults[.agentsEnabled] { start() }
     }
 
@@ -91,6 +96,8 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
     private func start() {
         startListener()
         startTimers()
+        AgentsDataStore.shared.start()
+        CodexAppSource.shared.activate()
         Task { await reconnectConnectedAgents() }
     }
 
@@ -104,8 +111,11 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
         sharingTimer = nil
         pruneTimer?.invalidate()
         pruneTimer = nil
-        sessions = []
+        CodexAppSource.shared.deactivate()
+        hookSessions = []
         requests = []
+        rebuildSessions()
+        AgentsDataStore.shared.stop()
         finishedSessionKey = nil
         screenShared = false
         updatePrivacy()
@@ -129,6 +139,11 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
             Defaults[.agentHookPort] = Int.random(in: 41_000...48_999)
         }
         return Defaults[.agentHookPort]
+    }
+
+    /// The listener's port and token, for the helper to write into a forwarder.
+    func endpoint() -> (port: Int, token: String) {
+        (port, hookToken())
     }
 
     private func hookToken() -> String {
@@ -218,7 +233,8 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
         Defaults[agent.connectionKey] = connect
         connections[agent] = await currentState(of: agent)
         if !connect {
-            sessions.removeAll { $0.agent == agent }
+            hookSessions.removeAll { $0.agent == agent }
+            rebuildSessions()
             for request in requests where request.agent == agent { resolve(request.id, with: .noDecision) }
         }
     }
@@ -226,6 +242,7 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
     /// Rewrites the script (port and token) and the entries of every agent the user connected,
     /// so a moved port, a new token or an entry removed by hand is put right.
     private func reconnectConnectedAgents() async {
+        await AgentsDataStore.shared.reconnect(port: port, token: hookToken())
         for agent in AgentHookAgent.allCases {
             guard Defaults[agent.connectionKey] else {
                 connections[agent] = await currentState(of: agent)
@@ -251,7 +268,7 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
         let request = AgentPendingRequest(event: event, receivedAt: Date(), wait: wait)
         requests.append(request)
         requestForConnection[connectionID] = request.id
-        sortSessions()
+        rebuildSessions()
         if Defaults[.agentOpenNotchOnRequest] {
             (NSApp.delegate as? AppDelegate)?.showAgentsWorkspace()
         }
@@ -264,6 +281,23 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
             }
         }
         return AgentHookResponse.body(for: decision, request: request)
+    }
+
+    func handleStatusLine(_ payload: AgentStatusLinePayload) async {
+        guard isEnabled else { return }
+        AgentsDataStore.shared.handleStatusLine(payload)
+        let key = AgentSession.key(agent: .claude, sessionID: payload.sessionID)
+        guard let index = hookSessions.firstIndex(where: { $0.id == key }) else { return }
+        var session = hookSessions[index]
+        if let percent = payload.contextUsedPercent { session.contextUsedPercent = percent }
+        if let cost = payload.costUSD { session.costUSD = cost }
+        if let size = payload.contextWindowSize, size > 0 { session.contextWindowSize = size }
+        if session.model == nil, let model = payload.model { session.model = model }
+        // The status line runs often; publish only real changes.
+        if session != hookSessions[index] {
+            hookSessions[index] = session
+            rebuildSessions()
+        }
     }
 
     func hookConnectionClosed(_ connectionID: UUID) async {
@@ -282,41 +316,56 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
         let request = requests.first { $0.id == id }
         requests.removeAll { $0.id == id }
         requestForConnection = requestForConnection.filter { $0.value != id }
-        if let request, decision != .noDecision, let index = sessions.firstIndex(where: { $0.id == request.sessionKey }) {
+        if let request, decision != .noDecision, let index = hookSessions.firstIndex(where: { $0.id == request.sessionKey }) {
             // The agent carries on (or, after a denial, tells the model and carries on).
-            sessions[index].status = .working
-            sortSessions()
+            hookSessions[index].status = .working
         }
+        rebuildSessions()
         continuation.resume(returning: decision)
     }
 
     func apply(_ event: AgentHookEvent, at date: Date) {
         let key = AgentSession.key(agent: event.agent, sessionID: event.sessionID)
-        let existing = sessions.first { $0.id == key }
+        let existing = hookSessions.first { $0.id == key }
             ?? completed.first { $0.id == key }
             ?? AgentSession(agent: event.agent, sessionID: event.sessionID, startedAt: date, updatedAt: date)
         let updated = existing.applying(event, at: date)
         completed.removeAll { $0.id == key }
-        sessions.removeAll { $0.id == key }
+        hookSessions.removeAll { $0.id == key }
         if updated.status == .ended {
             completed.insert(updated, at: 0)
             if completed.count > Self.maximumCompleted { completed.removeLast(completed.count - Self.maximumCompleted) }
             for request in requests where request.sessionKey == key { resolve(request.id, with: .noDecision) }
         } else {
-            sessions.append(updated)
+            hookSessions.append(updated)
         }
-        sortSessions()
+        rebuildSessions()
         if event.name == "Stop" { showFinished(key) }
         if event.name == "UserPromptSubmit" || event.name == "PreToolUse", finishedSessionKey == key {
             finishedSessionKey = nil
         }
     }
 
-    private func sortSessions() {
+    /// `sessions`: the hook sessions plus the Codex app's threads, without duplicates.
+    private func rebuildSessions() {
+        let merged = AgentSessionMerge.merge(
+            hookSessions: hookSessions, endedHookSessions: completed,
+            appThreads: CodexAppSource.shared.activities, now: Date()
+        )
         let pendingKeys = Set(requests.map(\.sessionKey))
-        sessions.sort { lhs, rhs in
+        let sorted = merged.sorted { lhs, rhs in
             let left = rank(lhs, pending: pendingKeys), right = rank(rhs, pending: pendingKeys)
             return left != right ? left < right : lhs.updatedAt > rhs.updatedAt
+        }
+        if sorted != sessions { sessions = sorted }
+    }
+
+    private func codexAppDidUpdate(finished: [CodexActivity]) {
+        rebuildSessions()
+        // A finished thread the hooks also report has already shown its notice.
+        for thread in finished {
+            let key = AgentSession.key(agent: .codex, sessionID: thread.id)
+            if sessions.first(where: { $0.id == key })?.source == .codexApp { showFinished(key) }
         }
     }
 
@@ -336,7 +385,8 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
     }
 
     func prune(now: Date) {
-        sessions.removeAll { $0.status == .idle && now.timeIntervalSince($0.updatedAt) > Self.idleLifetime }
+        hookSessions.removeAll { $0.status == .idle && now.timeIntervalSince($0.updatedAt) > Self.idleLifetime }
+        rebuildSessions()
     }
 
     func archiveCompleted() {
@@ -418,6 +468,11 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
 
     /// Brings the session's app forward.
     func openSession(_ session: AgentSession) {
+        if session.source == .codexApp, UUID(uuidString: session.sessionID) != nil,
+           let url = URL(string: "codex://threads/\(session.sessionID)") {
+            NSWorkspace.shared.open(url)
+            return
+        }
         if let app = AgentReplyRoute.terminalBundleIdentifier(for: session.host) ?? session.host.bundleIdentifier {
             activate(app)
         }
@@ -444,16 +499,14 @@ final class AgentsManager: ObservableObject, AgentHookServerDelegate {
 
     // MARK: - Migration
 
-    /// The read-only Codex activity this feature replaces kept a folder bookmark and a title
-    /// index; neither is used any more.
-    private static func removeLegacyCodexActivityData() {
+    /// Someone who used the earlier Codex activity (now the Codex app source of this
+    /// workspace) gets the workspace switched on once, so their choice keeps working.
+    private static func enableForEarlierCodexActivityUsers() {
         let defaults = UserDefaults.standard
-        for key in ["codexActivityFolderBookmark", "codexActivityEnabled", "codexTaskNotificationsEnabled"] {
-            defaults.removeObject(forKey: key)
-        }
-        if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-            try? FileManager.default.removeItem(at: support.appendingPathComponent("CodexNotch", isDirectory: true))
-        }
+        guard defaults.object(forKey: "agentsEnabled") == nil, CodexAppSource.shared.isEnabled,
+              CodexAppSource.shared.hasSavedFolder
+        else { return }
+        Defaults[.agentsEnabled] = true
     }
 }
 

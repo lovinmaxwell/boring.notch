@@ -23,6 +23,7 @@ extension LiveActivityItem {
         case .microphone: "mic.fill"
         case .music: "music.note"
         case .pomodoro: "timer"
+        case .countdown: "timer"
         case .keepAwake: "cup.and.saucer.fill"
         case .agents: "terminal.fill"
         case .extensionActivity: "puzzlepiece.extension.fill"

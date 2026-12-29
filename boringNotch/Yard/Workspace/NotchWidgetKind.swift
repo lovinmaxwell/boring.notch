@@ -20,6 +20,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
     case clipboard
     case shelf
     case battery
+    case scripts
+    case cueReader
     case shortcuts
     case appVolume
 
@@ -42,6 +44,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .clipboard: String(localized: "Last Copied", comment: "Widget name")
         case .shelf: String(localized: "Shelf", comment: "Widget name")
         case .battery: String(localized: "Battery", comment: "Widget name")
+        case .scripts: String(localized: "Scripts", comment: "Widget name")
+        case .cueReader: String(localized: "Cue Reader", comment: "Widget name")
         case .shortcuts: String(localized: "Shortcuts", comment: "Widget name")
         case .appVolume: String(localized: "App Volume", comment: "Widget name")
         }
@@ -59,6 +63,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .clipboard: "doc.on.clipboard"
         case .shelf: "tray"
         case .battery: "battery.75percent"
+        case .scripts: "chevron.left.forwardslash.chevron.right"
+        case .cueReader: "text.alignleft"
         case .shortcuts: "bolt.circle"
         case .appVolume: "slider.horizontal.3"
         }
@@ -75,6 +81,8 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .stats: .systemStatsEnabled
         case .clipboard: .clipboardHistoryEnabled
         case .shelf: .boringShelf
+        case .scripts: .scriptsEnabled
+        case .cueReader: .cueReaderEnabled
         case .shortcuts: .showShortcutsTab
         case .appVolume: .appVolumeMixerEnabled
         case .nowPlaying, .clock, .battery: nil

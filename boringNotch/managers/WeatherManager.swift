@@ -9,6 +9,7 @@ import Foundation
 import CoreLocation
 import SwiftUI
 import Combine
+import Defaults
 
 // MARK: - Weather Models
 
@@ -164,6 +165,8 @@ private func wmoCondition(for code: Int) -> String {
 
 // MARK: - WeatherManager
 
+/// Current weather from Open-Meteo for the Mac's location or a chosen city. Nothing is
+/// requested (location or network) until the user turns weather on.
 @MainActor
 class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     static let shared = WeatherManager()
@@ -183,9 +186,47 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         super.init()
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+        locationAuthorizationStatus = locationManager.authorizationStatus
+
+        Defaults.publisher(keys: .showWeather, .weatherLocationSource, .weatherCity, options: [])
+            .sink { [weak self] in
+                Task { @MainActor in self?.settingsChanged() }
+            }
+            .store(in: &cancellables)
+    }
+
+    private var usesLocation: Bool { Defaults[.weatherLocationSource] == .currentLocation }
+
+    /// Reads the location permission without asking for it.
+    func refreshAuthorizationStatus() {
+        locationAuthorizationStatus = locationManager.authorizationStatus
+    }
+
+    /// Starts weather updates for the chosen source. Asks for location access only when
+    /// weather is on and the source is the Mac's location.
+    func refresh() {
+        guard Defaults[.showWeather] else { return }
+        // Already updating on its 30-minute timer.
+        if updateTimer != nil, currentWeather != nil { return }
+        if usesLocation {
+            checkLocationAuthorization()
+        } else {
+            startUpdatingWeather()
+        }
+    }
+
+    private func settingsChanged() {
+        currentWeather = nil
+        errorMessage = nil
+        if Defaults[.showWeather] {
+            refresh()
+        } else {
+            stopUpdatingWeather()
+        }
     }
 
     func checkLocationAuthorization() {
+        guard Defaults[.showWeather], usesLocation else { return }
         locationAuthorizationStatus = locationManager.authorizationStatus
 
         switch locationAuthorizationStatus {
@@ -194,7 +235,7 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         case .authorizedAlways:
             startUpdatingWeather()
         case .denied, .restricted:
-            errorMessage = "Location access denied"
+            errorMessage = String(localized: "Location access denied. Choose a city in Settings instead.")
         @unknown default:
             break
         }
@@ -204,7 +245,7 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         Task { @MainActor in
             locationAuthorizationStatus = manager.authorizationStatus
 
-            if locationAuthorizationStatus == .authorizedAlways {
+            if locationAuthorizationStatus == .authorizedAlways, Defaults[.showWeather], usesLocation {
                 startUpdatingWeather()
             }
         }
@@ -216,7 +257,7 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         // Update weather every 30 minutes
         updateTimer?.invalidate()
         updateTimer = Timer.scheduledTimer(withTimeInterval: 1800, repeats: true) { [weak self] _ in
-            self?.fetchWeather()
+            Task { @MainActor in self?.fetchWeather() }
         }
     }
 
@@ -226,6 +267,18 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     }
 
     func fetchWeather() {
+        guard Defaults[.showWeather] else { return }
+
+        if !usesLocation {
+            guard let city = Defaults[.weatherCity] else {
+                currentWeather = nil
+                errorMessage = String(localized: "Choose a city in Settings › Weather.")
+                return
+            }
+            fetchWeatherData(latitude: city.latitude, longitude: city.longitude, placeName: city.name)
+            return
+        }
+
         guard locationAuthorizationStatus == .authorizedAlways else {
             return
         }
@@ -242,7 +295,7 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         guard let location = locations.first else { return }
         Task { @MainActor in
             isRequestingLocation = false
-            fetchWeatherData(for: location)
+            fetchWeatherData(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude, placeName: nil)
         }
     }
 
@@ -254,15 +307,13 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         }
     }
 
-    private func fetchWeatherData(for location: CLLocation) {
+    /// Fetches the forecast; `placeName` nil means the name comes from reverse geocoding.
+    private func fetchWeatherData(latitude lat: Double, longitude lon: Double, placeName: String?) {
         isLoading = true
         errorMessage = nil
 
         Task {
             do {
-                let lat = location.coordinate.latitude
-                let lon = location.coordinate.longitude
-
                 var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
                 components.queryItems = [
                     URLQueryItem(name: "latitude", value: String(lat)),
@@ -276,8 +327,13 @@ class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
                 let (data, _) = try await URLSession.shared.data(from: components.url!)
                 let response = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
 
-                let placemarks = try? await geocoder.reverseGeocodeLocation(location)
-                let locationName = placemarks?.first?.locality ?? placemarks?.first?.name ?? "Unknown"
+                let locationName: String
+                if let placeName {
+                    locationName = placeName
+                } else {
+                    let placemarks = try? await geocoder.reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lon))
+                    locationName = placemarks?.first?.locality ?? placemarks?.first?.name ?? "Unknown"
+                }
 
                 let current = response.current
                 let weatherData = WeatherData(

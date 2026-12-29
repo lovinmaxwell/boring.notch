@@ -42,6 +42,8 @@ struct NotchWidgetTile: View {
         case .clipboard: ClipboardWidget()
         case .shelf: ShelfWidget()
         case .battery: BatteryWidget()
+        case .scripts: ScriptsWidget()
+        case .cueReader: CueReaderWidget()
         case .shortcuts: ShortcutsWidget()
         case .appVolume: AppVolumeWidget()
         }
@@ -148,7 +150,7 @@ private struct WeatherWidget: View {
             if let current = weather.currentWeather {
                 Text(current.temperatureString)
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
-                Text(current.condition)
+                Text("\(current.condition) · H \(String(format: "%.0f°", current.high)) L \(String(format: "%.0f°", current.low))")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -160,6 +162,7 @@ private struct WeatherWidget: View {
             }
         }
         .onTapGesture { BoringViewCoordinator.shared.selectTab(.weather) }
+        .onAppear { weather.refresh() }
     }
 }
 

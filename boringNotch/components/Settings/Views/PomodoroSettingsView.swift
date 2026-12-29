@@ -80,7 +80,7 @@ struct PomodoroSettingsView: View {
                 Text("Focus sounds")
             } footer: {
                 Text(
-                    "Adds a row of soundscapes (noise, rain, ocean and binaural beats) to the Timer tab. They are generated on this Mac and need no network access.",
+                    "Adds a row of soundscapes (noise, rain, ocean and binaural beats) to the Timer tab. They are generated on this Mac and need no network access. The last button plays your own audio files instead; right-click it to choose them.",
                     comment: "Footer explaining the focus sounds option."
                 )
                 .foregroundStyle(.secondary)

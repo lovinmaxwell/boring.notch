@@ -123,6 +123,7 @@ struct ContentView: View {
     @Default(.albumArtDisplayMode) var albumArtDisplayMode
     @Default(.showMuteIndicator) var showMuteIndicator
     @ObservedObject var pomodoro = PomodoroManager.shared
+    @ObservedObject var timerCenter = TimerCenter.shared
 
     // Observed so the view re-lays out when the open notch size changes in Settings.
     @Default(.openNotchWidth) var openNotchWidthSetting
@@ -288,6 +289,12 @@ struct ContentView: View {
             items.append(.notification(notification))
         }
 
+        // A finished countdown wants attention; running ones sit in front of music like
+        // the focus timer, paused ones behind it.
+        let countdowns = Defaults[.timersEnabled] ? timerCenter.ordered : []
+        let showsCountdowns = Defaults[.timersShowInClosedNotch]
+        items += countdowns.filter(\.isFinished).map { .countdown($0.id) }
+
         // A break lasts seconds, so it goes ahead of everything that can wait.
         if let eyeBreak = eyeBreakReminder.banner {
             items.append(.eyeBreak(eyeBreak))
@@ -322,12 +329,18 @@ struct ContentView: View {
         if timerIsShowing && timerFirst {
             items.append(.pomodoro)
         }
+        if showsCountdowns {
+            items += countdowns.filter(\.isRunning).map { .countdown($0.id) }
+        }
         if (musicIsShowing || showingInlineMusicPeek) && !shouldHideNowPlayingForMenuBar {
             items.append(.music)
         }
         items += extensionItems.afterMusic
         if timerIsShowing && !timerFirst {
             items.append(.pomodoro)
+        }
+        if showsCountdowns {
+            items += countdowns.filter { !$0.isRunning && !$0.isFinished }.map { .countdown($0.id) }
         }
         if caffeineManager.isActive && Defaults[.caffeineEnabled] && !coordinator.expandingView.show {
             items.append(.keepAwake)
@@ -439,9 +452,15 @@ struct ContentView: View {
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
+            && timerEndCard == nil
             && finishedDownloadCard == nil
             && !dailyPlanningManager.isPresenting
             && coordinator.showsTabSelection
+    }
+
+    /// The card of a countdown that just ended (Stop / Repeat), shown in the open notch.
+    private var timerEndCard: CountdownTimer? {
+        Defaults[.timersEnabled] ? timerCenter.endCard : nil
     }
 
     private var showsPomodoroActivity: Bool {
@@ -473,6 +492,7 @@ struct ContentView: View {
         // with empty black.
         if meetingManager.alert != nil { return 118 }
         if eyeBreakReminder.banner != nil { return 118 }
+        if timerEndCard != nil { return 118 }
         if finishedDownloadCard != nil { return 118 }
         return Defaults[.compactMode] ? nil : vm.notchSize.height
     }
@@ -486,6 +506,7 @@ struct ContentView: View {
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
+            && timerEndCard == nil
             && finishedDownloadCard == nil
             && !Defaults[.compactMode]
     }
@@ -589,6 +610,8 @@ struct ContentView: View {
                 }
             case .pomodoro:
                 chinWidth += 2 * PomodoroLiveActivity.sideWidth + 20 + 2 * musicMargin.inner
+            case .countdown:
+                chinWidth += 2 * CountdownLiveActivity.sideWidth + 20 + 2 * musicMargin.inner
             case .keepAwake:
                 chinWidth += (2 * max(0, displayClosedNotchHeight - 12) + 20)
             case .extensionActivity:
@@ -912,6 +935,13 @@ struct ContentView: View {
                         else { return }
                         activityIndex = index
                     }
+                    // A timer that just ended comes to the front of the stack.
+                    .onChange(of: timerCenter.endCard?.id) { _, id in
+                        guard let id,
+                              let index = liveActivities.firstIndex(where: { if case .countdown(id) = $0 { true } else { false } })
+                        else { return }
+                        activityIndex = index
+                    }
                     // Activities disappear on their own (a notification
                     // expires, music stops). Keep the selection in range so
                     // the stack falls back to whatever is left instead of
@@ -1140,6 +1170,8 @@ struct ContentView: View {
                                       .closedNotchLyrics(isBelowNotch: $hasLyricsBelowNotch)
                               case .pomodoro:
                                   PomodoroLiveActivity()
+                              case .countdown(let id):
+                                  CountdownLiveActivity(id: id)
                               case .keepAwake:
                                   CaffeineLiveActivity()
                               case .extensionActivity(let id):
@@ -1239,6 +1271,9 @@ struct ContentView: View {
                             .id(meeting.eventID)
                     } else if let eyeBreak = eyeBreakReminder.banner {
                         EyeBreakExpandedView(banner: eyeBreak)
+                    } else if let timer = timerEndCard {
+                        TimerEndCardView(timer: timer)
+                            .id(timer.id)
                     } else if let downloads = finishedDownloadCard {
                         DownloadFinishedCard(downloads: downloads)
                     } else if isExtensionTabVisible, let id = coordinator.selectedExtensionTabID {
@@ -1336,6 +1371,12 @@ struct ContentView: View {
                             NotchDateView()
                         case .widgets:
                             WidgetGridView()
+                        case .quickNotes:
+                            QuickNotesView()
+                        case .timers:
+                            TimersView()
+                        case .scripts:
+                            ScriptsView()
                         case .agents:
                             AgentsWorkspaceView()
                         case .terminal:
@@ -1834,6 +1875,7 @@ extension ContentView {
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
+            && timerEndCard == nil
             && !pdfSummaryState.isPresented
             && (!Defaults[.compactMode] || vm.shelfOpenedByDrag)
     }

@@ -12,7 +12,17 @@ enum AppleScriptError: Error {
     case timedOut
 }
 
+/// Runs AppleScript off the main thread, so that a slow or hung application never stalls the UI.
+///
+/// Apple documents `NSAppleScript` as main-thread only, and following that here would block the
+/// main thread for as long as the target application takes to answer. The hazard that was
+/// reproduced is compiling on several threads at once: the compiler spins while holding
+/// AppleScript's process-wide lock, and no script in the app runs again until a relaunch.
+/// Compiling is therefore serialised. Execution is not, so a script that is waiting on an
+/// application doesn't queue the others behind it: AppleScript gives up its lock while waiting.
 final class AppleScriptHelper {
+    private static let compileLock = NSLock()
+
     @discardableResult
     class func execute(_ scriptText: String, timeout: TimeInterval = 5) async throws -> NSAppleEventDescriptor? {
         // A hung target app never returns; whichever side finishes first claims the single resume.
@@ -26,8 +36,8 @@ final class AppleScriptHelper {
         }
         return try await withCheckedThrowingContinuation { continuation in
             Task.detached(priority: .userInitiated) {
-                let script = NSAppleScript(source: scriptText)
                 var error: NSDictionary?
+                let script = compile(scriptText, error: &error)
                 let descriptor = script?.executeAndReturnError(&error)
                 guard claim() else { return }
                 if let descriptor {
@@ -44,6 +54,17 @@ final class AppleScriptHelper {
                 continuation.resume(throwing: AppleScriptError.timedOut)
             }
         }
+    }
+
+    /// Returns nil, and says why in `error`, for a script that doesn't compile: running it anyway
+    /// would compile it again, outside the lock.
+    private class func compile(_ source: String, error: inout NSDictionary?) -> NSAppleScript? {
+        compileLock.lock()
+        defer { compileLock.unlock() }
+        guard let script = NSAppleScript(source: source), script.compileAndReturnError(&error) else {
+            return nil
+        }
+        return script
     }
 
     class func executeVoid(_ scriptText: String, timeout: TimeInterval = 5) async throws {

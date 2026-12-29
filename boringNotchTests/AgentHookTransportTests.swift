@@ -62,6 +62,8 @@ final class AgentHookTransportTests: XCTestCase {
         XCTAssertNil(AgentHookAuth.route(for: "/v1/hooks/cursor/Stop"))
         XCTAssertNil(AgentHookAuth.route(for: "/v1/hooks/claude/Stop/extra"))
         XCTAssertNil(AgentHookAuth.route(for: "/v1/hooks/claude/St%20op"))
+        XCTAssertEqual(AgentHookAuth.route(for: "/v1/status/claude"), .statusLine)
+        XCTAssertNil(AgentHookAuth.route(for: "/v1/status/codex"))
     }
 
     func testHostHeadersAreKeptOnlyWhenWellFormed() {
@@ -116,4 +118,6 @@ private actor RecordingDelegate: AgentHookServerDelegate {
     }
 
     func hookConnectionClosed(_ connectionID: UUID) async {}
+
+    func handleStatusLine(_ payload: AgentStatusLinePayload) async {}
 }

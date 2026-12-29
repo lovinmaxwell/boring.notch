@@ -51,6 +51,14 @@ struct AgentAction: Sendable, Equatable, Identifiable {
     var isFinished = false
 }
 
+/// Where a session's data comes from.
+enum AgentSessionSource: String, Sendable, Codable {
+    /// The agent's hooks (live events).
+    case hooks
+    /// The Codex app's local databases (read-only; titles and turn status only).
+    case codexApp
+}
+
 struct AgentSession: Sendable, Equatable, Identifiable {
     static let maximumActions = 30
 
@@ -58,11 +66,17 @@ struct AgentSession: Sendable, Equatable, Identifiable {
     let sessionID: String
     var id: String { Self.key(agent: agent, sessionID: sessionID) }
 
+    var source: AgentSessionSource = .hooks
+    /// The conversation's title, when the source knows it.
+    var title: String?
     var cwd: String?
     var model: String?
     var permissionMode: String?
     var transcriptPath: String?
     var contextWindowSize: Int?
+    /// From Claude Code's status line, when its forwarder is on.
+    var contextUsedPercent: Double?
+    var costUSD: Double?
     var host = AgentHost()
 
     var status: AgentSessionStatus = .idle
@@ -85,7 +99,7 @@ struct AgentSession: Sendable, Equatable, Identifiable {
     static func key(agent: AgentHookAgent, sessionID: String) -> String { "\(agent.rawValue):\(sessionID)" }
 
     var project: String {
-        guard let cwd, !cwd.isEmpty else { return agent.displayName }
+        guard let cwd, !cwd.isEmpty else { return title ?? agent.displayName }
         let name = (cwd as NSString).lastPathComponent
         return name.isEmpty ? cwd : name
     }
@@ -99,7 +113,7 @@ struct AgentSession: Sendable, Equatable, Identifiable {
         case .waiting:
             return lastNotice ?? currentTool.map { "Waiting to use \($0)" } ?? "Waiting for you"
         case .idle:
-            return "Finished"
+            return source == .codexApp ? (lastNotice ?? "Finished") : "Finished"
         case .ended:
             return "Session ended"
         }
@@ -108,6 +122,8 @@ struct AgentSession: Sendable, Equatable, Identifiable {
     /// Applies one event (for this session) and returns the result.
     func applying(_ event: AgentHookEvent, at date: Date) -> AgentSession {
         var session = self
+        // A hook event makes this a hook session, whatever reported it first.
+        session.source = .hooks
         session.updatedAt = date
         if let cwd = event.cwd { session.cwd = cwd }
         if let model = event.model { session.model = model }
