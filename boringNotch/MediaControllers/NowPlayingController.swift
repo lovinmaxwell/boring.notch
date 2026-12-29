@@ -12,7 +12,7 @@ import Foundation
 @MainActor
 final class NowPlayingController: NowPlayingRuntimeControlling {
     func updatePlaybackInfo() async {
-        await fetchFavoriteStateIfSupported()
+        await refreshScriptedModes()
     }
 
     // MARK: - Properties
@@ -24,45 +24,45 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         $playbackState.eraseToAnyPublisher()
     }
 
-    var supportsVolumeControl: Bool {
+    /// Transport, seek, shuffle and repeat (AppleScript for Music and Spotify) stay interactive. Volume and
+    /// favorite use per-app paths (AppleScript / native feedback), so they are gated on the player.
+    var channelPolicy: MediaChannelPolicy {
+        var policy = MediaChannelPolicy.allSupported
+        policy.volume = supportsVolumeControl ? .supported : .disabled
+        policy.favorite = supportsFavorite ? .supported : .disabled
+        return policy
+    }
+
+    private var supportsVolumeControl: Bool {
         let bundleID = playbackState.bundleIdentifier
         return bundleID == MediaAppBundleID.appleMusic || bundleID == MediaAppBundleID.spotify
     }
 
-    var supportsFavorite: Bool {
-        let bundleID = playbackState.bundleIdentifier
-        return bundleID == MediaAppBundleID.appleMusic
+    private var supportsFavorite: Bool {
+        scriptablePlayer?.supportsFavorite == true
             || nativeFavoriteSnapshot?.supports(NowPlayingFavoriteContext(playbackState)) == true
     }
 
-    func setFavorite(_ favorite: Bool) async {
-        let bundleID = playbackState.bundleIdentifier
+    /// Set while the now playing app takes shuffle, repeat and favorite over AppleScript.
+    private var scriptablePlayer: ScriptablePlayer? {
+        ScriptablePlayer(bundleIdentifier: playbackState.bundleIdentifier)
+    }
 
-        if bundleID == MediaAppBundleID.appleMusic {
-            let runningApps = NSRunningApplication.runningApplications(withBundleIdentifier: MediaAppBundleID.appleMusic)
-            if !runningApps.isEmpty {
-                let script = """
-                tell application "Music"
-                    try
-                        set favorited of current track to \(favorite ? "true" : "false")
-                    end try
-                end tell
-                """
-                try? await AppleScriptHelper.executeVoid(script)
-            }
-        } else {
-            guard supportsFavorite,
-                  let pointer = CFBundleGetDataPointerForName(mediaRemoteBundle, "kMRMediaRemoteOptionIsNegative" as CFString)
-            else { return }
-            let key = pointer.assumingMemoryBound(to: CFString.self).pointee as String
-            // Pass the negative feedback flag and let the player report the resulting state.
-            MRMediaRemoteSendCommandFunction(21, [key: !favorite] as NSDictionary)
+    func setFavorite(_ favorite: Bool) async {
+        if let player = scriptablePlayer, player.supportsFavorite {
+            playbackState.isFavorite = favorite
+            await sendModeCommand(player.favoriteCommand(favorite), to: player)
             return
         }
-
-        // Read the state accepted by the player, including an unlike request.
-        try? await Task.sleep(for: .milliseconds(150))
-        await updatePlaybackInfo()
+        guard supportsFavorite,
+              let pointer = CFBundleGetDataPointerForName(mediaRemoteBundle, "kMRMediaRemoteOptionIsNegative" as CFString)
+        else { return }
+        let key = pointer.assumingMemoryBound(to: CFString.self).pointee as String
+        // Show the new state now; the player's next command list confirms or corrects it.
+        nativeFavoriteSnapshot = NowPlayingFavoriteSnapshot(
+            bundleIdentifier: playbackState.bundleIdentifier, enabled: true, active: favorite)
+        playbackState.isFavorite = favorite
+        MRMediaRemoteSendCommandFunction(21, [key: !favorite] as NSDictionary)
     }
 
     // MARK: - Media Remote Functions
@@ -71,45 +71,15 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     private let MRMediaRemoteSetElapsedTimeFunction: @convention(c) (Double) -> Void
     private let MRMediaRemoteSetShuffleModeFunction: @convention(c) (Int) -> Void
     private let MRMediaRemoteSetRepeatModeFunction: @convention(c) (Int) -> Void
-    private let adapterScriptURL: URL
-    private let adapterFrameworkPath: String
+    private let resources: NowPlayingResources
 
     let runtimeFailures: AsyncStream<Void>
     private let runtimeFailureContinuation: AsyncStream<Void>.Continuation
 
     private var streamSession: NowPlayingStreamSession?
     private var nativeFavoriteSnapshot: NowPlayingFavoriteSnapshot?
-
-    /// Runs the adapter (the script and arguments that follow it) in this very
-    /// process, next to a watcher that stops it once the app is gone. Without
-    /// it, the adapter outlived an app that was killed (Xcode's Stop button,
-    /// Force Quit, a crash) and kept running with launchd as its parent.
-    ///
-    /// The watcher waits for end-of-file on stdin: the app holds the only write
-    /// end of that pipe, and the system closes it however the app ends. Killing
-    /// this process still stops the adapter at once, and the adapter's exit
-    /// status is this process's own. Without a pipe on stdin, nothing is watched.
-    private static let adapterWatcher = """
-        my $adapter = $$;
-        my $watcher = fork() // die "fork: $!";
-        if ($watcher == 0) {
-            exit 0 unless -p STDIN;
-            open(STDOUT, ">", "/dev/null");
-            my $rin = "";
-            vec($rin, fileno(STDIN), 1) = 1;
-            while (getppid() == $adapter) {
-                next unless select(my $rout = $rin, undef, undef, 1) > 0;
-                my $read = sysread(STDIN, my $buffer, 64);
-                next unless defined $read && $read == 0;
-                kill "TERM", $adapter;
-                sleep 1;
-                kill "KILL", $adapter;
-                last;
-            }
-            exit 0;
-        }
-        exec($^X, @ARGV) or die "exec: $!";
-        """
+    private var pendingModeCommands = PendingModeCommands()
+    private var scriptedModesTask: Task<Void, Never>?
 
     // MARK: - Initialization
     init() throws {
@@ -140,8 +110,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
             MRMediaRemoteSetShuffleModePointer, to: (@convention(c) (Int) -> Void).self)
         MRMediaRemoteSetRepeatModeFunction = unsafeBitCast(
             MRMediaRemoteSetRepeatModePointer, to: (@convention(c) (Int) -> Void).self)
-        adapterScriptURL = resources.adapterScriptURL
-        adapterFrameworkPath = resources.adapterFrameworkPath
+        self.resources = resources
 
         let runtimeFailureChannel = AsyncStream.makeStream(of: Void.self)
         runtimeFailures = runtimeFailureChannel.stream
@@ -149,6 +118,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     }
 
     deinit {
+        scriptedModesTask?.cancel()
         if let streamSession {
             Task { @MainActor in
                 streamSession.stop()
@@ -187,16 +157,38 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     }
 
     func toggleShuffle() async {
-        // MRMediaRemoteSendCommandFunction(6, nil)
-        MRMediaRemoteSetShuffleModeFunction(playbackState.isShuffled ? 1 : 3)
-        playbackState.isShuffled.toggle()
+        let shuffled = !playbackState.isShuffled
+        playbackState.isShuffled = shuffled
+        if let player = scriptablePlayer {
+            await sendModeCommand(player.shuffleCommand(shuffled), to: player)
+        } else {
+            // MediaRemote shuffle modes: 1 off, 3 songs.
+            MRMediaRemoteSetShuffleModeFunction(shuffled ? 3 : 1)
+        }
     }
 
     func toggleRepeat() async {
-        // MRMediaRemoteSendCommandFunction(7, nil)
-        let newRepeatMode = (playbackState.repeatMode == .off) ? 3 : (playbackState.repeatMode.rawValue - 1)
-        playbackState.repeatMode = RepeatMode(rawValue: newRepeatMode) ?? .off
-        MRMediaRemoteSetRepeatModeFunction(newRepeatMode)
+        let player = scriptablePlayer
+        let mode = player?.repeatMode(after: playbackState.repeatMode) ?? playbackState.repeatMode.next
+        playbackState.repeatMode = mode
+        if let player {
+            await sendModeCommand(player.repeatCommand(mode), to: player)
+        } else {
+            // RepeatMode's raw values are MediaRemote's: 1 off, 2 one, 3 all.
+            MRMediaRemoteSetRepeatModeFunction(mode.rawValue)
+        }
+    }
+
+    /// The UI already shows the new value; the player is read back once the last of a
+    /// burst of commands has had time to apply.
+    private func sendModeCommand(_ command: String, to player: ScriptablePlayer) async {
+        guard player.isRunning else { return }
+        pendingModeCommands.begin()
+        await player.send(command)
+        try? await Task.sleep(for: .milliseconds(150))
+        if pendingModeCommands.end() {
+            await refreshScriptedModes()
+        }
     }
 
     func setVolume(_ level: Double) async {
@@ -229,11 +221,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     func startRuntimeStream() {
         guard streamSession == nil else { return }
 
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
-        process.arguments = ["-e", Self.adapterWatcher, adapterScriptURL.path, adapterFrameworkPath, "stream"]
-        // Held open by the app: the watcher stops the adapter when it closes.
-        process.standardInput = Pipe()
+        let process = resources.adapterProcess(["stream"])
 
         let session = NowPlayingStreamSession(
             process: process,
@@ -289,21 +277,17 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         newPlaybackState.updatePosition(from: payload, isDiff: diff, previous: self.playbackState)
 
         let bundleChanged = resolvedBundleIdentifier != self.playbackState.bundleIdentifier
-
-        if let shuffleMode = payload.shuffleMode {
-            newPlaybackState.isShuffled = shuffleMode != 1
-        } else if !diff && bundleChanged {
-            newPlaybackState.isShuffled = false
-        } else {
-            newPlaybackState.isShuffled = self.playbackState.isShuffled
-        }
-        if let repeatModeValue = payload.repeatMode {
-            newPlaybackState.repeatMode = RepeatMode(rawValue: repeatModeValue) ?? .off
-        } else if !diff && bundleChanged {
-            newPlaybackState.repeatMode = .off
-        } else {
-            newPlaybackState.repeatMode = self.playbackState.repeatMode
-        }
+        let scriptablePlayer = ScriptablePlayer(bundleIdentifier: resolvedBundleIdentifier)
+        let modes = NowPlayingModes.resolve(
+            shuffleMode: payload.shuffleMode,
+            repeatMode: payload.repeatMode,
+            isDiff: diff,
+            bundleChanged: bundleChanged,
+            scriptable: scriptablePlayer != nil,
+            previous: self.playbackState
+        )
+        newPlaybackState.isShuffled = modes.isShuffled
+        newPlaybackState.repeatMode = modes.repeatMode
 
         if let artworkDataString = payload.artworkData {
             newPlaybackState.artwork = Data(
@@ -326,7 +310,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         if sameItem {
             newPlaybackState.isFavorite = playbackState.isFavorite
         }
-        if newPlaybackState.bundleIdentifier != MediaAppBundleID.appleMusic {
+        if scriptablePlayer?.supportsFavorite != true {
             let snapshot = NowPlayingFavoriteSnapshot.merging(
                 bundleIdentifier: resolvedBundleIdentifier,
                 enabled: payload.likeCommandEnabled,
@@ -340,55 +324,64 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
             nativeFavoriteSnapshot = nil
         }
         self.playbackState = newPlaybackState
-    }
 
-    private func fetchFavoriteStateIfSupported() async {
-        let bundleID = playbackState.bundleIdentifier
-
-        if bundleID == MediaAppBundleID.appleMusic {
-            let runningApps = NSRunningApplication.runningApplications(withBundleIdentifier: MediaAppBundleID.appleMusic)
-            guard !runningApps.isEmpty else { return }
-
-            let script = """
-            tell application "Music"
-                try
-                    set fav to false
-                    try
-                        set fav to favorited of current track
-                    end try
-                    return {fav, shuffle enabled}
-                on error
-                    return {false, false}
-                end try
-            end tell
-            """
-            if let result = try? await AppleScriptHelper.execute(script) {
-                var updated = playbackState
-                updated.isFavorite = result.atIndex(1)?.booleanValue ?? false
-                updated.isShuffled = result.atIndex(2)?.booleanValue ?? updated.isShuffled
-                playbackState = updated
-            }
-        } else if bundleID == MediaAppBundleID.spotify {
-            let runningApps = NSRunningApplication.runningApplications(withBundleIdentifier: MediaAppBundleID.spotify)
-            guard !runningApps.isEmpty else { return }
-
-            let script = """
-            tell application "Spotify"
-                try
-                    return shuffling
-                on error
-                    return false
-                end try
-            end tell
-            """
-            if let result = try? await AppleScriptHelper.execute(script) {
-                var updated = playbackState
-                updated.isShuffled = result.booleanValue
-                playbackState = updated
+        // Scriptable players' modes are read from the player itself: on a new track, and
+        // whenever MediaRemote hints that they changed.
+        if scriptablePlayer != nil, !sameItem || payload.shuffleMode != nil || payload.repeatMode != nil {
+            scriptedModesTask?.cancel()
+            scriptedModesTask = Task { [weak self] in
+                await self?.refreshScriptedModes()
             }
         }
     }
 
+    /// Reads shuffle, repeat and (for Music) favorite from a scriptable now playing app.
+    private func refreshScriptedModes() async {
+        guard let player = scriptablePlayer, player.isRunning,
+              let result = try? await AppleScriptHelper.execute(player.modesScript),
+              !Task.isCancelled, player == scriptablePlayer, !pendingModeCommands.isActive
+        else { return }
+        var updated = playbackState
+        player.applyModes(result, to: &updated)
+        if updated != playbackState {
+            playbackState = updated
+        }
+    }
+}
+
+/// Shuffle and repeat to publish for a Now Playing adapter update.
+enum NowPlayingModes {
+    static func resolve(
+        shuffleMode: Int?,
+        repeatMode: Int?,
+        isDiff: Bool,
+        bundleChanged: Bool,
+        scriptable: Bool,
+        previous: PlaybackState
+    ) -> (isShuffled: Bool, repeatMode: RepeatMode) {
+        if scriptable {
+            // The player's own scripting interface is read right after this update; until
+            // then keep what is shown. MediaRemote's values for these apps aren't trusted.
+            return bundleChanged ? (false, .off) : (previous.isShuffled, previous.repeatMode)
+        }
+        let isShuffled: Bool
+        if let shuffleMode {
+            isShuffled = shuffleMode != 1
+        } else if !isDiff && bundleChanged {
+            isShuffled = false
+        } else {
+            isShuffled = previous.isShuffled
+        }
+        let mode: RepeatMode
+        if let repeatMode {
+            mode = RepeatMode(rawValue: repeatMode) ?? .off
+        } else if !isDiff && bundleChanged {
+            mode = .off
+        } else {
+            mode = previous.repeatMode
+        }
+        return (isShuffled, mode)
+    }
 }
 
 private extension NowPlayingController {

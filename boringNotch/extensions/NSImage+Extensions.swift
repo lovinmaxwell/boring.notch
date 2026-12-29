@@ -12,6 +12,7 @@ import Foundation
 import CoreImage
 import CoreGraphics
 import CoreImage.CIFilterBuiltins
+import ImageIO
 
 private struct AverageColorComponents: Sendable {
     let red: Double
@@ -20,6 +21,27 @@ private struct AverageColorComponents: Sendable {
 }
 
 extension NSImage {
+    /// Decodes encoded image bytes straight to a bitmap no larger than `maxPixelSize` on its long
+    /// side. `NSImage(data:)` keeps the full-resolution bitmap: 3000 px album art decodes to ~36 MB,
+    /// while the notch never draws it wider than a few hundred pixels.
+    nonisolated static func downsampled(from data: Data, maxPixelSize: Int) -> NSImage? {
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions),
+              CGImageSourceGetCount(source) > 0 else {
+            return nil
+        }
+        let thumbnailOptions = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+        ] as CFDictionary
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions) else {
+            return nil
+        }
+        return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+    }
+
     @MainActor
     func averageColor() async -> NSColor? {
         guard let cgImage = cgImage(forProposedRect: nil, context: nil, hints: nil) else {
@@ -206,8 +228,12 @@ extension NSImage {
         guard pixels.count > totalPixels / 25 else { return nil }
 
         func distance(_ a: Int, _ b: Int) -> Int { min(abs(a - b), bucketCount - abs(a - b)) }
-        let scores = (0..<bucketCount).map { i in
-            weights[i] + 0.5 * (weights[(i + bucketCount - 1) % bucketCount] + weights[(i + 1) % bucketCount])
+        // Explicit types: Xcode 26.0 times out inferring these as single expressions.
+        let scores: [Double] = (0..<bucketCount).map { (i: Int) -> Double in
+            let previous: Double = weights[(i + bucketCount - 1) % bucketCount]
+            let next: Double = weights[(i + 1) % bucketCount]
+            let neighbours: Double = previous + next
+            return weights[i] + 0.5 * neighbours
         }
         guard let best = scores.indices.max(by: { scores[$0] < scores[$1] }) else { return nil }
 
@@ -229,10 +255,13 @@ extension NSImage {
         guard let primary = meanColor(around: best) else { return nil }
 
         // Second colour: clearly different hue and at least a fifth as prominent.
-        let secondBucket = scores.indices
-            .filter { distance($0, best) >= 3 && scores[$0] >= scores[best] * 0.2 }
-            .max(by: { scores[$0] < scores[$1] })
-        return (primary, secondBucket.flatMap(meanColor(around:)))
+        let threshold: Double = scores[best] * 0.2
+        let candidates: [Int] = (0..<bucketCount).filter { (i: Int) -> Bool in
+            distance(i, best) >= 3 && scores[i] >= threshold
+        }
+        let secondBucket: Int? = candidates.max { (a: Int, b: Int) -> Bool in scores[a] < scores[b] }
+        let secondary: (Double, Double, Double)? = secondBucket.flatMap { meanColor(around: $0) }
+        return (primary, secondary)
     }
 
     func getBrightness() -> CGFloat {

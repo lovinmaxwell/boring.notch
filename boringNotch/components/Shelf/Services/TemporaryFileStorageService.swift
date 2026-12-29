@@ -15,7 +15,7 @@ enum TempFileType {
     case url(URL)
 }
 
-final class TemporaryFileStorageService {
+final class TemporaryFileStorageService: Sendable {
     static let shared = TemporaryFileStorageService()
 
     // MARK: - Public Interface
@@ -59,37 +59,38 @@ final class TemporaryFileStorageService {
         return isDescendant(url, of: rootDirectory)
     }
 
-    func cleanupOrphanedTemporaryDropFiles(referencedURLs: [URL]) {
-        guard let rootDirectory = temporaryDropDirectoryURL else { return }
-
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: rootDirectory.path, isDirectory: &isDirectory),
-              isDirectory.boolValue else {
-            return
+    /// Deletes shelf temporary files that no shelf item references: the system's copies in
+    /// Caches/TemporaryDrop, and the folders this service and file-promise drops create in the
+    /// temporary directory. They are left behind by crashes, force quits and older builds that
+    /// never removed them. Entries created at or after `cutoff` are kept, so a drop that lands
+    /// while this runs is not mistaken for an orphan.
+    func cleanupOrphanedTemporaryFiles(referencedURLs: [URL], createdBefore cutoff: Date) {
+        if let temporaryDropDirectoryURL {
+            pruneOrphanedEntries(
+                under: temporaryDropDirectoryURL,
+                referencedURLs: referencedURLs,
+                createdBefore: cutoff
+            ) { _ in true }
         }
+        pruneOrphanedEntries(
+            under: URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true),
+            referencedURLs: referencedURLs,
+            createdBefore: cutoff,
+            isManaged: Self.isManagedTemporaryEntryName
+        )
+    }
 
-        let referencedEntries = Set(referencedURLs.compactMap {
-            temporaryDropEntry(containing: $0, under: rootDirectory)?.standardizedFileURL.path
-        })
-
-        let entries: [URL]
-        do {
-            entries = try FileManager.default.contentsOfDirectory(
-                at: rootDirectory,
-                includingPropertiesForKeys: nil
-            )
-        } catch {
-            Log.shelf.error("Failed to list temporary drop files: \(error.localizedDescription)")
-            return
+    /// Top-level names this app creates in the temporary directory: `<UUID>` (drops, file
+    /// promises, image processing), `zip_<UUID>` (Compress) and `paste-<SHA-256>` (paste).
+    /// Anything else there belongs to the system or a framework and is left alone.
+    static func isManagedTemporaryEntryName(_ name: String) -> Bool {
+        if UUID(uuidString: name) != nil { return true }
+        if name.hasPrefix("zip_") { return UUID(uuidString: String(name.dropFirst(4))) != nil }
+        if name.hasPrefix("paste-") {
+            let digest = name.dropFirst(6)
+            return digest.count == 64 && digest.allSatisfy(\.isHexDigit)
         }
-
-        for entry in entries where !referencedEntries.contains(entry.standardizedFileURL.path) {
-            do {
-                try FileManager.default.removeItem(at: entry)
-            } catch {
-                Log.shelf.error("Failed to remove orphaned temporary drop at \(entry.path): \(error.localizedDescription)")
-            }
-        }
+        return false
     }
 
     // MARK: - Private Implementation
@@ -177,17 +178,47 @@ final class TemporaryFileStorageService {
             && pathComponents.starts(with: rootComponents)
     }
 
-    private func temporaryDropEntry(containing url: URL, under rootDirectory: URL) -> URL? {
-        let pathComponents = url.standardizedFileURL.pathComponents
-        let rootComponents = rootDirectory.standardizedFileURL.pathComponents
-        guard pathComponents.count > rootComponents.count,
-              pathComponents.starts(with: rootComponents) else {
-            return nil
+    func pruneOrphanedEntries(
+        under rootDirectory: URL,
+        referencedURLs: [URL],
+        createdBefore cutoff: Date,
+        isManaged: (String) -> Bool
+    ) {
+        // Bookmarks resolve to real paths while NSTemporaryDirectory() may sit behind a symlink
+        // (/var -> /private/var outside the sandbox), so compare resolved paths.
+        let root = rootDirectory.resolvingSymlinksInPath()
+        let rootComponents = root.pathComponents
+        let referencedNames = Set(referencedURLs.compactMap { url -> String? in
+            let components = url.resolvingSymlinksInPath().pathComponents
+            guard components.count > rootComponents.count,
+                  components.starts(with: rootComponents) else { return nil }
+            return components[rootComponents.count]
+        })
+
+        let entries: [URL]
+        do {
+            entries = try FileManager.default.contentsOfDirectory(
+                at: root,
+                includingPropertiesForKeys: [.creationDateKey]
+            )
+        } catch CocoaError.fileReadNoSuchFile {
+            return
+        } catch {
+            Log.shelf.error("Failed to list temporary files in \(root.path): \(error.localizedDescription)")
+            return
         }
-        return rootDirectory.appendingPathComponent(
-            pathComponents[rootComponents.count],
-            isDirectory: true
-        )
+
+        for entry in entries {
+            let name = entry.lastPathComponent
+            guard isManaged(name), !referencedNames.contains(name) else { continue }
+            guard let created = try? entry.resourceValues(forKeys: [.creationDateKey]).creationDate,
+                  created < cutoff else { continue }
+            do {
+                try FileManager.default.removeItem(at: entry)
+            } catch {
+                Log.shelf.error("Failed to remove orphaned temporary file at \(entry.path): \(error.localizedDescription)")
+            }
+        }
     }
 
     private func createFile(at url: URL, data: Data) -> URL? {
@@ -209,6 +240,14 @@ final class TemporaryFileStorageService {
         } catch {
             Log.shelf.error("❌ Failed to create zip working directory: \(error)")
             return nil
+        }
+        // A failed zip would otherwise strand the working directory, including full copies of
+        // every multi-item source.
+        var succeeded = false
+        defer {
+            if !succeeded {
+                try? FileManager.default.removeItem(at: workingDir)
+            }
         }
 
         // Helper to run zip process
@@ -239,12 +278,8 @@ final class TemporaryFileStorageService {
                 // Run zip from the parent directory so the folder is stored as top-level entry
                 let parent = src.deletingLastPathComponent()
                 let args = ["-r", "-q", archiveURL.path, baseName]
-                let ok = runZip(arguments: args, currentDirectory: parent)
-                if ok {
-                    return archiveURL
-                } else {
-                    return nil
-                }
+                succeeded = runZip(arguments: args, currentDirectory: parent)
+                return succeeded ? archiveURL : nil
             } else {
                 // File: include the file only (no parent folders). Name should include original extension.
                 archiveName = "\(baseName).zip"
@@ -252,12 +287,8 @@ final class TemporaryFileStorageService {
                 let parent = src.deletingLastPathComponent()
                 // -j to junk paths and store only the file
                 let args = ["-j", "-q", archiveURL.path, baseName]
-                let ok = runZip(arguments: args, currentDirectory: parent)
-                if ok {
-                    return archiveURL
-                } else {
-                    return nil
-                }
+                succeeded = runZip(arguments: args, currentDirectory: parent)
+                return succeeded ? archiveURL : nil
             }
         }
 
@@ -280,8 +311,8 @@ final class TemporaryFileStorageService {
         let archiveName = suggestedName ?? "Archive.zip"
         let archiveURL = workingDir.appendingPathComponent(archiveName)
         let args = ["-r", "-q", archiveURL.path, "."]
-        let ok = runZip(arguments: args, currentDirectory: workingDir)
-        if ok {
+        succeeded = runZip(arguments: args, currentDirectory: workingDir)
+        if succeeded {
             // Remove the copied (uncompressed) items so the temp folder contains only the archive
             do {
                 let contents = try FileManager.default.contentsOfDirectory(at: workingDir, includingPropertiesForKeys: nil)

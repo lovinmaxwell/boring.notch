@@ -19,7 +19,9 @@ final class ImageService: ImageServiceProtocol {
 
     private init() {
         let config = URLSessionConfiguration.default
-        let cache = URLCache(memoryCapacity: 50 * 1024 * 1024, // 50MB
+        // Each track fetches new artwork, so the in-memory tier fills to its cap over a listening
+        // session and stays resident. Keep it small; repeats are served from the disk tier.
+        let cache = URLCache(memoryCapacity: 4 * 1024 * 1024, // 4MB
                              diskCapacity: 100 * 1024 * 1024, // 100MB
                              diskPath: "artwork_cache")
         config.urlCache = cache

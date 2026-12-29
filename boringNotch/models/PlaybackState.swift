@@ -11,6 +11,35 @@ enum RepeatMode: Int, Codable {
     case off = 1
     case one = 2
     case all = 3
+
+    /// The order Apple Music, Spotify and the system Now Playing UI step through.
+    var next: RepeatMode {
+        switch self {
+        case .off: .all
+        case .all: .one
+        case .one: .off
+        }
+    }
+}
+
+/// Counts shuffle, repeat and favorite commands whose result the UI already shows.
+/// While any is in flight, reads from the player keep the shown values: a read that
+/// races the command would otherwise flip the button back for a moment.
+struct PendingModeCommands {
+    private var count = 0
+
+    var isActive: Bool { count > 0 }
+
+    mutating func begin() {
+        count += 1
+    }
+
+    /// Returns true when the last command in a burst of taps finished, which is when
+    /// the player's accepted state should be read back.
+    mutating func end() -> Bool {
+        count -= 1
+        return count == 0
+    }
 }
 
 struct PlaybackState {
@@ -32,6 +61,14 @@ struct PlaybackState {
     var artwork: Data?
     var volume: Double = 0.5
     var isFavorite: Bool = false
+
+    /// Carries the shuffle, repeat and favorite values the UI shows over a state just read
+    /// from the player, while a command changing them is still in flight.
+    mutating func keepModes(of shown: PlaybackState) {
+        isShuffled = shown.isShuffled
+        repeatMode = shown.repeatMode
+        isFavorite = shown.isFavorite
+    }
 
     var effectiveAudioCaptureBundleIdentifiers: [String] {
         let raw = audioCaptureBundleIdentifiers.isEmpty ? [bundleIdentifier] : audioCaptureBundleIdentifiers
