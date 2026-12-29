@@ -830,6 +830,7 @@ struct ContentView: View {
                         if activityIndex >= count { activityIndex = max(count - 1, 0) }
                     }
                     .onChange(of: vm.isPopoverActive) { _, _ in
+                        guard !vm.isDismissingPopoverForPlayback else { return }
                         scheduleCloseIfNotHovering(overNotch: vm)
                     }
                     .onReceive(extensionTabInput?.interactionChanges.eraseToAnyPublisher()

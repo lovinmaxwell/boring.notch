@@ -20,6 +20,7 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
     case goForward
     case share
     case mediaOutput
+    case queue
     case none
 
     var id: String { rawValue }
@@ -38,7 +39,13 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
     static let minSlotCount: Int = 3
     static let maxSlotCount: Int = 5
 
-    static let pickerOptions: [MusicControlButton] = [
+    /// The palette offered in Settings. The Spotify queue control is only offered while the
+    /// Spotify queue feature is turned on.
+    static var pickerOptions: [MusicControlButton] {
+        Defaults[.enableSpotifyQueue] ? basePickerOptions + [.queue] : basePickerOptions
+    }
+
+    private static let basePickerOptions: [MusicControlButton] = [
         .shuffle,
         .previous,
         .playPause,
@@ -88,6 +95,8 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
             return String(localized: "Share")
         case .mediaOutput:
             return String(localized: "Audio output")
+        case .queue:
+            return String(localized: "Spotify queue")
         case .none:
             return String(localized: "Empty slot")
         }
@@ -142,6 +151,8 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
             // Placeholder for the settings picker; the live button swaps in
             // the actual route's glyph (Mac / headphones / AirPods).
             return "macbook"
+        case .queue:
+            return "line.3.horizontal"
         case .none:
             return ""
         }

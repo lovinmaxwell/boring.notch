@@ -339,6 +339,7 @@ struct MediaSettingsView: View {
             }
 
             LastFMSettingsSection()
+            SpotifyQueueSettingsSection()
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Media")
@@ -495,6 +496,7 @@ extension MediaSettingsView {
         case flipAnimation
         case wavySlider
         case lastFMScrobbling
+        case spotifyQueue
 
         static let tab = SettingsTab.media
 
@@ -528,6 +530,8 @@ extension MediaSettingsView {
             case .wavySlider: .init("Animated wavy progress bar", section: "Media effects")
             case .lastFMScrobbling:
                 .init("Scrobble to last.fm", section: "last.fm Scrobbling", keywords: ["Last.fm", "Scrobbling"])
+            case .spotifyQueue:
+                .init("Show Spotify queue", section: "Spotify Queue", keywords: ["Spotify", "Queue", "Up next"])
             }
         }
     }

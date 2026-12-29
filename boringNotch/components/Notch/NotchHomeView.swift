@@ -416,6 +416,7 @@ struct MusicControlsView: View {
 struct MusicControlSlotButton: View {
     @ObservedObject var musicManager = MusicManager.shared
     @Default(.skipInterval) private var skipInterval
+    @Default(.enableSpotifyQueue) private var enableSpotifyQueue
     let slot: MusicControlButton
     let horizontalMediaGestureFeedback: CGFloat
 
@@ -464,6 +465,12 @@ struct MusicControlSlotButton: View {
                 }
             case .share:
                 ShareButtonOverlay()
+            case .queue:
+                if enableSpotifyQueue {
+                    SpotifyQueueControlButton()
+                } else {
+                    Color.clear.frame(height: 1)
+                }
             case .none:
                 Color.clear.frame(height: 1)
             }
@@ -490,7 +497,7 @@ struct MusicControlSlotButton: View {
         case .volume:                 return musicManager.channelPolicy.volume
         case .favorite:               return musicManager.channelPolicy.favorite
         case .goBackward, .goForward: return musicManager.channelPolicy.seek
-        case .share, .mediaOutput, .none: return .supported
+        case .share, .mediaOutput, .queue, .none: return .supported
         }
     }
 

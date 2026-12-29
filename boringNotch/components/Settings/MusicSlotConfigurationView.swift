@@ -12,6 +12,8 @@ import UniformTypeIdentifiers
 struct MusicSlotConfigurationView: View {
     @Default(.musicControlSlots) private var musicControlSlots
     @Default(.skipInterval) private var skipInterval
+    /// Observed so the palette re-renders when the queue control becomes available.
+    @Default(.enableSpotifyQueue) private var enableSpotifyQueue
     @ObservedObject private var musicManager = MusicManager.shared
     @State private var draggedSlot: MusicControlButton?
 

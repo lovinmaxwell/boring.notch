@@ -36,6 +36,9 @@ final class BoringViewModel: NSObject, ObservableObject {
     @Published var isHoveringLyrics: Bool = false
     /// Keeps the open notch alive while a popover is showing.
     @Published var isPopoverActive: Bool = false
+    /// Set while the Spotify queue popover closes because a track was picked, so the
+    /// notch stays open to show the new track instead of closing with the popover.
+    var isDismissingPopoverForPlayback: Bool = false
     @Published private(set) var isScrollGestureActive: Bool = false
 
     private var scrollGestureSuppressionTokens: Set<UUID> = []

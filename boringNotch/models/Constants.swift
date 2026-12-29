@@ -1016,6 +1016,13 @@ extension Defaults.Keys {
     /// The signed-in last.fm account name, shown in Settings. Not a secret.
     static let lastFmUsername = Key<String?>("lastFmUsername", default: nil)
 
+    // MARK: Spotify Queue
+    /// Shows the Spotify "up next" queue (Spotify Web API) behind a music control.
+    /// Off by default; the OAuth refresh token lives in the Keychain.
+    static let enableSpotifyQueue = Key<Bool>("enableSpotifyQueue", default: false)
+    /// Client ID of the user's own Spotify app (public in the PKCE flow, so not a secret).
+    static let spotifyClientID = Key<String>("spotifyClientID", default: "")
+
     // MARK: Advanced Settings
     static let useCustomAccentColor = Key<Bool>("useCustomAccentColor", default: false)
     static let customAccentColorData = Key<Data?>("customAccentColorData", default: nil)
