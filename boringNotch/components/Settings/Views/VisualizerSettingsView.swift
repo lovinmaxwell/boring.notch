@@ -16,6 +16,7 @@ struct VisualizerSettingsView: View {
     @Default(.notchVisualizerAlbumColors) private var albumColors
     @Default(.notchVisualizerLyrics) private var lyricsEnabled
     @Default(.notchVisualizerLyricStyle) private var lyricStyle
+    @Default(.playerVisualizerStyle) private var playerStyle
 
     private var supported: Bool {
         if #available(macOS 14.2, *) { return true }
@@ -136,6 +137,22 @@ struct VisualizerSettingsView: View {
                 }
             }
             .disabled(!showNotchVisualizer || !supported)
+
+            Section {
+                Picker("Player visualizer", selection: $playerStyle) {
+                    ForEach(PlayerVisualizerStyle.allCases) { style in
+                        Text(style.localizedName).tag(style)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .settingsSearchAnchor(SearchKey.playerVisualizerStyle)
+            } header: {
+                Text("Beside the album art")
+            } footer: {
+                Text("The small visualizer next to the artwork in the closed notch and the player. It follows real-time audio when that is on.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Visualizer")
@@ -145,12 +162,14 @@ struct VisualizerSettingsView: View {
 extension VisualizerSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case showNotchVisualizer
+        case playerVisualizerStyle
 
         static let tab = SettingsTab.visualizer
 
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .showNotchVisualizer: .init("Show audio visualizer under the notch")
+            case .playerVisualizerStyle: .init("Player visualizer", section: "Beside the album art", keywords: ["ring", "wave", "bars"])
             }
         }
     }

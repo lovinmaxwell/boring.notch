@@ -83,6 +83,11 @@ struct ContentView: View {
     @Default(.showNotchVisualizer) var showNotchVisualizer
     @Default(.fullscreenShownActivities) var fullscreenShownActivities
     @Default(.hideNowPlayingWhenPlayerFrontmost) private var hideNowPlayingWhenPlayerFrontmost
+    @Default(.closedNotchQuickControls) private var closedNotchQuickControls
+    /// The pointer is on the closed music activity's artwork or spectrum (quick controls on).
+    @State private var isOverQuickControl = false
+    /// Hover-opening waits until then: the song peek the artwork brought up is showing.
+    @State private var quickControlHoldUntil: Date = .distantPast
     @ObservedObject private var frontmostApp = FrontmostAppObserver.shared
     @Default(.notchVisualizerBreathing) var notchBreathing
     @Default(.realtimeAudioWaveform) var realtimeAudioWaveform
@@ -1610,6 +1615,14 @@ struct ContentView: View {
                 // Only ever outwards: the center section would cover the art's inner edge.
                 .offset(x: min(0, artVerticalInset - (musicMargin.outer - cornerRadiusInsets.closed.top)))
                 .opacity(albumArtDisplayMode == .fade ? albumArtOpacity : 1.0)
+                .conditionalModifier(closedNotchQuickControls) { view in
+                    view
+                        .contentShape(Rectangle())
+                        .onHover { hovering in
+                            isOverQuickControl = hovering
+                            if hovering { showSongFromQuickControl() }
+                        }
+                }
 
             Rectangle()
                 .fill(.black)
@@ -1665,6 +1678,15 @@ struct ContentView: View {
                 .frame(width: 18, height: max(0, scaledArtSize))
                 .matchedGeometryEffect(id: "spectrum", in: albumArtNamespace)
             }
+            .conditionalModifier(closedNotchQuickControls) { view in
+                view
+                    .contentShape(Rectangle())
+                    .onHover { isOverQuickControl = $0 }
+                    .onTapGesture { musicManager.togglePlay() }
+                    .help(musicManager.isPlaying ? Text("Pause") : Text("Play"))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(musicManager.isPlaying ? Text("Pause") : Text("Play"))
+            }
             .frame(
                 width: max(
                     0,
@@ -1698,6 +1720,19 @@ struct ContentView: View {
         }
         .onChange(of: albumArtDisplayMode) { _, _ in
             refreshAlbumArtFade()
+        }
+        .onDisappear { isOverQuickControl = false }
+    }
+
+    /// Hovering the closed notch's artwork shows the song, as a song change does.
+    private func showSongFromQuickControl() {
+        guard !musicManager.songTitle.isEmpty else { return }
+        let duration = Defaults[.sneakPeekDuration]
+        quickControlHoldUntil = Date().addingTimeInterval(ClosedNotchQuickControls.holdDuration(peekDuration: duration))
+        if Defaults[.sneakPeekStyles] == .inline {
+            coordinator.toggleExpandingView(status: true, type: .music)
+        } else {
+            coordinator.toggleSneakPeek(status: true, type: .music, duration: duration, targetScreenUUID: vm.screenUUID)
         }
     }
 
@@ -1924,6 +1959,17 @@ extension ContentView {
                 while !Task.isCancelled, hasLyricsBelowNotch, isPointerBelowNotch {
                     try? await Task.sleep(for: .milliseconds(100))
                 }
+                // The closed-notch quick controls work without opening the notch.
+                var waitedOnQuickControl = false
+                while !Task.isCancelled,
+                      ClosedNotchQuickControls.holdsHoverOpen(
+                          isOverControl: isOverQuickControl, holdUntil: quickControlHoldUntil, now: Date()) {
+                    waitedOnQuickControl = true
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                if waitedOnQuickControl {
+                    try? await Task.sleep(for: .seconds(Defaults[.minimumHoverDuration]))
+                }
                 guard !Task.isCancelled else { return }
 
                 await MainActor.run {
@@ -1946,6 +1992,8 @@ extension ContentView {
                     withAnimation(animationSpring) {
                         self.isHovering = false
                     }
+                    self.isOverQuickControl = false
+                    self.quickControlHoldUntil = .distantPast
 
                     // Pointer left — let the notification age out again.
                     self.notificationManager.resumeDismiss()
