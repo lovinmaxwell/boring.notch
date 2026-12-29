@@ -80,6 +80,15 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         }
 
         let conn = NSXPCConnection(serviceName: serviceName)
+        // Authenticate the helper too: it runs outside the sandbox, so the app only talks to
+        // a helper signed like itself.
+        if let requirement = XPCPeerRequirement.requirement(
+            forPeer: XPCPeerRequirement.helperIdentifier,
+            own: XPCPeerRequirement.ownSigningInfo(),
+            ownExpectedIdentifier: XPCPeerRequirement.appIdentifier
+        ) {
+            conn.setCodeSigningRequirement(requirement)
+        }
 
         // One exported object serves both callback protocols.
         notificationDelegate.lunarListener = lunarListener
