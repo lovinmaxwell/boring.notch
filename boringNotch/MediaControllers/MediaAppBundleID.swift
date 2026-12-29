@@ -15,4 +15,5 @@ enum MediaAppBundleID {
     static let spotify = "com.spotify.client"
     static let youTubeMusic = "com.github.th-ch.youtube-music"
     static let lxMusic = "cn.toside.music.desktop"
+    static let kaset = "com.sertacozercan.Kaset"
 }

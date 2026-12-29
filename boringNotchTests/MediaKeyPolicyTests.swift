@@ -62,6 +62,59 @@ final class MediaKeyPolicyTests: XCTestCase {
         XCTAssertFalse(lifecycle.acceptsCompletion(generation: first))
     }
 
+    func testExternalKeyboardBrightnessKeycodesMapToDisplayBrightness() {
+        XCTAssertEqual(MediaKeyKind(brightnessKeycode: 144), .brightnessUp)
+        XCTAssertEqual(MediaKeyKind(brightnessKeycode: 145), .brightnessDown)
+        // F14/F15 are real function keys users rebind; never hijack them.
+        XCTAssertNil(MediaKeyKind(brightnessKeycode: 107))
+        XCTAssertNil(MediaKeyKind(brightnessKeycode: 113))
+        XCTAssertNil(MediaKeyKind(brightnessKeycode: 2))
+    }
+
+    func testKeycodeModifiersMatchSpecialKeyModifiers() {
+        XCTAssertEqual(MediaKeyModifiers(cgFlags: []), [])
+        XCTAssertEqual(
+            MediaKeyModifiers(cgFlags: [.maskAlternate, .maskShift, .maskCommand]),
+            [.option, .shift, .command])
+        XCTAssertEqual(MediaKeyModifiers(cgFlags: [.maskSecondaryFn, .maskControl]), [])
+    }
+
+    func testKeycodeOnlyKeyboardActsOnEveryPress() {
+        let legs = BrightnessKeyLegPairing()
+        XCTAssertFalse(legs.keycodeIsTwin(at: 100))
+        let ticket = legs.specialKeyDowns
+        XCTAssertTrue(legs.keycodeShouldAct(ticket: ticket))
+    }
+
+    func testKeycodeLegAfterSpecialKeyIsSilentTwin() {
+        var legs = BrightnessKeyLegPairing()
+        legs.noteSpecialKeyDown(at: 100)
+        XCTAssertTrue(legs.keycodeIsTwin(at: 100.01))
+        XCTAssertTrue(legs.keycodeIsTwin(at: 100 + BrightnessKeyLegPairing.twinWindow))
+        XCTAssertFalse(legs.keycodeIsTwin(at: 100.6))
+    }
+
+    func testKeycodeLegStandsDownWhenSpecialKeyTwinFollows() {
+        var legs = BrightnessKeyLegPairing()
+        let ticket = legs.specialKeyDowns
+        legs.noteSpecialKeyDown(at: 100.02)
+        XCTAssertFalse(legs.keycodeShouldAct(ticket: ticket))
+    }
+
+    func testDualLegHeldKeyAdjustsOncePerRepeat() {
+        // Both legs repeat while held: the special key acts, every keycode leg is a twin.
+        var legs = BrightnessKeyLegPairing()
+        var adjustments = 0
+        var time: TimeInterval = 100
+        for _ in 0..<10 {
+            legs.noteSpecialKeyDown(at: time)
+            adjustments += 1
+            if !legs.keycodeIsTwin(at: time + 0.005) { adjustments += 1 }
+            time += 0.033
+        }
+        XCTAssertEqual(adjustments, 10)
+    }
+
     private func disposition(
         _ key: MediaKeyKind, modifiers: MediaKeyModifiers = [], enabled: Bool = true,
         source: OSDControlSource = .builtin, volume: Bool = true,

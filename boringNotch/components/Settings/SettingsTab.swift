@@ -10,6 +10,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notch
     case appearance
     case media
+    case visualizer
     case calendar
     case calendarLayout
     case dailyPlanning
@@ -18,6 +19,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case wellness
     case codex
     case shelf
+    case dock
     case todos
     case weather
     case stats
@@ -46,6 +48,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: "Notch"
         case .appearance: "Appearance"
         case .media: "Media"
+        case .visualizer: "Visualizer"
         case .calendar: "Calendar"
         case .calendarLayout: "Calendar Layout"
         case .dailyPlanning: "Planning & Review"
@@ -54,6 +57,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .wellness: "Wellness"
         case .codex: "Codex"
         case .shelf: "Shelf"
+        case .dock: "Dock"
         case .todos: "Todos"
         case .weather: "Weather"
         case .stats: "System Stats"
@@ -77,6 +81,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: .custom("notch")
         case .appearance: .system("paintbrush")
         case .media: .system("play.rectangle")
+        case .visualizer: .system("waveform")
         case .calendar: .system("calendar")
         case .calendarLayout: .system("arrow.left.and.right")
         case .dailyPlanning: .system("sun.horizon")
@@ -85,6 +90,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .wellness: .system("eye")
         case .codex: .system("terminal.fill")
         case .shelf: .system("tray.and.arrow.down")
+        case .dock: .system("bookmark.fill")
         case .todos: .system("checklist")
         case .weather: .system("cloud.sun.fill")
         case .stats: .system("cpu")
@@ -111,6 +117,7 @@ extension SettingsTab {
         case .notch: NotchSettingsView.SearchKey.entries
         case .appearance: AppearanceSettingsView.SearchKey.entries
         case .media: MediaSettingsView.SearchKey.entries
+        case .visualizer: VisualizerSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
         case .dailyPlanning: DailyPlanningSettingsView.SearchKey.entries
@@ -119,6 +126,7 @@ extension SettingsTab {
         case .wellness: WellnessSettings.SearchKey.entries
         case .codex: CodexActivitySettingsView.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
+        case .dock: DockSettingsView.SearchKey.entries
         case .todos: TodoSettings.SearchKey.entries
         case .weather: WeatherSettings.SearchKey.entries
         case .stats: SystemStatsSettingsView.SearchKey.entries

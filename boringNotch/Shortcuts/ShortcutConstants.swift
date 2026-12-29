@@ -14,6 +14,8 @@ extension KeyboardShortcuts.Name {
     static let toggleNotchOpen = Self("toggleNotchOpen", initial: .init(.i, modifiers: [.command, .shift]))
     // No default: ⌘⇧T (the PR's choice) is "reopen closed tab" in every browser.
     static let openTodos = Self("openTodos")
+    // No default: a global ⌃⌘V hotkey (the PR's choice) would be taken even with clipboard history off.
+    static let openClipboardHistory = Self("openClipboardHistory")
     static let toggleMicrophone = Self("toggleMicrophone", initial: .init(.f5, modifiers: [.function]))
 
     // Tab shortcuts are only registered while the notch is open (see TabShortcutController).

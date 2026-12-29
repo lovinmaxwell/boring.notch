@@ -22,9 +22,12 @@ struct MediaSettingsView: View {
     @Default(.sliderColor) var sliderColor
 
     @Default(.pearAPIPort) private var pearAPIPort
+    @Default(.enableMultipleMediaSources) private var enableMultipleMediaSources
+    @Default(.mediaSourcePriority) private var mediaSourcePriority
     @State private var pearPortText = ""
 
     @Default(.enableLyrics) var enableLyrics
+    @Default(.browserTabSwitching) private var browserTabSwitching
     @ObservedObject private var musicManager = MusicManager.shared
     @Default(.skipInterval) private var skipInterval
     @State private var isCustomSkipInterval = !MediaSettingsView.presetSkipIntervals.contains(Defaults[.skipInterval])
@@ -46,24 +49,30 @@ struct MediaSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Music Source", selection: mediaControllerSelection) {
-                    ForEach(MediaControllerType.allCases) { controller in
-                        Text(controller.localizedResource)
-                            .tag(controller)
-                            .disabled(
-                                controller == .nowPlaying
-                                    && !musicManager.nowPlayingAvailability.isSelectable
-                            )
+                Toggle("Use multiple media sources", isOn: $enableMultipleMediaSources.animation())
+                    .settingsSearchAnchor(SearchKey.multipleSources)
+                if enableMultipleMediaSources {
+                    MediaSourcePriorityView()
+                } else {
+                    Picker("Music Source", selection: mediaControllerSelection) {
+                        ForEach(MediaControllerType.allCases) { controller in
+                            Text(controller.localizedResource)
+                                .tag(controller)
+                                .disabled(
+                                    controller == .nowPlaying
+                                        && !musicManager.nowPlayingAvailability.isSelectable
+                                )
+                        }
                     }
+                    .settingsSearchAnchor(SearchKey.musicSource)
                 }
-                .settingsSearchAnchor(SearchKey.musicSource)
             } header: {
                 Text("Media Source")
             } footer: {
                 mediaSourceFooter
             }
 
-            if musicManager.preferredMediaController == .youtubeMusic {
+            if usesYouTubeMusic {
                 Section {
                     TextField("API server port", text: $pearPortText)
                         .onSubmit { applyPearPort() }
@@ -233,14 +242,55 @@ struct MediaSettingsView: View {
                     }
                 }
                 .settingsSearchAnchor(SearchKey.lyrics)
+                Defaults.Toggle(key: .showLiveLyrics) {
+                    HStack {
+                        Text("Show flowing lyrics below artist name")
+                        customBadge(text: "Beta")
+                    }
+                }
+                .settingsSearchAnchor(SearchKey.liveLyrics)
                 Defaults.Toggle(key: .showRemainingTime) {
                     Text("Show remaining time instead of duration")
                 }
                 .settingsSearchAnchor(SearchKey.remainingTime)
+                Defaults.Toggle(key: .browserTabSwitching) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Switch between browser tabs playing audio")
+                        Text("Reads the browser's tab bar through Accessibility to list tabs playing sound (Firefox shows which ones), and opens the matching tab when you click the artwork.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .onChange(of: browserTabSwitching) { _, enabled in
+                    guard enabled else { return }
+                    Task { _ = await XPCHelperClient.shared.ensureAccessibilityAuthorization(promptIfNeeded: true) }
+                }
+                .settingsSearchAnchor(SearchKey.browserTabs)
             } header: {
                 Text("Media controls")
             }  footer: {
                 Text("Customize which controls appear in the music player. Volume expands when active. The Share control sends the song's title, artist, and album to Apple's iTunes Search API and to Odesli (song.link) to generate a shareable link.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Defaults.Toggle(key: .enableParallaxTilt) {
+                    Text("3D parallax tilt on album art hover")
+                }
+                .settingsSearchAnchor(SearchKey.parallaxTilt)
+                Defaults.Toggle(key: .enableFlipAnimation) {
+                    Text("Flip album art on track change")
+                }
+                .settingsSearchAnchor(SearchKey.flipAnimation)
+                Defaults.Toggle(key: .enableWavySlider) {
+                    Text("Animated wavy progress bar")
+                }
+                .settingsSearchAnchor(SearchKey.wavySlider)
+            } header: {
+                Text("Media effects")
+            } footer: {
+                Text("Opt-in visual effects for the music player.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -287,12 +337,21 @@ struct MediaSettingsView: View {
             } header: {
                 Text("Player appearance")
             }
+
+            LastFMSettingsSection()
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Media")
         .task {
             musicManager.ensureNowPlayingAvailabilityChecked()
         }
+    }
+
+    private var usesYouTubeMusic: Bool {
+        if enableMultipleMediaSources {
+            return mediaSourcePriority.enabledTypesInPriority.contains(.youtubeMusic)
+        }
+        return musicManager.preferredMediaController == .youtubeMusic
     }
 
     private var validPearPort: Int? {
@@ -319,7 +378,26 @@ struct MediaSettingsView: View {
     private var mediaSourceFooter: some View {
         let availability = musicManager.nowPlayingAvailability
 
-        if availability == .checking {
+        if enableMultipleMediaSources {
+            VStack(alignment: .leading, spacing: 6) {
+                footerText(
+                    "The notch shows whichever enabled source is playing, preferring the one higher in the list. 'Now Playing' works with all media apps and stays last."
+                )
+                if mediaSourcePriority.enabledTypesInPriority.contains(.nowPlaying) {
+                    if availability == .checking {
+                        footerText("Checking Now Playing availability...")
+                    } else if let message = availability.settingsMessage {
+                        footerText(message)
+                        if availability.offersManualRetry {
+                            Button("Check Again") {
+                                musicManager.refreshNowPlayingAvailability()
+                            }
+                            .font(.caption)
+                        }
+                    }
+                }
+            }
+        } else if availability == .checking {
             footerText("Checking Now Playing availability...")
         } else if let message = availability.settingsMessage {
             VStack(alignment: .leading, spacing: 6) {
@@ -397,25 +475,34 @@ struct MediaSettingsView: View {
 extension MediaSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case musicSource
+        case multipleSources
         case musicLiveActivity
         case sneakPeek
         case sneakPeekStyle
         case inactivityTimeout
         case fullScreenBehavior
         case lyrics
+        case liveLyrics
         case remainingTime
+        case browserTabs
         case coloredSpectrogram
         case realtimeWaveform
         case playerTinting
         case albumArtBlur
         case sourceAppIcon
         case sliderColor
+        case parallaxTilt
+        case flipAnimation
+        case wavySlider
+        case lastFMScrobbling
 
         static let tab = SettingsTab.media
 
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .musicSource: .init("Music Source", section: "Media Source")
+            case .multipleSources:
+                .init("Use multiple media sources", section: "Media Source", keywords: ["Priority"])
             case .musicLiveActivity:
                 .init("Show music live activity", section: "Media playback live activity")
             case .sneakPeek:
@@ -425,13 +512,22 @@ extension MediaSettingsView {
                 .init("Media inactivity timeout", section: "Media playback live activity")
             case .fullScreenBehavior: .init("Full screen behavior", section: "Media playback live activity")
             case .lyrics: .init("Show lyrics below artist name", section: "Media controls")
+            case .liveLyrics:
+                .init("Show flowing lyrics below artist name", section: "Media controls", keywords: ["Karaoke"])
             case .remainingTime: .init("Show remaining time instead of duration", section: "Media controls")
+            case .browserTabs:
+                .init("Switch between browser tabs playing audio", section: "Media controls", keywords: ["Firefox", "YouTube", "Tabs"])
             case .coloredSpectrogram: .init("Colored spectrogram", section: "Player appearance")
             case .realtimeWaveform: .init("Real-time audio waveform", section: "Player appearance")
             case .playerTinting: .init("Player tinting", section: "Player appearance")
             case .albumArtBlur: .init("Enable blur effect behind album art", section: "Player appearance")
             case .sourceAppIcon: .init("Show source app icon on album art", section: "Player appearance")
             case .sliderColor: .init("Slider color", section: "Player appearance")
+            case .parallaxTilt: .init("3D parallax tilt on album art hover", section: "Media effects")
+            case .flipAnimation: .init("Flip album art on track change", section: "Media effects")
+            case .wavySlider: .init("Animated wavy progress bar", section: "Media effects")
+            case .lastFMScrobbling:
+                .init("Scrobble to last.fm", section: "last.fm Scrobbling", keywords: ["Last.fm", "Scrobbling"])
             }
         }
     }

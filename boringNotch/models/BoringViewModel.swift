@@ -32,6 +32,8 @@ final class BoringViewModel: NSObject, ObservableObject {
     @Published var shelfOpenedByDrag: Bool = false
     @Published var isHoveringCalendar: Bool = false
     @Published var isHoveringTodos: Bool = false
+    /// Scrolling untimed lyrics must not count as a swipe on the notch.
+    @Published var isHoveringLyrics: Bool = false
     /// Keeps the open notch alive while a popover is showing.
     @Published var isPopoverActive: Bool = false
     @Published private(set) var isScrollGestureActive: Bool = false
@@ -50,11 +52,14 @@ final class BoringViewModel: NSObject, ObservableObject {
 
     let camera: CameraModel
 
+    private var clickOutsideMonitor: Any?
+
     deinit {
         destroy()
     }
 
     func destroy() {
+        removeClickOutsideMonitor()
         cancellables.forEach { $0.cancel() }
         cancellables.removeAll()
     }
@@ -80,6 +85,28 @@ final class BoringViewModel: NSObject, ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.screenMetrics = nil }
             .store(in: &cancellables)
+    }
+
+    /// Closes the open notch when the user clicks anywhere outside it (opt-in).
+    /// A global monitor only sees clicks delivered to other apps, so clicks in the
+    /// notch or the Settings window never reach it.
+    private func installClickOutsideMonitor() {
+        guard clickOutsideMonitor == nil, Defaults[.closeNotchOnClickOutside] else { return }
+        clickOutsideMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown]
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.notchState == .open, !self.isMouseHovering() else { return }
+                self.close()
+            }
+        }
+    }
+
+    private func removeClickOutsideMonitor() {
+        if let monitor = clickOutsideMonitor {
+            NSEvent.removeMonitor(monitor)
+            clickOutsideMonitor = nil
+        }
     }
 
     private func setupDetectorObserver() {
@@ -310,6 +337,7 @@ final class BoringViewModel: NSObject, ObservableObject {
 
         // Force music information update when notch is opened
         MusicManager.shared.forceUpdate()
+        installClickOutsideMonitor()
 
         return true
     }
@@ -319,6 +347,7 @@ final class BoringViewModel: NSObject, ObservableObject {
         if SharingStateManager.shared.preventNotchClose {
             return
         }
+        removeClickOutsideMonitor()
         // The camera is on-demand: the notch closing always ends capture.
         // Intent clears too, so no recovery path can reopen it while closed.
         camera.stopSession()
