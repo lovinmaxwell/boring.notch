@@ -37,6 +37,8 @@ var openNotchSize: CGSize {
 
 /// The Agents workspace shows two sessions side by side with their requests and replies.
 let agentsOpenNotchHeight: CGFloat = 300
+/// The Terminal workspace needs room for a usable number of rows and columns.
+let terminalOpenNotchSize: CGSize = .init(width: 680, height: 330)
 
 /// The Apple Intelligence PDF summary (PR 1145) replaces the shelf and needs more height.
 let pdfSummaryOpenNotchHeight: CGFloat = 340
@@ -70,6 +72,8 @@ func notchOpenSize(for view: NotchViews) -> CGSize {
         return .init(width: max(openNotchSize.width, 640), height: max(openNotchSize.height, agentsOpenNotchHeight))
     case .shelf where AppleIntelligencePDFSummaryState.shared.isPresented:
         return .init(width: openNotchSize.width, height: max(openNotchSize.height, pdfSummaryOpenNotchHeight))
+    case .terminal:
+        return .init(width: max(openNotchSize.width, terminalOpenNotchSize.width), height: max(openNotchSize.height, terminalOpenNotchSize.height))
     default:
         return openNotchSize
     }

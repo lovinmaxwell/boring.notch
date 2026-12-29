@@ -53,6 +53,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case widgets
     /// Coding agent sessions, permission requests and usage.
     case agents
+    /// A shell run by the helper.
+    case terminal
+    /// Favourite Shortcuts to run.
+    case shortcuts
     case dailyPlanning
 
     var id: String { self.rawValue }
@@ -108,6 +112,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .widgets
         case "agents":
             self = .agents
+        case "terminal":
+            self = .terminal
+        case "shortcuts":
+            self = .shortcuts
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -159,6 +167,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Widgets"
         case .agents:
             "Agents"
+        case .terminal:
+            "Terminal"
+        case .shortcuts:
+            "Shortcuts"
         case .dailyPlanning:
             "Planning"
         }
@@ -208,6 +220,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "square.grid.2x2.fill"
         case .agents:
             "terminal.fill"
+        case .terminal:
+            "apple.terminal.fill"
+        case .shortcuts:
+            "bolt.circle.fill"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -260,6 +276,10 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.showWidgetsTab]
         case .agents:
             return Defaults[.agentsEnabled]
+        case .terminal:
+            return Defaults[.showTerminalTab]
+        case .shortcuts:
+            return Defaults[.showShortcutsTab]
         case .dailyPlanning:
             return false
         }
