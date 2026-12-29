@@ -93,8 +93,13 @@ final class MenuBarCollisionDetector: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                // A display without a notch may have come or gone.
-                self?.updateMonitoringState()
+                // With the idle notch option on, a display without a notch may have come or
+                // gone, which decides whether to poll at all.
+                if Defaults[.shrinkIdleNotchOverMenuBar] {
+                    self?.updateMonitoringState()
+                } else {
+                    self?.refreshCollisions()
+                }
             }
         }
         workspaceObservers.append(screenObserver)
