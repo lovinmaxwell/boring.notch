@@ -585,7 +585,12 @@ final class BoringViewCoordinator: ObservableObject {
     /// The selected tab, built-in or extension. Assigning an extension tab
     /// that is not installed for the current presentation is ignored.
     var tabSelection: NotchTabSelection {
-        get { selectedExtensionTabID.map(NotchTabSelection.extensionTab) ?? .builtIn(currentView) }
+        get {
+            if let id = selectedExtensionTabID { return .extensionTab(id) }
+            // The compact workspace shows the player for every built-in tab but the shelf.
+            if extensionTabPresentation == .compact, currentView != .shelf { return .builtIn(.music) }
+            return .builtIn(currentView)
+        }
         set {
             switch newValue {
             case .builtIn(let view):
