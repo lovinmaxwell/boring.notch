@@ -66,6 +66,9 @@ final class ColourReaderController: ObservableObject {
     @Published private(set) var timeline = ColourScanTimeline.standard
 
     private var session: Session?
+    /// Closes every open notch; set at launch by the app delegate, which owns the notches.
+    /// (`NSApp.delegate` is SwiftUI's adaptor, not `AppDelegate`, so it can't be looked up.)
+    private var closeOpenNotches: @MainActor () -> Void = {}
     private let log = Logger(subsystem: "dev.lovinmaxwell.notchyard", category: "ColourReader")
 
     private init() {}
@@ -76,7 +79,9 @@ final class ColourReaderController: ObservableObject {
     // MARK: - Launch
 
     /// Registers the shortcut and puts the brightness back if the app quit mid-session.
-    func installAtLaunch() {
+    /// `closeOpenNotches` closes the notches when a session starts.
+    func installAtLaunch(closeOpenNotches: @escaping @MainActor () -> Void) {
+        self.closeOpenNotches = closeOpenNotches
         KeyboardShortcuts.onKeyDown(for: .openColourReader) {
             Task { @MainActor in
                 let controller = ColourReaderController.shared
@@ -119,12 +124,9 @@ final class ColourReaderController: ObservableObject {
         sessionEntries = []
         isCalibrated = ColourReaderCalibration.saved != nil
 
-        // An open notch would cover the light right where the object is held.
-        if let delegate = NSApp.delegate as? AppDelegate {
-            for model in Array(delegate.viewModels.values) + [delegate.vm] where model.notchState == .open {
-                model.close()
-            }
-        }
+        // An open notch would block the light right where the object is held, and it would
+        // still be open when the reader closes.
+        closeOpenNotches()
 
         let window = ColourReaderWindow(screen: screen, controller: self)
         let session = Session(

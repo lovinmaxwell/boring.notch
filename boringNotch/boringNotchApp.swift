@@ -500,7 +500,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Shows clipboard history in the strip along the bottom of the screen.
         ClipboardShelfController.shared.installShortcut()
-        ColourReaderController.shared.installAtLaunch()
+        ColourReaderController.shared.installAtLaunch { [weak self] in
+            guard let self else { return }
+            for model in Array(self.viewModels.values) + [self.vm] where model.notchState == .open {
+                model.close()
+            }
+        }
 
         // Sync notch height with real value on app launch if mode is matchRealNotchSize
         syncNotchHeightIfNeeded()
