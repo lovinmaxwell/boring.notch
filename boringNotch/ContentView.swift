@@ -109,6 +109,7 @@ struct ContentView: View {
     @Default(.musicLiveActivityMargin) private var musicLiveActivityMarginSetting
     private var musicMargin: MusicLiveActivityMargin { .init(musicLiveActivityMarginSetting) }
     @Default(.showClockWithoutNotch) var showClockWithoutNotch
+    @Default(.fullHeightIdleNotch) var fullHeightIdleNotch
     @Default(.albumArtDisplayMode) var albumArtDisplayMode
     @Default(.showMuteIndicator) var showMuteIndicator
     @ObservedObject var pomodoro = PomodoroManager.shared
@@ -1091,7 +1092,11 @@ struct ContentView: View {
                                NotchClockView()
                                    .frame(width: vm.closedNotchSize.width - 20, height: displayClosedNotchHeight)
                            } else {
-                               Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: 11) // idle notch height is halved on non notch display
+                               Rectangle().fill(.clear).frame(
+                                   width: vm.closedNotchSize.width - 20,
+                                   height: idleNonNotchHeight(
+                                       closedHeight: displayClosedNotchHeight,
+                                       usesFullHeight: fullHeightIdleNotch))
                            }
                        } else {
                            Rectangle().fill(.clear).frame(width: emptyNotchWidth, height: displayClosedNotchHeight)
