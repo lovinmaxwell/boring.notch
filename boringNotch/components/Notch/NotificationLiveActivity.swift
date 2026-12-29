@@ -41,7 +41,7 @@ struct NotificationLiveActivity: View {
             height: vm.effectiveClosedNotchHeight,
             maximumWidth: windowSize.width - 2 * cornerRadiusInsets.closed.bottom
         ) {
-            NotificationSourceIcon(bundleID: notification.bundleID, size: itemSize)
+            NotificationLeadingIcon(notification: notification, size: itemSize)
         } trailing: {
             NotificationActivityIndicator(itemSize: itemSize)
         }
@@ -85,6 +85,14 @@ struct NotificationExpandedView: View {
     let notification: SystemNotification
 
     var body: some View {
+        if let content = MessageCardContent.card(for: notification) {
+            MessageCardView(notification: notification, content: content)
+        } else {
+            standardCard
+        }
+    }
+
+    private var standardCard: some View {
         ZStack(alignment: .topTrailing) {
             Button(action: openSourceApp) {
                 HStack(alignment: .center, spacing: 12) {
