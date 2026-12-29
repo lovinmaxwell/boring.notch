@@ -86,6 +86,8 @@ final class MusicManager: ObservableObject {
     @Published private(set) var preferredMediaController: MediaControllerType
     @Published private(set) var nowPlayingAvailability: NowPlayingAvailability = .unchecked
     @Published private(set) var effectiveMediaController: MediaControllerType?
+    /// Media sources playing at the same time (several sources on), in priority order.
+    @Published private(set) var playingSourceTypes: [MediaControllerType] = []
     @Published private(set) var nowPlayingNotice: NowPlayingFallbackNotice?
 
     // Active controller
@@ -473,6 +475,13 @@ final class MusicManager: ObservableObject {
                     self.effectiveMediaController = type
                 }
                 .store(in: &controllerCancellables)
+            composite.$playingTypes
+                .removeDuplicates()
+                .sink { [weak self, weak composite] types in
+                    guard let self, let composite, self.activeController === composite else { return }
+                    self.playingSourceTypes = types
+                }
+                .store(in: &controllerCancellables)
         }
         activeSourceTypes = types
     }
@@ -662,6 +671,7 @@ final class MusicManager: ObservableObject {
         }
         controllerCancellables.removeAll()
         activeSourceTypes = nil
+        playingSourceTypes = []
 
         flipWorkItem?.cancel()
         trackCommandTask?.cancel()
@@ -1248,6 +1258,14 @@ final class MusicManager: ObservableObject {
         } else {
             NotchUIEventBus.events.send(.expandingView(type: .music))
         }
+    }
+
+    /// Follows the next of the media sources that play at the same time.
+    func followNextPlayingSource() {
+        guard let composite = activeController as? PriorityMediaController,
+              let next = Self.nextPlayingSource(after: effectiveMediaController, in: playingSourceTypes)
+        else { return }
+        composite.followedType = next
     }
 
     // MARK: - Public Methods for controlling playback

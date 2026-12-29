@@ -35,6 +35,9 @@ var openNotchSize: CGSize {
     )
 }
 
+/// The Terminal workspace needs room for a usable number of rows and columns.
+let terminalOpenNotchSize: CGSize = .init(width: 680, height: 330)
+
 /// Codex conversation details (PR 1724) replace the player and need more height.
 let codexOpenNotchSize: CGSize = .init(width: 640, height: 320)
 
@@ -70,6 +73,8 @@ func notchOpenSize(for view: NotchViews) -> CGSize {
         return .init(width: openNotchSize.width, height: max(openNotchSize.height, codexOpenNotchSize.height))
     case .shelf where AppleIntelligencePDFSummaryState.shared.isPresented:
         return .init(width: openNotchSize.width, height: max(openNotchSize.height, pdfSummaryOpenNotchHeight))
+    case .terminal:
+        return .init(width: max(openNotchSize.width, terminalOpenNotchSize.width), height: max(openNotchSize.height, terminalOpenNotchSize.height))
     default:
         return openNotchSize
     }
