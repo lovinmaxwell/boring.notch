@@ -166,6 +166,33 @@ func idleNonNotchHeight(closedHeight: CGFloat, usesFullHeight: Bool) -> CGFloat 
     usesFullHeight ? closedHeight : 11
 }
 
+/// What is left of an idle notch that steps aside for menu bar items: a strip along the top
+/// edge of the screen, above where the items are clicked, that still takes the pointer.
+let yieldedIdleNotchHeight: CGFloat = 4
+
+/// The sneak peek style for one display. The standard style draws under the closed notch, which
+/// on a display without a notch is below its menu bar, over whatever window is there.
+func effectiveSneakPeekStyle(_ chosen: SneakPeekStyle, hasNotch: Bool, keptInMenuBar: Bool) -> SneakPeekStyle {
+    !hasNotch && keptInMenuBar ? .inline : chosen
+}
+
+/// Volume, brightness and the other indicators have the same two places as the music peek.
+func effectiveInlineOSD(_ chosen: Bool, hasNotch: Bool, keptInMenuBar: Bool) -> Bool {
+    chosen || (!hasNotch && keptInMenuBar)
+}
+
+/// The styles the connected displays call for, for what is announced to all of them at once.
+@MainActor func connectedSneakPeekStyles() -> Set<SneakPeekStyle> {
+    let styles = Set(NSScreen.screens.map { screen in
+        effectiveSneakPeekStyle(
+            Defaults[.sneakPeekStyles],
+            hasNotch: screen.safeAreaInsets.top > 0,
+            keptInMenuBar: Defaults[.sneakPeekInMenuBarWithoutNotch])
+    })
+    // With no screen attached for the moment, announce the chosen style as usual.
+    return styles.isEmpty ? [Defaults[.sneakPeekStyles]] : styles
+}
+
 @MainActor func getRealNotchHeight() -> CGFloat {
     for screen in NSScreen.screens {
         if let height = physicalNotchHeight(of: screen) {

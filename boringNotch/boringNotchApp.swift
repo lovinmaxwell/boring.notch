@@ -382,10 +382,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         KeyboardShortcuts.onKeyDown(for: .toggleSneakPeek) { [weak self] in
             guard let self = self else { return }
-            if Defaults[.sneakPeekStyles] == .inline {
+            let styles = connectedSneakPeekStyles()
+            if styles.contains(.inline) {
                 let newStatus = !self.coordinator.expandingView.show
                 self.coordinator.toggleExpandingView(status: newStatus, type: .music)
-            } else {
+            }
+            if styles.contains(.standard) {
                 self.coordinator.toggleSneakPeek(
                     status: !self.coordinator.isAnySneakPeekShowing,
                     type: .music,
@@ -397,7 +399,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Registered once at launch: KeyboardShortcuts appends handlers, so registering
         // inside the key-down handler would stack a new toggle on every keypress.
         KeyboardShortcuts.onKeyUp(for: .toggleSneakPeek) { [weak self] in
-            guard let self = self, Defaults[.sneakPeekStyles] == .inline else { return }
+            guard let self = self, connectedSneakPeekStyles() == [.inline] else { return }
             self.coordinator.toggleSneakPeek(
                 status: !self.coordinator.isAnySneakPeekShowing,
                 type: .music
@@ -500,6 +502,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Shows clipboard history in the strip along the bottom of the screen.
         ClipboardShelfController.shared.installShortcut()
+        AgentsManager.shared.showWorkspace = { [weak self] in
+            self?.showAgentsWorkspace()
+        }
         ColourReaderController.shared.installAtLaunch { [weak self] in
             guard let self else { return }
             for model in Array(self.viewModels.values) + [self.vm] where model.notchState == .open {

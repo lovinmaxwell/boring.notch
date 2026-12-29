@@ -1257,9 +1257,11 @@ final class MusicManager: ObservableObject {
 
     private func updateSneakPeek() {
         guard isPlaying && Defaults[.enableSneakPeek] else { return }
-        if Defaults[.sneakPeekStyles] == .standard {
+        let styles = connectedSneakPeekStyles()
+        if styles.contains(.standard) {
             NotchUIEventBus.events.send(.sneakPeek(type: .music, value: 0, duration: Defaults[.sneakPeekDuration]))
-        } else {
+        }
+        if styles.contains(.inline) {
             NotchUIEventBus.events.send(.expandingView(type: .music))
         }
     }

@@ -626,6 +626,7 @@ extension Defaults.Keys {
     )
     static let nonNotchHeight = Key<CGFloat>("nonNotchHeight", default: 32)
     static let fullHeightIdleNotch = Key<Bool>("fullHeightIdleNotch", default: false)
+    static let shrinkIdleNotchOverMenuBar = Key<Bool>("shrinkIdleNotchOverMenuBar", default: false)
     static let notchHeight = Key<CGFloat>("notchHeight", default: 32)
     static let nonNotchWidth = Key<CGFloat>("nonNotchWidth", default: 185)
     static let openNotchWidth = Key<CGFloat>("openNotchWidth", default: 640)
@@ -719,6 +720,7 @@ extension Defaults.Keys {
     static let notchVisualizerLyricAlbumColor = Key<Bool>("notchVisualizerLyricAlbumColor", default: false)
     static let enableSneakPeek = Key<Bool>("enableSneakPeek", default: false)
     static let sneakPeekStyles = Key<SneakPeekStyle>("sneakPeekStyles", default: .standard)
+    static let sneakPeekInMenuBarWithoutNotch = Key<Bool>("sneakPeekInMenuBarWithoutNotch", default: false)
     static let waitInterval = Key<Double>("waitInterval", default: 3)
     static let musicLiveActivityMargin = Key<CGFloat>("musicLiveActivityMargin", default: 22)
     /// How long the song-change sneak peek stays visible, in seconds.

@@ -26,7 +26,7 @@ struct AgentsLiveActivity: View {
 
     var body: some View {
         Button {
-            (NSApp.delegate as? AppDelegate)?.showAgentsWorkspace()
+            manager.showWorkspace()
         } label: {
             NotchActivityHost(
                 contentID: "agents",
