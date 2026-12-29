@@ -71,11 +71,12 @@ final class FileConversionCenter: ObservableObject {
 
     // MARK: Running
 
-    func convert(_ urls: [URL], to target: FileConversionTarget) {
+    func convert(_ urls: [URL], to target: FileConversionTarget, mp3Bitrate: MP3Bitrate = .standard) {
         guard !urls.isEmpty else { return }
+        let format = target == .mp3 ? "MP3 \(mp3Bitrate.displayName)" : target.displayName
         let title = urls.count == 1
-            ? "\(urls[0].lastPathComponent) → \(target.displayName)"
-            : String(localized: "\(urls.count) files → \(target.displayName)")
+            ? "\(urls[0].lastPathComponent) → \(format)"
+            : String(localized: "\(urls.count) files → \(format)")
         let job = Job(title: title, target: target)
         jobs.append(job)
         updateActivity()
@@ -83,7 +84,7 @@ final class FileConversionCenter: ObservableObject {
         let id = job.id
         tasks[id] = Task { [weak self] in
             do {
-                let outputs = try await Self.run(urls, to: target) { value in
+                let outputs = try await Self.run(urls, to: target, mp3Bitrate: mp3Bitrate) { value in
                     Task { @MainActor in self?.setProgress(value, for: id) }
                 }
                 self?.finish(id, outputs: outputs)
@@ -159,6 +160,7 @@ final class FileConversionCenter: ObservableObject {
     nonisolated static func run(
         _ urls: [URL],
         to target: FileConversionTarget,
+        mp3Bitrate: MP3Bitrate = .standard,
         progress: @escaping FileConversionProgress
     ) async throws -> [URL] {
         let accessed = urls.filter { $0.startAccessingSecurityScopedResource() }
@@ -181,7 +183,7 @@ final class FileConversionCenter: ObservableObject {
             try Task.checkCancellation()
             let base = Double(index) / Double(urls.count)
             let share = 1 / Double(urls.count)
-            let output = try await convertOne(url, to: target) { value in
+            let output = try await convertOne(url, to: target, mp3Bitrate: mp3Bitrate) { value in
                 progress(base + value * share)
             }
             outputs.append(output)
@@ -192,6 +194,7 @@ final class FileConversionCenter: ObservableObject {
     nonisolated private static func convertOne(
         _ source: URL,
         to target: FileConversionTarget,
+        mp3Bitrate: MP3Bitrate,
         progress: @escaping FileConversionProgress
     ) async throws -> URL {
         guard let type = contentType(of: source), let kind = FileConversionSourceKind(type: type) else {
@@ -207,6 +210,8 @@ final class FileConversionCenter: ObservableObject {
                 try await FileConverter.export(source, to: target, output: output, progress: progress)
             case (_, .wav), (_, .aiff):
                 try await FileConverter.writePCM(source, to: target, output: output, progress: progress)
+            case (_, .mp3):
+                try await MP3Encoder.encode(source, output: output, bitrate: mp3Bitrate, progress: progress)
             case (.video, .gif):
                 try await FileConverter.writeGIF(source, output: output, progress: progress)
             case (.image, .pdf):

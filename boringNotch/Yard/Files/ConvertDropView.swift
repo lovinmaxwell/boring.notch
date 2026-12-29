@@ -65,6 +65,25 @@ final class FileConversionMenu: NSObject {
             let item = NSMenuItem(title: Self.menuTitle(for: target), action: #selector(choose(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = target.rawValue
+            if target == .mp3 {
+                item.action = nil
+                item.submenu = makeBitrateMenu()
+            }
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    private func makeBitrateMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for bitrate in MP3Bitrate.allCases {
+            let title = bitrate == .standard
+                ? String(localized: "\(bitrate.displayName) (standard)")
+                : bitrate.displayName
+            let item = NSMenuItem(title: title, action: #selector(chooseMP3(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = bitrate.rawValue
             menu.addItem(item)
         }
         return menu
@@ -73,9 +92,14 @@ final class FileConversionMenu: NSObject {
     static func menuTitle(for target: FileConversionTarget) -> String {
         switch target {
         case .gif: String(localized: "GIF (animated)")
-        case .m4a, .wav, .aiff: String(localized: "\(target.displayName) (sound only)")
+        case .m4a, .wav, .aiff, .mp3: String(localized: "\(target.displayName) (sound only)")
         default: target.displayName
         }
+    }
+
+    @objc private func chooseMP3(_ sender: NSMenuItem) {
+        guard let bitrate = MP3Bitrate(rawValue: sender.tag) else { return }
+        FileConversionCenter.shared.convert(urls, to: .mp3, mp3Bitrate: bitrate)
     }
 
     @objc private func choose(_ sender: NSMenuItem) {
