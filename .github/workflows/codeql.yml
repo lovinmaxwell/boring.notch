@@ -73,6 +73,11 @@ jobs:
           -clonedSourcePackagesDirPath "$RUNNER_TEMP/boringNotch-source-packages" \
           -onlyUsePackageVersionsFromResolvedFile
 
+    # The app compiles a .metal shader, and some runner images ship without the toolchain.
+    - name: Install Metal toolchain
+      if: matrix.language == 'swift'
+      run: xcodebuild -downloadComponent MetalToolchain
+
     # Add any setup steps before running the `github/codeql-action/init` action.
     # This includes steps like installing compilers or runtimes (`actions/setup-node`
     # or others). This is typically only required for manual builds.
