@@ -93,6 +93,9 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
     func activateBrowserTab(_ bundleIdentifier: String, matching title: String, raise: Bool, with reply: @escaping (Bool) -> Void)
     func listAudioTabs(_ bundleIdentifier: String, with reply: @escaping (Data) -> Void)
     func toggleBrowserTabPlayback(_ bundleIdentifier: String, matching title: String, with reply: @escaping (Int) -> Void)
+    // External display brightness over DDC/CI.
+    func externalDisplayBrightness(_ displayID: UInt32, with reply: @escaping (NSNumber?) -> Void)
+    func setExternalDisplayBrightness(_ value: Float, displayID: UInt32, with reply: @escaping (Bool) -> Void)
 }
 
 @objc protocol BoringNotchXPCHelperDelegate {

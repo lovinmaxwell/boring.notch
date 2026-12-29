@@ -899,9 +899,22 @@ extension Defaults.Keys {
     static let pinnedAppleNoteIDs = Key<[String]>("pinnedAppleNoteIDs", default: [])
     static let appleNoteColorOverrides = Key<[String: Int]>("appleNoteColorOverrides", default: [:])
     
+    // MARK: External displays (DDC/CI brightness through the XPC helper)
+    static let showDisplayTab = Key<Bool>("showDisplayTab", default: false)
+    static let showHomeBrightnessSlider = Key<Bool>("showHomeBrightnessSlider", default: false)
+
+    // MARK: Spotify playlists (added by link)
+    static let showPlaylistButton = Key<Bool>("showPlaylistButton", default: false)
+    static let homeShowsPlaylists = Key<Bool>("homeShowsPlaylists", default: false)
+    static let spotifyAdded = Key<[SpotifyPlaylist]>("spotifyAdded", default: [])
+
     // MARK: Calendar
     static let showMonthOnHome = Key<Bool>("showMonthOnHome", default: false)
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)
+    // Google sign-in (the sign-in itself is in the Keychain)
+    static let googleClientID = Key<String>("googleClientID", default: "")
+    static let googleAccountEmail = Key<String?>("googleAccountEmail", default: nil)
+    static let googleCalendars = Key<[SavedGoogleCalendar]>("googleCalendars", default: [])
     static let hideAllDayEvents = Key<Bool>("hideAllDayEvents", default: false)
     static let showFullEventTitles = Key<Bool>("showFullEventTitles", default: false)
     static let autoScrollToNextEvent = Key<Bool>("autoScrollToNextEvent", default: true)

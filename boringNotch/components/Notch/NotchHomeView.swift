@@ -165,6 +165,8 @@ struct MusicControlsView: View {
     @Default(.showRemainingTime) private var showRemainingTime
     @Default(.showLiveLyrics) private var showLiveLyrics
     @Default(.browserTabSwitching) private var browserTabSwitching
+    @Default(.showPlaylistButton) private var showPlaylistButton
+    @Default(.homeShowsPlaylists) private var homeShowsPlaylists
 
     var body: some View {
         VStack(alignment: .leading, spacing: showsLyricsStrip ? 2 : nil) {
@@ -228,7 +230,15 @@ struct MusicControlsView: View {
         GeometryReader { geo in
             // The lyrics strip is taller than a text line, so the rest moves closer together.
             VStack(alignment: .leading, spacing: showsLyricsStrip ? 2 : 4) {
-                songInfo(width: geo.size.width)
+                HStack(alignment: .top, spacing: 4) {
+                    songInfo(width: geo.size.width - (hasPlaylistButton ? 34 : 0))
+                    if hasPlaylistButton {
+                        HoverButton(icon: "music.note.list", iconColor: homeShowsPlaylists ? .effectiveAccent : .white) {
+                            withAnimation(.smooth) { homeShowsPlaylists.toggle() }
+                        }
+                        .help(homeShowsPlaylists ? "Hide playlists" : "Choose a playlist")
+                    }
+                }
                 if otherSource == nil {
                     musicSlider
                 }
@@ -246,6 +256,7 @@ struct MusicControlsView: View {
     private var showsExplicitBadge: Bool {
         otherSource == nil && musicManager.isExplicit
     }
+    private var hasPlaylistButton: Bool { showPlaylistButton && SpotifyLibrary.isInstalled }
 
     private func songInfo(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -736,6 +747,9 @@ struct NotchHomeView: View {
     @Default(.showCalendar) private var showCalendar
     @Default(.showRecentShelfItemOnHome) private var showRecentShelfItemOnHome
     @ObservedObject private var shelfState = ShelfStateViewModel.shared
+    @Default(.showHomeBrightnessSlider) private var showHomeBrightnessSlider
+    @Default(.showPlaylistButton) private var showPlaylistButton
+    @Default(.homeShowsPlaylists) private var homeShowsPlaylists
     let albumArtNamespace: Namespace.ID
     let horizontalMediaGestureFeedback: CGFloat
     @Binding var isHoveringMusicArea: Bool
@@ -760,6 +774,15 @@ struct NotchHomeView: View {
                 isHoveringMusicArea: $isHoveringMusicArea
             )
 
+            if showPlaylistButton && homeShowsPlaylists && SpotifyLibrary.isInstalled {
+                PlaylistPicker()
+                    .frame(width: shouldShowCamera ? 170 : 215)
+                    // Scrolling the list must not close the notch.
+                    .onHover { vm.isHoveringCalendar = $0 }
+                    .onDisappear { vm.isHoveringCalendar = false }
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+
             if shouldShowCamera {
                 CameraPreviewView(camera: vm.camera)
                     .scaledToFit()
@@ -775,6 +798,10 @@ struct NotchHomeView: View {
                         .id(item.id)
                     Spacer(minLength: 0)
                 }
+            }
+
+            if showHomeBrightnessSlider {
+                HomeBrightnessSliders()
             }
         }
         .animation(

@@ -106,8 +106,10 @@ struct CalendarSettings: View {
                 Text("Adds a Verse tab to the notch. While it is open, a verse is fetched once a day from bible-api.com.")
             }
 
+            GoogleAccountSection()
+
             Section(header: Text("Calendars")) {
-                if calendarManager.calendarAuthorizationStatus != .fullAccess {
+                if calendarManager.calendarAuthorizationStatus != .fullAccess && calendarManager.eventCalendars.isEmpty {
                     PermissionDeniedNotice(
                         message: "Calendar access is denied. Please enable it in System Settings.",
                         buttonTitle: "Open Calendar Settings",
@@ -142,6 +144,7 @@ struct CalendarSettings: View {
             Task {
                 await calendarManager.checkCalendarAuthorization()
                 await calendarManager.checkReminderAuthorization()
+                if GoogleCalendarManager.shared.email != nil { await calendarManager.retryGoogle() }
             }
         }
     }
@@ -209,6 +212,7 @@ extension CalendarSettings {
         case fullEventTitles
         case joinMeetingOnTap
         case bibleVerse
+        case googleCalendar
 
         static let tab = SettingsTab.calendar
 
@@ -223,6 +227,9 @@ extension CalendarSettings {
             case .fullEventTitles: .init("Always show full event titles", section: "Events")
             case .joinMeetingOnTap: .init("Join meeting when tapping an event", section: "Events")
             case .bibleVerse: .init("Show Bible verse of the day", section: "Verse of the day")
+            case .googleCalendar: .init(
+                "Sign in with Google", section: "Google Calendar",
+                keywords: ["Google Calendar", "Client ID", "OAuth"])
             }
         }
     }

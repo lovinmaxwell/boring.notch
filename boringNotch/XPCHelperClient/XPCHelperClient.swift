@@ -637,6 +637,43 @@ extension XPCHelperClient {
     }
 }
 
+extension XPCHelperClient {
+    // MARK: - External Display Brightness
+
+    nonisolated func externalDisplayBrightness(displayID: CGDirectDisplayID) async -> Float? {
+        do {
+            let service = await MainActor.run {
+                ensureRemoteService()
+            }
+            let result: NSNumber? = try await service.withContinuation { service, continuation in
+                service.externalDisplayBrightness(displayID) { value in
+                    continuation.resume(returning: value)
+                }
+            }
+            return result?.floatValue
+        } catch {
+            await MainActor.run { self.lastError = .transport(underlying: error) }
+            return nil
+        }
+    }
+
+    nonisolated func setExternalDisplayBrightness(_ value: Float, displayID: CGDirectDisplayID) async -> Bool {
+        do {
+            let service = await MainActor.run {
+                ensureRemoteService()
+            }
+            return try await service.withContinuation { service, continuation in
+                service.setExternalDisplayBrightness(value, displayID: displayID) { success in
+                    continuation.resume(returning: success)
+                }
+            }
+        } catch {
+            await MainActor.run { self.lastError = .transport(underlying: error) }
+            return false
+        }
+    }
+}
+
 extension Notification.Name {
     static let systemNotificationDidAppear = Notification.Name("systemNotificationDidAppear")
     /// Posted when the helper crashed or was killed. Its state, such as the
