@@ -621,7 +621,6 @@ struct CalendarView: View {
     @State private var daysWithEvents: Set<Date> = []
     @Default(.calendarWeekView) private var calendarWeekView
     @Default(.showCalendarEvents) private var showCalendarEvents
-    @Default(.calendarQuickAdd) private var calendarQuickAdd
     /// `.vertical` is the vertical calendar layout: a vertical day dial beside the events.
     private let dialAxis: Axis
 
@@ -765,23 +764,8 @@ struct CalendarView: View {
         .buttonStyle(.plain)
     }
 
-    @ViewBuilder
     private var addEventButton: some View {
-        if calendarQuickAdd {
-            Button {
-                calendarPane = .addEvent
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Color(white: 0.65))
-                    .frame(width: 18, height: 18)
-                    .background(Circle().fill(Color.white.opacity(0.1)))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .help(Text("Add an event"))
-            .accessibilityLabel(Text("Add an event"))
-        }
+        CalendarAddEventButton { calendarPane = .addEvent }
     }
 
     /// Header for month/year panes: tappable month + year, optional month chevrons.

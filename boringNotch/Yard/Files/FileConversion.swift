@@ -51,7 +51,7 @@ enum FileConversionSourceKind: Equatable, Sendable {
 /// One output format. Image formats map onto the formats ImageProcessingService writes.
 enum FileConversionTarget: String, CaseIterable, Identifiable, Sendable {
     case mp4, mov, gif
-    case m4a, wav, aiff
+    case m4a, wav, aiff, mp3
     case png, jpeg, heic, tiff, webp, bmp
     case pdf, txt
 
@@ -65,6 +65,7 @@ enum FileConversionTarget: String, CaseIterable, Identifiable, Sendable {
         case .m4a: "M4A"
         case .wav: "WAV"
         case .aiff: "AIFF"
+        case .mp3: "MP3"
         case .png: "PNG"
         case .jpeg: "JPG"
         case .heic: "HEIC"
@@ -92,6 +93,7 @@ enum FileConversionTarget: String, CaseIterable, Identifiable, Sendable {
         case .m4a: .mpeg4Audio
         case .wav: .wav
         case .aiff: .aiff
+        case .mp3: .mp3
         case .png: .png
         case .jpeg: .jpeg
         case .heic: .heic
@@ -114,7 +116,7 @@ enum FileConversionTarget: String, CaseIterable, Identifiable, Sendable {
     var group: Group {
         switch self {
         case .mp4, .mov, .gif: .video
-        case .m4a, .wav, .aiff: .audio
+        case .m4a, .wav, .aiff, .mp3: .audio
         case .png, .jpeg, .heic, .tiff, .webp, .bmp: .image
         case .pdf, .txt: .document
         }
@@ -137,9 +139,9 @@ enum FileConversionMatrix {
         let candidates: [FileConversionTarget]
         switch kind {
         case .video:
-            candidates = [.mp4, .mov, .gif, .m4a, .wav, .aiff]
+            candidates = [.mp4, .mov, .gif, .m4a, .wav, .aiff, .mp3]
         case .audio:
-            candidates = [.m4a, .wav, .aiff]
+            candidates = [.m4a, .wav, .aiff, .mp3]
         case .image:
             candidates = imageTargets.filter { writableImageTypes.contains($0.utType.identifier) } + [.pdf]
         case .pdf:
