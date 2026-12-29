@@ -1248,6 +1248,10 @@ struct ContentView: View {
                             NotchDateView()
                         case .widgets:
                             WidgetGridView()
+                        case .terminal:
+                            TerminalWorkspaceView()
+                        case .shortcuts:
+                            ShortcutsWorkspaceView()
                         }
                         }
                         // One identity per tab, so a tab change is a removal plus an insertion

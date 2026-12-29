@@ -197,6 +197,7 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
     /// hides in that time would stay off screen once launchd kills it.
     static func appConnectionDidInvalidate() {
         DispatchQueue.main.async { stopWatching() }
+        TerminalSessionRegistry.shared.endAll()
     }
 
     private static func stopWatching() {

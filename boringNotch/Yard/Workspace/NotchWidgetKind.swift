@@ -20,6 +20,7 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
     case clipboard
     case shelf
     case battery
+    case shortcuts
 
     var id: String { rawValue }
 
@@ -40,6 +41,7 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .clipboard: String(localized: "Last Copied", comment: "Widget name")
         case .shelf: String(localized: "Shelf", comment: "Widget name")
         case .battery: String(localized: "Battery", comment: "Widget name")
+        case .shortcuts: String(localized: "Shortcuts", comment: "Widget name")
         }
     }
 
@@ -55,6 +57,7 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .clipboard: "doc.on.clipboard"
         case .shelf: "tray"
         case .battery: "battery.75percent"
+        case .shortcuts: "bolt.circle"
         }
     }
 
@@ -69,6 +72,7 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .stats: .systemStatsEnabled
         case .clipboard: .clipboardHistoryEnabled
         case .shelf: .boringShelf
+        case .shortcuts: .showShortcutsTab
         case .nowPlaying, .clock, .battery: nil
         }
     }

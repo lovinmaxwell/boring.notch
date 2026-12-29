@@ -35,6 +35,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notifications
     case liveActivities
     case extensions
+    case terminal
+    case runShortcuts
     case shortcuts
     case about
 
@@ -76,6 +78,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: "Notifications"
         case .liveActivities: "Live Activities"
         case .extensions: "Extensions"
+        case .terminal: "Terminal"
+        case .runShortcuts: "Run Shortcuts"
         case .shortcuts: "Shortcuts"
         case .about: "About"
         }
@@ -112,6 +116,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: .system("bell.badge")
         case .liveActivities: .system("sparkles.rectangle.stack")
         case .extensions: .system("puzzlepiece.extension")
+        case .terminal: .system("apple.terminal")
+        case .runShortcuts: .system("bolt.circle")
         case .shortcuts: .system("keyboard")
         case .about: .system("info.circle")
         }
@@ -151,6 +157,8 @@ extension SettingsTab {
         case .notifications: NotificationSettingsView.SearchKey.entries
         case .liveActivities: LiveActivitySettingsView.SearchKey.entries
         case .extensions: ExtensionsSettingsView.SearchKey.entries
+        case .terminal: TerminalSettingsView.SearchKey.entries
+        case .runShortcuts: RunShortcutsSettingsView.SearchKey.entries
         case .shortcuts: ShortcutsSettingsView.SearchKey.entries
         case .about: []
         }

@@ -56,7 +56,7 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
     }
 }
 
-@objc protocol BoringNotchXPCHelperProtocol {
+@objc protocol BoringNotchXPCHelperProtocol: BoringNotchXPCHelperTerminalProtocol, BoringNotchXPCHelperShortcutsProtocol {
     func readMenuBar(on display: CGRect, menuOwner: Int32, with reply: @escaping (_ items: [NSNumber]?, _ overflow: [NSNumber]?, _ menus: [NSNumber]) -> Void)
     func systemMetrics(_ requestedMetrics: Int, with reply: @escaping (Data) -> Void)
     func isAccessibilityAuthorized(with reply: @escaping (Bool) -> Void)
@@ -102,4 +102,4 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
     func notificationDidAppear(_ payload: [String: String])
 }
 
-@objc protocol BoringNotchXPCAppDelegate: BoringNotchXPCHelperLunarListener, BoringNotchXPCHelperDelegate {}
+@objc protocol BoringNotchXPCAppDelegate: BoringNotchXPCHelperLunarListener, BoringNotchXPCHelperDelegate, BoringNotchXPCAppTerminalListener {}
