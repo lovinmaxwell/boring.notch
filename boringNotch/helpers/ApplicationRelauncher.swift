@@ -46,7 +46,7 @@ enum ApplicationRelauncher {
         workspace.openApplication(at: applicationURL, configuration: configuration) { _, error in
             Task { @MainActor in
                 if let error {
-                    NSLog("Failed to relaunch Boring Notch at %@: %@", applicationURL.path, error.localizedDescription)
+                    NSLog("Failed to relaunch Notchyard at %@: %@", applicationURL.path, error.localizedDescription)
                     if reopenSettings {
                         UserDefaults.standard.removeObject(forKey: reopenSettingsKey)
                         NSApplication.shared.presentError(error)

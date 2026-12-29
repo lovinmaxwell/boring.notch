@@ -77,7 +77,7 @@ struct ExtensionsSettingsView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Install an extension from a ZIP or bundle")
 
-                if let documentation = URL(string: "https://github.com/TheBoredTeam/boring.notch/blob/dev/docs/extensions.md") {
+                if let documentation = URL(string: "https://github.com/lovinmaxwell/boring.notch/blob/dev/docs/extensions.md") {
                     Link("Build an extension", destination: documentation)
                 }
             } footer: {
@@ -114,7 +114,7 @@ struct ExtensionsSettingsView: View {
                 Section {
                     Text(message).font(.callout)
                     if extensions.needsRestart {
-                        Button("Restart Boring Notch") { ApplicationRelauncher.restart() }
+                        Button("Restart Notchyard") { ApplicationRelauncher.restart() }
                     }
                 }
             }

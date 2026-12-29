@@ -148,7 +148,7 @@ struct GeneralSettings: View {
                 ApplicationRelauncher.restart(at: Bundle.main.bundleURL, reopenSettings: true)
             }
         } message: { _ in
-            Text("Changing the app language requires restarting Boring Notch.")
+            Text("Changing the app language requires restarting Notchyard.")
         }
     }
 }

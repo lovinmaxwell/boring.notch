@@ -41,13 +41,13 @@ enum ExtensionError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidPackage: "This is not a compatible Boring Notch extension."
+        case .invalidPackage: "This is not a compatible Notchyard extension."
         case .invalidArchive: "Choose a ZIP containing one .bnplugin bundle. Links, encrypted entries, and unsafe paths are not supported."
         case .archiveTooLarge: "This extension exceeds the installation limit of 100 MB or 4,096 files."
         case .untrustedSignature: "This extension needs a valid, notarized Developer ID signature."
         case .unapprovedPublisher: "Review this extension's publisher before enabling it."
         case .incompatibleBinary: "This extension could not be loaded. Check its version and Mac compatibility."
-        case .restartRequired: "Restart Boring Notch to finish changing this extension."
+        case .restartRequired: "Restart Notchyard to finish changing this extension."
         case .unexpectedPackage: "The downloaded bundle does not match the extension, version, or publisher reviewed for this release."
         }
     }

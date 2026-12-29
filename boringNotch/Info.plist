@@ -5,7 +5,7 @@
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
 	<key>SUBundleName</key>
-	<string>Boring Notch</string>
+	<string>Notchyard</string>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
@@ -15,7 +15,7 @@
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>This app uses Reminders to display your scheduled reminders in the calendar</string>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>boring.notch analyzes audio from your music app to draw a real-time waveform in the notch. Audio is processed locally and never leaves your Mac.</string>
+	<string>Notchyard analyzes audio from your music app to draw a real-time waveform in the notch. Audio is processed locally and never leaves your Mac.</string>
 	<key>BNUpdateChannel</key>
 	<string>stable</string>
 	<key>UTImportedTypeDeclarations</key>
@@ -24,7 +24,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>theboringteam.bnplugin</string>
 			<key>UTTypeDescription</key>
-			<string>Boring Notch Extension</string>
+			<string>Notchyard Extension</string>
 			<key>UTTypeConformsTo</key>
 			<array><string>com.apple.bundle</string></array>
 			<key>UTTypeTagSpecification</key>

@@ -236,7 +236,7 @@ final class ExtensionManager: ObservableObject {
         guard !ExtensionTrustStore.isApproved(publisher, for: manifest.id) else { return true }
         let alert = NSAlert()
         alert.messageText = "Install \(manifest.name)?"
-        alert.informativeText = "Publisher: \(publisher.name) (\(publisher.teamID)). Extensions run inside Boring Notch and share its access. Only install extensions from developers you trust."
+        alert.informativeText = "Publisher: \(publisher.name) (\(publisher.teamID)). Extensions run inside Notchyard and share its access. Only install extensions from developers you trust."
         alert.addButton(withTitle: "Install")
         alert.addButton(withTitle: "Cancel")
         return alert.runModal() == .alertFirstButtonReturn
@@ -256,7 +256,7 @@ final class ExtensionManager: ObservableObject {
 
     func choosePackage() {
         let panel = NSOpenPanel()
-        panel.title = "Install Boring Notch Extension"
+        panel.title = "Install Notchyard Extension"
         panel.allowedContentTypes = [UTType(importedAs: "theboringteam.bnplugin", conformingTo: .bundle), .zip]
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -312,7 +312,7 @@ final class ExtensionManager: ObservableObject {
             stopRuntime(manifest.id)
             restartIDs.insert(manifest.id)
             needsRestart = true
-            message = "Extension updated. Restart Boring Notch to use the new version."
+            message = "Extension updated. Restart Notchyard to use the new version."
         } else {
             try load(manifest)
             message = "Extension installed."

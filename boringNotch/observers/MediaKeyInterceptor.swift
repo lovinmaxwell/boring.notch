@@ -451,7 +451,7 @@ final class MediaKeyInterceptor {
         }
 
         if stateByte == 0xB {
-            // Consume key-up if Boring Notch consumed the corresponding key-down;
+            // Consume key-up if Notchyard consumed the corresponding key-down;
             // otherwise macOS plays its native volume feedback chime on key release.
             if consumedKeyDowns.remove(keyType) != nil {
                 return nil

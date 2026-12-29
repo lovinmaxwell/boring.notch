@@ -76,7 +76,7 @@ struct LiveActivitySettingsView: View {
                 Text(
                     """
                     Mirrors the orange dot in the menu bar: it appears whenever any app has the \
-                    microphone open, including macOS dictation. Boring Notch only reads whether \
+                    microphone open, including macOS dictation. Notchyard only reads whether \
                     the input device is running — it never records audio and needs no microphone \
                     permission of its own.
                     """

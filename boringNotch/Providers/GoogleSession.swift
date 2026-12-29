@@ -323,7 +323,7 @@ actor GoogleSession {
     private static func saveToKeychain(_ credential: Credential) throws {
         SecItemDelete(keychainItem as CFDictionary)
         var item = keychainItem
-        item[kSecAttrLabel] = "Boring Notch Google sign-in"
+        item[kSecAttrLabel] = "Notchyard Google sign-in"
         item[kSecValueData] = try JSONEncoder().encode(credential)
         let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else { throw GoogleError.keychain(status) }

@@ -91,7 +91,7 @@ final class ExplicitContentService {
 
         do {
             var request = URLRequest(url: url)
-            request.setValue("boringNotch/1.0 (macOS; explicit-tag)", forHTTPHeaderField: "User-Agent")
+            request.setValue("Notchyard/1.0 (macOS; explicit-tag)", forHTTPHeaderField: "User-Agent")
 
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {

@@ -338,7 +338,7 @@ private final class SpotifyLoopbackCallbackServer: @unchecked Sendable {
                 self.respond(on: connection, status: "404 Not Found", body: "Not found")
                 return
             }
-            self.respond(on: connection, status: "200 OK", body: "You can close this window and return to Boring Notch.")
+            self.respond(on: connection, status: "200 OK", body: "You can close this window and return to Notchyard.")
             self.finish(.success(callbackURL))
         }
     }

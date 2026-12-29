@@ -24,11 +24,11 @@ struct NotesSettings: View {
                 }
                 .disabled(!enableNotes)
 
-                Text("Notes created here are saved in the Boring Notch folder.")
+                Text("Notes created here are saved in the Notchyard folder.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                Text("When disabled, only notes created by Boring Notch are shown.")
+                Text("When disabled, only notes created by Notchyard are shown.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } header: {

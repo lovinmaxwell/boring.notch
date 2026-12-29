@@ -235,7 +235,7 @@ final class CodexActivityManager: ObservableObject {
     func chooseCodexFolder() {
         let panel = NSOpenPanel()
         panel.title = "Choose the Codex data folder"
-        panel.message = "Select ~/.codex. Boring Notch will read active task status and titles only."
+        panel.message = "Select ~/.codex. Notchyard will read active task status and titles only."
         panel.prompt = "Use Folder"
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
@@ -251,7 +251,7 @@ final class CodexActivityManager: ObservableObject {
 
         guard panel.runModal() == .OK, let selectedFolder = panel.url else { return }
         guard selectedFolder.startAccessingSecurityScopedResource() else {
-            errorMessage = "Boring Notch could not access that folder. Please choose it again."
+            errorMessage = "Notchyard could not access that folder. Please choose it again."
             return
         }
         defer { selectedFolder.stopAccessingSecurityScopedResource() }
@@ -274,7 +274,7 @@ final class CodexActivityManager: ObservableObject {
                 bookmarkDataIsStale: &isStale
             )
             guard readOnlyFolderURL.startAccessingSecurityScopedResource() else {
-                errorMessage = "Boring Notch could not access that folder. Please choose it again."
+                errorMessage = "Notchyard could not access that folder. Please choose it again."
                 return
             }
             if isAccessingSecurityScopedResource {
@@ -292,7 +292,7 @@ final class CodexActivityManager: ObservableObject {
             }
             refresh()
         } catch {
-            errorMessage = "Boring Notch could not save access to that folder."
+            errorMessage = "Notchyard could not save access to that folder."
         }
     }
 
@@ -828,7 +828,7 @@ struct CodexActivitySettingsView: View {
             } header: {
                 Text("Live activity")
             } footer: {
-                Text("Boring Notch checks the local Codex databases every two seconds. It reads task titles and active turn status through read-only SQLite connections; it does not read prompts or responses.")
+                Text("Notchyard checks the local Codex databases every two seconds. It reads task titles and active turn status through read-only SQLite connections; it does not read prompts or responses.")
             }
         }
         .accentColor(.effectiveAccent)

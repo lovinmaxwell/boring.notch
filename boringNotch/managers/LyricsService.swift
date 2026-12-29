@@ -697,7 +697,7 @@ final class LyricsService: ObservableObject {
         var request = URLRequest(url: url)
         request.timeoutInterval = 8
         request.setValue(
-            "boringNotch (https://github.com/TheBoredTeam/boring.notch)",
+            "Notchyard (https://github.com/lovinmaxwell/boring.notch)",
             forHTTPHeaderField: "User-Agent"
         )
         return request

@@ -130,7 +130,7 @@ final class ExtensionStoreTransfer: NSObject, URLSessionDataDelegate, @unchecked
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
         request.httpMethod = "GET"
-        request.setValue("BoringNotch-ExtensionStore/1", forHTTPHeaderField: "User-Agent")
+        request.setValue("Notchyard-ExtensionStore/1", forHTTPHeaderField: "User-Agent")
         request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         if case .memory = destination {
             request.setValue(validators.etag, forHTTPHeaderField: "If-None-Match")

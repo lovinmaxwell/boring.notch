@@ -9,7 +9,7 @@
 //  title, scrubber, transport. The host places tabs below the opened notch.
 //
 //  Layout and proportions follow Atoll's MinimalisticMusicPlayerView
-//  (https://github.com/Ebullioscopic/Atoll, GPL-3.0, itself a boring.notch
+//  (https://github.com/Ebullioscopic/Atoll, GPL-3.0, itself a Notchyard
 //  fork): 49pt album art, 15/13pt title and artist, a fixed-width
 //  visualizer block on the right sized to match the trailing time label so
 //  the bars centre over it, a progress row, and a transport row.

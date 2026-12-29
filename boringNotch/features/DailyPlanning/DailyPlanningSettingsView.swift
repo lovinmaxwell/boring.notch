@@ -47,7 +47,7 @@ struct DailyPlanningSettingsView: View {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
-        panel.message = "Choose Documents to create Boring Notch Diary, or select another folder for your entries."
+        panel.message = "Choose Documents to create Notchyard Diary, or select another folder for your entries."
         if !manager.conclusionPreferences.directoryPath.isEmpty {
             let destination = URL(fileURLWithPath: manager.conclusionPreferences.directoryPath)
             panel.directoryURL = FileManager.default.fileExists(atPath: destination.path)

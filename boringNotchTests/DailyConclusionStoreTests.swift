@@ -44,7 +44,7 @@ final class DailyConclusionStoreTests: XCTestCase {
         try store.savePreferences(schedule)
         var conclusion = DailyConclusionPreferences()
         XCTAssertFalse(conclusion.isEnabled)
-        XCTAssertTrue(conclusion.directoryPath.hasSuffix("/Documents/Boring Notch Diary"))
+        XCTAssertTrue(conclusion.directoryPath.hasSuffix("/Documents/Notchyard Diary"))
         conclusion.isEnabled = true
         conclusion.directoryPath = "/tmp/Diary"
         conclusion.directoryBookmark = Data([1, 2, 3])

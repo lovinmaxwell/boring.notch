@@ -14,13 +14,13 @@ final class NowPlayingAdapterOrphansTests: XCTestCase {
     func testFindsTheAppOfAPlainAdapter() {
         let arguments = [
             "/usr/bin/perl",
-            "/Applications/Boring Notch.app/Contents/Resources/mediaremote-adapter.pl",
-            "/Applications/Boring Notch.app/Contents/Frameworks/MediaRemoteAdapter.framework",
+            "/Applications/Notchyard.app/Contents/Resources/mediaremote-adapter.pl",
+            "/Applications/Notchyard.app/Contents/Frameworks/MediaRemoteAdapter.framework",
             "stream",
         ]
         XCTAssertEqual(
             NowPlayingAdapterOrphans.appBundleURL(adapterArguments: arguments)?.path,
-            "/Applications/Boring Notch.app"
+            "/Applications/Notchyard.app"
         )
     }
 
@@ -40,7 +40,7 @@ final class NowPlayingAdapterOrphansTests: XCTestCase {
     func testIgnoresScriptsOutsideAnAppBundle() {
         for script in [
             "/Users/me/mediaremote-adapter/mediaremote-adapter.pl",
-            "/Applications/Boring Notch.app/Contents/mediaremote-adapter.pl",
+            "/Applications/Notchyard.app/Contents/mediaremote-adapter.pl",
             "/opt/Contents/Resources/mediaremote-adapter.pl",
             "mediaremote-adapter.pl",
         ] {

@@ -4,7 +4,7 @@ struct DailyConclusionPreferences: Codable, Equatable {
     var isEnabled = false
     static var defaultDirectory: URL {
         FileManager.default.homeDirectory(forUser: NSUserName())!
-            .appendingPathComponent("Documents/Boring Notch Diary", isDirectory: true)
+            .appendingPathComponent("Documents/Notchyard Diary", isDirectory: true)
     }
 
     var directoryPath = Self.defaultDirectory.path

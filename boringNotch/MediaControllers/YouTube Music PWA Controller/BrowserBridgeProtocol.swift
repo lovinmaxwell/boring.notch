@@ -2,7 +2,7 @@
 //  BrowserBridgeProtocol.swift
 //  boringNotch
 //
-//  Wire format spoken between Boring Notch and the browser extension that bridges
+//  Wire format spoken between Notchyard and the browser extension that bridges
 //  the YouTube Music web player. Both ends must agree on `browserBridgeProtocolVersion`.
 //
 
@@ -27,7 +27,7 @@ struct BrowserBridgeConfiguration: Sendable {
     static let validPorts = 1024...65535
 
     /// Where the extension's source lives; it is never installed by the app.
-    static let extensionSourceURL = URL(string: "https://github.com/TheBoredTeam/boring.notch/tree/dev/chrome-extension")!
+    static let extensionSourceURL = URL(string: "https://github.com/lovinmaxwell/boring.notch/tree/dev/chrome-extension")!
 
     /// The stored port if it is usable, otherwise the default.
     static func validPort(_ value: Int) -> UInt16 {

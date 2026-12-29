@@ -2,7 +2,7 @@
 //  BrowserBridgeServer.swift
 //  boringNotch
 //
-//  Loopback WebSocket server that the Boring Notch browser extension connects to.
+//  Loopback WebSocket server that the Notchyard browser extension connects to.
 //
 //  A browser extension cannot listen on a socket, so the app is the server and the
 //  extension is the client. `com.apple.security.network.server` is already in the app's
@@ -263,7 +263,7 @@ actor BrowserBridgeServer {
                 Self.logger.error(
                     "Browser bridge rejected a connection from origin: \(request.origin ?? "none", privacy: .public)"
                 )
-                reject(target, status: "403 Forbidden", message: "Only browser extensions may connect to the Boring Notch bridge.")
+                reject(target, status: "403 Forbidden", message: "Only browser extensions may connect to the Notchyard bridge.")
                 return false
             }
 

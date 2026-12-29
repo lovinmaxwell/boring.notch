@@ -20,7 +20,7 @@ function renderStatus(status) {
     text = 'Checking…';
   } else if (status.authenticated) {
     classes.push('status--ok');
-    text = 'Connected to Boring Notch.';
+    text = 'Connected to Notchyard.';
   } else if (status.error) {
     classes.push('status--err');
     text = status.error;
@@ -29,7 +29,7 @@ function renderStatus(status) {
     text = 'Connecting…';
   } else {
     classes.push('status--warn');
-    text = 'Not connected. Is Boring Notch running with “YouTube Music (Browser)” selected?';
+    text = 'Not connected. Is Notchyard running with “YouTube Music (Browser)” selected?';
   }
 
   statusEl.className = classes.join(' ');

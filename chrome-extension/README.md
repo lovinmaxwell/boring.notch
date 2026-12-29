@@ -1,6 +1,6 @@
-# Boring Notch — YouTube Music browser bridge
+# Notchyard — YouTube Music browser bridge
 
-A Manifest V3 browser extension that lets Boring Notch show and control whatever is
+A Manifest V3 browser extension that lets Notchyard show and control whatever is
 playing in the **official YouTube Music web player** at `music.youtube.com`.
 
 This is an alternative to the existing "YouTube Music" source, which drives the
@@ -17,23 +17,23 @@ YouTube Music tab or PWA window
         │
         │  ws://127.0.0.1:26539/?token=…   loopback only, extension Origin + pairing token
         ▼
-  Boring Notch  (BrowserBridgeServer -> YouTubeMusicPWAController)
+  Notchyard  (BrowserBridgeServer -> YouTubeMusicPWAController)
 ```
 
-A browser extension cannot listen on a socket, so Boring Notch is the server and the
+A browser extension cannot listen on a socket, so Notchyard is the server and the
 extension is the client. The listener binds `127.0.0.1` only and is started solely while
 the "YouTube Music (Browser)" source is selected.
 
 ## Install
 
-1. In Boring Notch, open **Settings → Media** and set **Music Source** to
+1. In Notchyard, open **Settings → Media** and set **Music Source** to
    **YouTube Music (Browser)**. Copy the **pairing token** shown in the Browser Extension
    section.
 2. Install the extension, open its options, paste the token and click **Save token**.
 3. Open `music.youtube.com` and play something.
 
 The token is generated per install and stored in the macOS Keychain. **Regenerate** in
-Boring Notch disconnects the extension until the new token is pasted (see
+Notchyard disconnects the extension until the new token is pasted (see
 [Security](#security)).
 
 Until the extension is on the Chrome Web Store, step 2 is: `chrome://extensions` →
@@ -75,7 +75,7 @@ Additionally:
   cannot disconnect a working extension. Unauthorised connections are capped.
 - The extension connects to exactly one port (default 26539 or the override) so the token is
   never sent to other ports.
-- Boring Notch never installs the extension; this folder is source only.
+- Notchyard never installs the extension; this folder is source only.
 
 ## Reading YouTube Music's state
 
@@ -100,7 +100,7 @@ top of that file, so a YouTube Music redesign is a one-place fix.
 
 Every message carries `v: 1`. JSON text frames.
 
-**Extension → Boring Notch**
+**Extension → Notchyard**
 
 ```jsonc
 { "v":1, "type":"hello", "client":"chrome-extension",
@@ -120,7 +120,7 @@ Every message carries `v: 1`. JSON text frames.
 Every field of `state` except `isPlaying` is optional. A missing field means "unchanged",
 not "zero".
 
-**Boring Notch → extension**
+**Notchyard → extension**
 
 ```jsonc
 { "v":1, "type":"welcome", "app":"BoringNotch" }
@@ -134,7 +134,7 @@ not "zero".
 
 ## Troubleshooting
 
-**Status stays "Not connected"** — Boring Notch must be running with **YouTube Music
+**Status stays "Not connected"** — Notchyard must be running with **YouTube Music
 (Browser)** selected; the listener only exists while that source is active.
 
 **Nothing happens on a tab that was already open** — reload it. Content scripts are only
@@ -145,7 +145,7 @@ idle. The 20s keepalive normally prevents this, and an alarm plus the next page 
 revives it. Reloading the YouTube Music tab always recovers.
 
 **"unauthorized" / refused** — the pairing token is missing or stale. Copy it again from
-Boring Notch → Settings → Media and save it in the extension options.
+Notchyard → Settings → Media and save it in the extension options.
 
-**Port already in use** — choose another port under **Advanced** in Boring Notch, and enter
+**Port already in use** — choose another port under **Advanced** in Notchyard, and enter
 the same value under **Advanced** in the extension's options.

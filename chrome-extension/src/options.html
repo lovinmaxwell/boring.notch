@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Boring Notch — YouTube Music Bridge</title>
+    <title>Notchyard — YouTube Music Bridge</title>
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
     <main>
-      <h1>Boring Notch bridge</h1>
-      <p class="sub">Connects the YouTube Music web player to the Boring Notch app.</p>
+      <h1>Notchyard bridge</h1>
+      <p class="sub">Connects the YouTube Music web player to the Notchyard app.</p>
 
       <div id="status" class="status status--idle">
         <span class="dot"></span>
@@ -16,7 +16,7 @@
       </div>
 
       <p class="hint hint--lead">
-        In Boring Notch, select <strong>YouTube Music (Browser)</strong> as the music source, copy the
+        In Notchyard, select <strong>YouTube Music (Browser)</strong> as the music source, copy the
         pairing token shown under it, paste it below and save. Then open
         <a href="https://music.youtube.com" target="_blank" rel="noreferrer">music.youtube.com</a>.
       </p>
@@ -24,7 +24,7 @@
       <form id="token-form">
         <label for="token">Pairing token</label>
         <input id="token" name="token" type="password" autocomplete="off" spellcheck="false"
-               placeholder="Paste from Boring Notch → Settings → Media" />
+               placeholder="Paste from Notchyard → Settings → Media" />
         <div class="actions">
           <button type="submit" id="save-token">Save token</button>
         </div>
@@ -48,7 +48,7 @@
           <label for="port">Port override</label>
           <input id="port" name="port" type="number" min="1024" max="65535" placeholder="26539" />
           <p class="hint">
-            Leave blank unless you changed the port in Boring Notch.
+            Leave blank unless you changed the port in Notchyard.
           </p>
 
           <div class="actions">

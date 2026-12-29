@@ -89,7 +89,7 @@ enum AppleNotesError: LocalizedError {
         case .automationDenied:
             return String(
                 localized:
-                    "Apple Notes access is unavailable. Allow Boring Notch to control Notes in System Settings > Privacy & Security > Automation."
+                    "Apple Notes access is unavailable. Allow Notchyard to control Notes in System Settings > Privacy & Security > Automation."
             )
         case .scriptFailed(let message):
             return message
@@ -105,7 +105,7 @@ final class AppleNotesManager: ObservableObject {
     @Published private(set) var isSyncing = false
     @Published private(set) var lastError: String?
 
-    private static let folderName = "Boring Notch"
+    private static let folderName = "Notchyard"
 
     private init() {}
 

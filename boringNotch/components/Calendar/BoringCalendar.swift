@@ -884,7 +884,7 @@ struct EmptyEventsView: View {
                 Text("No calendars selected")
                     .font(.subheadline)
                     .foregroundColor(.white)
-                Text("Enable calendars in Boring Notch settings.")
+                Text("Enable calendars in Notchyard settings.")
                     .font(.caption)
                     .foregroundColor(Color(white: 0.65))
                     .multilineTextAlignment(.center)

@@ -44,7 +44,7 @@ struct OnboardingView: View {
                 PermissionsRequestView(
                     icon: Image(systemName: "camera.fill"),
                     title: "Enable Camera Access",
-                    description: "Boring Notch includes a mirror feature that lets you quickly check your appearance using your camera, right from the notch. Camera access is required only to show this live preview. You can turn the mirror feature on or off at any time in the app.",
+                    description: "Notchyard includes a mirror feature that lets you quickly check your appearance using your camera, right from the notch. Camera access is required only to show this live preview. You can turn the mirror feature on or off at any time in the app.",
                     privacyNote: "Your camera is never used without your consent, and nothing is recorded or stored.",
                     onAllow: {
                         Task {
@@ -66,7 +66,7 @@ struct OnboardingView: View {
                 PermissionsRequestView(
                     icon: Image(systemName: "calendar"),
                     title: "Enable Calendar Access",
-                    description: "Boring Notch can show all your upcoming events in one place. Access to your calendar is needed to display your schedule.",
+                    description: "Notchyard can show all your upcoming events in one place. Access to your calendar is needed to display your schedule.",
                     privacyNote: "Your calendar data is only used to show your events and is never shared.",
                     onAllow: {
                         Task {
@@ -88,7 +88,7 @@ struct OnboardingView: View {
                     PermissionsRequestView(
                         icon: Image(systemName: "checklist"),
                         title: "Enable Reminders Access",
-                        description: "Boring Notch can show your scheduled reminders alongside your calendar events. Access to Reminders is needed to display your reminders.",
+                        description: "Notchyard can show your scheduled reminders alongside your calendar events. Access to Reminders is needed to display your reminders.",
                         privacyNote: "Your reminders data is only used to show your reminders and is never shared.",
                         onAllow: {
                             Task {
@@ -110,7 +110,7 @@ struct OnboardingView: View {
                 PermissionsRequestView(
                     icon: Image(systemName: "waveform"),
                     title: "Enable Real-Time Audio",
-                    description: "Boring Notch can analyze the audio playing from your music app to draw a live FFT waveform in the notch, with only a minimal impact on CPU usage.",
+                    description: "Notchyard can analyze the audio playing from your music app to draw a live FFT waveform in the notch, with only a minimal impact on CPU usage.",
                     privacyNote: "Audio is processed locally for the visualizer and never recorded, stored, or shared.",
                     onAllow: {
                         Task {
@@ -167,8 +167,8 @@ struct OnboardingView: View {
             case .startupPreference:
                 PermissionsRequestView(
                     icon: Image(systemName: "arrow.clockwise.circle.fill"),
-                    title: "Start Boring Notch at Login?",
-                    description: "Boring Notch lives in your menu bar. Start it automatically when you sign in so it is ready after every restart.",
+                    title: "Start Notchyard at Login?",
+                    description: "Notchyard lives in your menu bar. Start it automatically when you sign in so it is ready after every restart.",
                     privacyNote: "Recommended. You can change this at any time in Settings → General.",
                     allowButtonTitle: "Start at Login",
                     onAllow: {

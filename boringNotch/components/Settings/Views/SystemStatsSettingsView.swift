@@ -35,7 +35,7 @@ struct SystemStatsSettingsView: View {
             } header: {
                 Text("Extra gauges")
             } footer: {
-                Text("Read by the Boring Notch helper every two seconds while the notch is open. A gauge shows – when this Mac doesn't report the value.")
+                Text("Read by the Notchyard helper every two seconds while the notch is open. A gauge shows – when this Mac doesn't report the value.")
                     .foregroundStyle(.secondary)
             }
             .disabled(!systemStatsEnabled)

@@ -89,7 +89,7 @@ struct BrowserBridgeSettingsSection: View {
         } header: {
             Text("Browser Extension")
         } footer: {
-            Text("While this source is selected, Boring Notch listens on 127.0.0.1 only and accepts a browser extension only when it presents this pairing token. Regenerating the token disconnects the extension until you paste the new one.")
+            Text("While this source is selected, Notchyard listens on 127.0.0.1 only and accepts a browser extension only when it presents this pairing token. Regenerating the token disconnects the extension until you paste the new one.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

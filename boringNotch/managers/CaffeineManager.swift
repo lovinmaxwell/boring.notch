@@ -33,7 +33,7 @@ final class CaffeineManager: ObservableObject {
         let result = IOPMAssertionCreateWithName(
             kIOPMAssertPreventUserIdleDisplaySleep as CFString,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            "Boring Notch Keep Awake" as CFString,
+            "Notchyard Keep Awake" as CFString,
             &id
         )
 

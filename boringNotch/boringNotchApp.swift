@@ -83,7 +83,7 @@ struct DynamicNotchApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("boring.notch", systemImage: "sparkle", isInserted: $showMenuBarIcon) {
+        MenuBarExtra("Notchyard", systemImage: "sparkle", isInserted: $showMenuBarIcon) {
             Button("Settings") {
                 DispatchQueue.main.async {
                     SettingsWindowController.shared.showWindow()
@@ -95,7 +95,7 @@ struct DynamicNotchApp: App {
                 MenuBarAccessMenu()
                 Divider()
             }
-            Button("Restart Boring Notch") {
+            Button("Restart Notchyard") {
                 ApplicationRelauncher.restart()
             }
             Button("Quit", role: .destructive) {
@@ -658,8 +658,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let alert = NSAlert()
         alert.alertStyle = .informational
         alert.icon = NSApp.applicationIconImage
-        alert.messageText = "Move Boring Notch to Applications"
-        alert.informativeText = "Boring Notch is still running from the installer. To keep it available after you eject the disk image or restart your Mac, drag Boring Notch into Applications, then open the copy in Applications."
+        alert.messageText = "Move Notchyard to Applications"
+        alert.informativeText = "Notchyard is still running from the installer. To keep it available after you eject the disk image or restart your Mac, drag Notchyard into Applications, then open the copy in Applications."
         alert.addButton(withTitle: "Open Applications & Quit")
         alert.addButton(withTitle: "Quit")
 

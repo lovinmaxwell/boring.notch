@@ -59,7 +59,7 @@ struct ScreenTimeSettings: View {
             } header: {
                 Text("General")
             } footer: {
-                Text("Usage is tracked locally by following the frontmost app while Boring Notch is running. No data leaves your Mac.")
+                Text("Usage is tracked locally by following the frontmost app while Notchyard is running. No data leaves your Mac.")
             }
 
             Section {

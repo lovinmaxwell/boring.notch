@@ -187,7 +187,7 @@ struct ExtensionStoreContent: View {
                     Section {
                         Text(statusMessage).font(.callout)
                         if needsRestart {
-                            Button("Restart Boring Notch", action: onRestart)
+                            Button("Restart Notchyard", action: onRestart)
                         }
                     }
                 }
@@ -290,7 +290,7 @@ struct ExtensionStoreDetailView: View {
                     }
                     if let installed {
                         LabeledContent("Installed version", value: installed.version)
-                        LabeledContent("In Boring Notch", value: installed.isEnabled ? "Enabled" : "Disabled")
+                        LabeledContent("In Notchyard", value: installed.isEnabled ? "Enabled" : "Disabled")
                     }
                 } footer: {
                     Text("The developer manages purchases, licenses, and access within their extension.")

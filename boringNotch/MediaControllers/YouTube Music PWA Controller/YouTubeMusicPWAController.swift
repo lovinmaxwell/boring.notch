@@ -3,7 +3,7 @@
 //  boringNotch
 //
 //  Media controller for the official YouTube Music web player, bridged through the
-//  Boring Notch browser extension.
+//  Notchyard browser extension.
 //
 //  This is deliberately separate from `YouTubeMusicController`, which drives the
 //  third-party Pear Desktop app over its localhost API. Both can coexist; users pick

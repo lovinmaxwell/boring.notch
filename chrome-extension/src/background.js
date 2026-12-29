@@ -1,9 +1,9 @@
 /**
- * Service worker: owns the WebSocket connection to the Boring Notch app.
+ * Service worker: owns the WebSocket connection to the Notchyard app.
  *
  * Direction of travel:
- *   content.js --(state)--> here --(ws)--> Boring Notch
- *   Boring Notch --(ws command)--> here --> content.js --> player.js
+ *   content.js --(state)--> here --(ws)--> Notchyard
+ *   Notchyard --(ws command)--> here --> content.js --> player.js
  *
  * MV3 service workers are torn down after 30s idle. Since Chrome 116, WebSocket
  * traffic resets that timer, so KEEPALIVE_MS must stay comfortably under 30s.
@@ -98,7 +98,7 @@ async function connect() {
     await setStatus({
       connected: false,
       authenticated: false,
-      error: 'No pairing token set. Copy it from Boring Notch → Settings → Media and paste it in the extension options.',
+      error: 'No pairing token set. Copy it from Notchyard → Settings → Media and paste it in the extension options.',
     });
     return;
   }
@@ -184,7 +184,7 @@ async function connect() {
     // 'close' always follows; reconnect is handled there.
     if (socket !== ws) return;
     void setStatus({
-      error: 'Boring Notch refused or is not reachable. Is “YouTube Music (Browser)” selected, and is the pairing token current?',
+      error: 'Notchyard refused or is not reachable. Is “YouTube Music (Browser)” selected, and is the pairing token current?',
     });
   });
 }

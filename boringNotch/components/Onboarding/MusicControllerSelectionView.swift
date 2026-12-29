@@ -52,7 +52,7 @@ struct MusicControllerSelectionView: View {
                         }
 
                         if controller == .youtubeMusicPWA,
-                           let url = URL(string: "https://github.com/TheBoredTeam/boring.notch/tree/dev/chrome-extension") {
+                           let url = URL(string: "https://github.com/lovinmaxwell/boring.notch/tree/dev/chrome-extension") {
                             Link("Get the browser extension", destination: url)
                                 .font(.subheadline)
                         }
@@ -187,7 +187,7 @@ extension MediaControllerType {
             )
         case .youtubeMusicPWA:
             LocalizedStringResource(
-                "Uses the official YouTube Music website in your browser. Requires the Boring Notch browser extension and a pairing token.",
+                "Uses the official YouTube Music website in your browser. Requires the Notchyard browser extension and a pairing token.",
                 comment: "Onboarding description of the YouTube Music (Browser) source."
             )
         }
