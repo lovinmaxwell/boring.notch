@@ -36,4 +36,19 @@ final class NowPlayingAvailabilityTests: XCTestCase {
         XCTAssertFalse(availability.offersManualRetry)
         XCTAssertTrue(availability.usesTemporaryFallback)
     }
+
+    func testFailedCheckDuringRecoveryIsRepeated() {
+        XCTAssertTrue(NowPlayingAvailability.unavailable(.probe).needsAnotherRecovery(afterAttempts: 1))
+        XCTAssertTrue(NowPlayingAvailability.unavailable(.probe).needsAnotherRecovery(afterAttempts: 9))
+    }
+
+    /// A check made at launch or from Settings that fails stays failed until the user retries.
+    func testFailedCheckOutsideRecoveryIsNotRepeated() {
+        XCTAssertFalse(NowPlayingAvailability.unavailable(.probe).needsAnotherRecovery(afterAttempts: 0))
+    }
+
+    func testRecoveryStopsOnSuccessAndOnSetupFailure() {
+        XCTAssertFalse(NowPlayingAvailability.available.needsAnotherRecovery(afterAttempts: 3))
+        XCTAssertFalse(NowPlayingAvailability.unavailable(.setup).needsAnotherRecovery(afterAttempts: 3))
+    }
 }
