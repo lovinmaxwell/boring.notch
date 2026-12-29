@@ -22,6 +22,7 @@ import os
 protocol AgentHookServerDelegate: AnyObject, Sendable {
     func handleHook(_ event: AgentHookEvent, connectionID: UUID) async -> Data
     func hookConnectionClosed(_ connectionID: UUID) async
+    func handleStatusLine(_ payload: AgentStatusLinePayload) async
 }
 
 actor AgentHookServer {
@@ -142,6 +143,15 @@ actor AgentHookServer {
             client.buffer = Data()
             guard AgentHookAuth.authorize(request, token: token, port: port) else {
                 send(AgentHTTP.response(status: 401), to: client)
+                return
+            }
+            if AgentHookAuth.route(for: request.path) == .statusLine {
+                guard let payload = AgentStatusLinePayload.parse(request.body, now: Date()) else {
+                    send(AgentHTTP.response(status: 400), to: client)
+                    return
+                }
+                send(AgentHTTP.response(status: 200), to: client)
+                await delegate?.handleStatusLine(payload)
                 return
             }
             guard case .hook(let agent, let eventName)? = AgentHookAuth.route(for: request.path),
