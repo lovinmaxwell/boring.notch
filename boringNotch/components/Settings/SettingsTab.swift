@@ -120,7 +120,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .clipboard: .system("doc.on.clipboard")
         case .timer: .system("timer")
         case .timers: .system("timer.circle")
-        case .scripts: .system("terminal")
+        case .scripts: .system("chevron.left.forwardslash.chevron.right")
         case .cueReader: .system("text.alignleft")
         case .screenTime: .system("hourglass")
         case .capture: .system("camera.viewfinder")

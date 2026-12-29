@@ -284,7 +284,7 @@ struct ScriptsWidget: View {
     @Default(.scriptsFavorites) private var favoriteNames
 
     var body: some View {
-        WidgetTileLayout(symbol: "terminal", title: NotchWidgetKind.scripts.title) {
+        WidgetTileLayout(symbol: NotchWidgetKind.scripts.symbol, title: NotchWidgetKind.scripts.title) {
             let favorites = ScriptListing.favorites(favoriteNames, in: library.entries)
             if favorites.isEmpty {
                 Text("Star scripts in the Scripts window")

@@ -63,7 +63,7 @@ enum NotchWidgetKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .clipboard: "doc.on.clipboard"
         case .shelf: "tray"
         case .battery: "battery.75percent"
-        case .scripts: "terminal"
+        case .scripts: "chevron.left.forwardslash.chevron.right"
         case .cueReader: "text.alignleft"
         case .shortcuts: "bolt.circle"
         case .appVolume: "slider.horizontal.3"
