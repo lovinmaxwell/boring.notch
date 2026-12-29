@@ -26,6 +26,13 @@ final class BrightnessManager: ObservableObject {
 	/// no press is lost — each press used to trigger its own 3-RPC sequence
 	/// (adjust + read + display lookup), and they would queue behind each other.
 	private var pendingDelta: Float = 0
+	/// Size of one key press in the pending batch; keeps the level on the
+	/// same grid as the system brightness keys (BrightnessStepping).
+	private var pendingStep: Float = 0
+	/// Grid level the last key press asked for, and when. Presses within
+	/// `visibleDuration` of it continue from it instead of reading the
+	/// display back while the smooth transition is still fading.
+	private var stepped: (level: Float, at: Date)?
 	private var flushTask: Task<Void, Never>?
 	private var flushTaskToken: UInt64?
 	private var nextFlushTaskToken: UInt64 = 0
@@ -142,12 +149,16 @@ final class BrightnessManager: ObservableObject {
 		flushTask = nil
 		flushTaskToken = nil
 		pendingDelta = 0
+		pendingStep = 0
+		stepped = nil
 		refresh()
 	}
 
 	@MainActor func setRelative(delta: Float) {
 		guard controlEnabled(), let operationTarget = target else { return }
 		pendingDelta += delta
+		let step = abs(delta)
+		if step > 0 { pendingStep = pendingStep > 0 ? min(pendingStep, step) : step }
 		guard flushTask == nil else { return }
 		nextFlushTaskToken &+= 1
 		let taskToken = nextFlushTaskToken
@@ -156,6 +167,7 @@ final class BrightnessManager: ObservableObject {
 			defer {
 				if flushTaskToken == taskToken {
 					pendingDelta = 0
+					pendingStep = 0
 					flushTask = nil
 					flushTaskToken = nil
 				}
@@ -163,8 +175,39 @@ final class BrightnessManager: ObservableObject {
 			while pendingDelta != 0 {
 				guard !Task.isCancelled, controlEnabled(),
 					  flushTaskToken == taskToken, target == operationTarget else { return }
-				let delta = pendingDelta
+				let requested = pendingDelta
+				let step = pendingStep
 				pendingDelta = 0
+				pendingStep = 0
+				// The first press of a burst reads the level fresh so changes
+				// made outside the app (ambient light, Control Center) are
+				// included; later presses continue from the grid level the
+				// burst asked for, because a read mid-fade is not on the grid.
+				let current: Float
+				if let stepped, Date().timeIntervalSince(stepped.at) < visibleDuration {
+					current = stepped.level
+				} else {
+					guard let read = await client.currentScreenBrightness(
+						displayID: operationTarget.displayID),
+						  !Task.isCancelled, controlEnabled(),
+						  flushTaskToken == taskToken, target == operationTarget,
+						  read.displayID == operationTarget.displayID
+					else {
+						if !Task.isCancelled, flushTaskToken == taskToken { invalidateTopology() }
+						return
+					}
+					current = read.brightness
+				}
+				// Snap to the key-step grid so presses land on values such as
+				// 50% instead of carrying an off-grid offset (51%) forever.
+				let level = BrightnessStepping.target(from: current, delta: requested, step: step)
+				let delta = level - current
+				stepped = (level, Date())
+				guard delta != 0 else {
+					publish(brightness: current, touchDate: true)
+					eventSink(current, operationTarget.uuid)
+					continue
+				}
 				guard let result = await client.adjustScreenBrightness(
 					by: delta, displayID: operationTarget.displayID),
 					  !Task.isCancelled, controlEnabled(),
@@ -183,6 +226,7 @@ final class BrightnessManager: ObservableObject {
 	func setAbsolute(value: Float) {
 		let clamped = max(0, min(1, value))
 		guard controlEnabled(), let operationTarget = target else { return }
+		stepped = nil
 		Task { @MainActor [weak self] in
 			guard let self, !Task.isCancelled, controlEnabled(), target == operationTarget,
 				  let result = await client.setScreenBrightness(

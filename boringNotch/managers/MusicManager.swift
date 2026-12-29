@@ -177,6 +177,12 @@ final class MusicManager: ObservableObject {
 
     private var pearPortObserver: AnyCancellable?
     private var browserBridgePortObserver: AnyCancellable?
+    /// Global and local monitors for the keyboard play/previous/next keys.
+    private var transportKeyMonitors: [Any] = []
+    private var transportRefreshTask: Task<Void, Never>?
+    /// Players need a moment to apply a transport command before a read
+    /// reports the new position.
+    private static let transportRefreshDelay: Duration = .milliseconds(300)
 
     // MARK: - Initialization
     init() {
@@ -237,11 +243,45 @@ final class MusicManager: ObservableObject {
                 )
             }
         }
+        observeTransportKeys()
     }
 
     /// Hands a regenerated pairing token to the running bridge, if that source is active.
     func browserBridgeTokenDidChange(_ token: String) {
         (activeController as? YouTubeMusicPWAController)?.updatePairingToken(token)
+    }
+
+    /// The keyboard previous key restarts the current track instead of going
+    /// back when it is a few seconds in. Spotify and the other AppleScript
+    /// players post no change notification for a restart (same track, still
+    /// playing), so the progress bar kept extrapolating from the old position.
+    /// Watching the keys (never consuming them) lets the manager re-read the
+    /// player so the bar jumps back to 0:00.
+    private func observeTransportKeys() {
+        let handler: (NSEvent) -> Void = { [weak self] event in
+            guard TransportKey.isKeyDown(event) else { return }
+            MainActor.assumeIsolated { self?.refreshAfterTransportCommand() }
+        }
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .systemDefined, handler: handler) {
+            transportKeyMonitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .systemDefined, handler: { event in
+            handler(event)
+            return event
+        }) {
+            transportKeyMonitors.append(local)
+        }
+    }
+
+    private func refreshAfterTransportCommand() {
+        transportRefreshTask?.cancel()
+        transportRefreshTask = Task { @MainActor [weak self] in
+            // Read after a queued previous/next command has been sent.
+            await self?.trackCommandTask?.value
+            try? await Task.sleep(for: Self.transportRefreshDelay)
+            guard !Task.isCancelled, let self, !self.isDestroyed else { return }
+            await self.activeController?.updatePlaybackInfo()
+        }
     }
 
     private static func migrateMediaControllerPreferenceIfNeeded() {
@@ -263,6 +303,7 @@ final class MusicManager: ObservableObject {
         runtimeFailureTask?.cancel()
         runtimeRecoveryTask?.cancel()
         noticeDismissalTask?.cancel()
+        transportRefreshTask?.cancel()
         controllerCancellables.removeAll()
         explicitContentLookupTask?.cancel()
         explicitContentLookupTask = nil
@@ -274,6 +315,10 @@ final class MusicManager: ObservableObject {
         guard !isDestroyed else { return }
         isDestroyed = true
         pearPortObserver = nil
+        transportKeyMonitors.forEach(NSEvent.removeMonitor)
+        transportKeyMonitors.removeAll()
+        transportRefreshTask?.cancel()
+        transportRefreshTask = nil
         sourceConfigurationCancellable = nil
         browserBridgePortObserver = nil
 
@@ -1263,12 +1308,14 @@ final class MusicManager: ObservableObject {
         enqueueTrackCommand { controller in
             await controller.nextTrack()
         }
+        refreshAfterTransportCommand()
     }
 
     func previousTrack() {
         enqueueTrackCommand { controller in
             await controller.previousTrack()
         }
+        refreshAfterTransportCommand()
     }
 
     private func enqueueTrackCommand(_ operation: @escaping (any MediaControllerProtocol) async -> Void) {
@@ -1539,5 +1586,24 @@ struct AudioSource: Equatable {
             return (String(text[..<first.lowerBound]), nil)
         }
         return (text, nil)
+    }
+}
+
+/// Hardware play/next/previous keys, as delivered in `.systemDefined` events.
+enum TransportKey {
+    /// NX_KEYTYPE_PLAY, _NEXT, _PREVIOUS, _FAST and _REWIND.
+    private static let keyCodes: ClosedRange<Int> = 16...20
+
+    static func isKeyDown(_ event: NSEvent) -> Bool {
+        event.type == .systemDefined && isKeyDown(subtype: Int(event.subtype.rawValue), data1: event.data1)
+    }
+
+    /// Subtype 8 carries the key code in the high half of `data1` and the
+    /// key state in bits 8-15 (0xA down, 0xB up).
+    static func isKeyDown(subtype: Int, data1: Int) -> Bool {
+        guard subtype == 8 else { return false }
+        let keyCode = (data1 & 0xFFFF_0000) >> 16
+        let state = (data1 & 0xFF00) >> 8
+        return state == 0xA && keyCodes.contains(keyCode)
     }
 }
