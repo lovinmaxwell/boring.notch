@@ -19,6 +19,9 @@ final class MenuBarCollisionDetector: ObservableObject {
     /// with the expanded Now Playing pill on that screen.
     @Published private(set) var collidingScreens: [String: Bool] = [:]
 
+    /// Displays without a notch on which the idle notch lies over a menu bar item.
+    @Published private(set) var idleCoveringScreens: Set<String> = []
+
     private var pollingTask: Task<Void, Never>?
     private var cancellables: Set<AnyCancellable> = []
     private var workspaceObservers: [NSObjectProtocol] = []
@@ -41,6 +44,15 @@ final class MenuBarCollisionDetector: ObservableObject {
 
     private func setupObservers() {
         Defaults.publisher(.menuBarCollisionBehavior)
+            .map(\.newValue)
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateMonitoringState()
+            }
+            .store(in: &cancellables)
+
+        Defaults.publisher(.shrinkIdleNotchOverMenuBar)
             .map(\.newValue)
             .removeDuplicates()
             .receive(on: RunLoop.main)
@@ -81,7 +93,8 @@ final class MenuBarCollisionDetector: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.refreshCollisions()
+                // A display without a notch may have come or gone.
+                self?.updateMonitoringState()
             }
         }
         workspaceObservers.append(screenObserver)
@@ -89,13 +102,18 @@ final class MenuBarCollisionDetector: ObservableObject {
 
     private func updateMonitoringState() {
         let isEnabled = Defaults[.menuBarCollisionBehavior] != .off
+        let watchesIdleNotch = Defaults[.shrinkIdleNotchOverMenuBar]
+            && NSScreen.screens.contains { $0.safeAreaInsets.top <= 0 }
         let isMusicActive = MusicManager.shared.isPlaying || !MusicManager.shared.isPlayerIdle
 
-        guard isEnabled && isMusicActive else {
+        guard (isEnabled && isMusicActive) || watchesIdleNotch else {
             pollingTask?.cancel()
             pollingTask = nil
             if !collidingScreens.isEmpty {
                 collidingScreens = [:]
+            }
+            if !idleCoveringScreens.isEmpty {
+                idleCoveringScreens = []
             }
             return
         }
@@ -113,9 +131,14 @@ final class MenuBarCollisionDetector: ObservableObject {
     }
 
     func refreshCollisions() {
-        guard Defaults[.menuBarCollisionBehavior] != .off else {
+        let watchesPill = Defaults[.menuBarCollisionBehavior] != .off
+        let watchesIdleNotch = Defaults[.shrinkIdleNotchOverMenuBar]
+        guard watchesPill || watchesIdleNotch else {
             if !collidingScreens.isEmpty {
                 collidingScreens = [:]
+            }
+            if !idleCoveringScreens.isEmpty {
+                idleCoveringScreens = []
             }
             return
         }
@@ -131,13 +154,28 @@ final class MenuBarCollisionDetector: ObservableObject {
         let allMenuItemBounds = statusItemBounds + appMenuBounds
 
         var updated: [String: Bool] = [:]
+        var idleCovering: Set<String> = []
         for screen in screens {
             guard let uuid = screen.displayUUID else { continue }
-            updated[uuid] = hasCollision(
-                on: screen,
-                primaryScreenHeight: primaryScreenHeight,
-                menuItemBounds: allMenuItemBounds
-            )
+            if watchesPill {
+                updated[uuid] = hasCollision(
+                    on: screen,
+                    primaryScreenHeight: primaryScreenHeight,
+                    menuItemBounds: allMenuItemBounds
+                )
+            }
+            if watchesIdleNotch, screen.safeAreaInsets.top <= 0,
+               Self.items(
+                   allMenuItemBounds,
+                   overlap: Self.idleNotchSpan(
+                       midX: screen.frame.midX,
+                       closedWidth: getClosedNotchSize(screenUUID: uuid).width),
+                   in: Self.menuBarRow(of: screen, primaryScreenHeight: primaryScreenHeight)) {
+                idleCovering.insert(uuid)
+            }
+        }
+        if idleCovering != idleCoveringScreens {
+            idleCoveringScreens = idleCovering
         }
 
         if updated != collidingScreens {
@@ -151,29 +189,41 @@ final class MenuBarCollisionDetector: ObservableObject {
         menuItemBounds: [CGRect]
     ) -> Bool {
         let pillSpan = expectedNowPlayingPillHorizontalSpan(on: screen)
-        let menuBarHeight = max(
+        return Self.items(
+            menuItemBounds,
+            overlap: (pillSpan.minX - collisionHorizontalMargin)...(pillSpan.maxX + collisionHorizontalMargin),
+            in: Self.menuBarRow(of: screen, primaryScreenHeight: primaryScreenHeight))
+    }
+
+    /// The menu bar's row on `screen` in Quartz global coordinates (top-left origin), which
+    /// AppKit's (bottom-left origin) are converted to.
+    private static func menuBarRow(of screen: NSScreen, primaryScreenHeight: CGFloat) -> CGRect {
+        let height = max(
             screen.frame.maxY - screen.visibleFrame.maxY,
             screen.safeAreaInsets.top,
             24
         )
+        return CGRect(
+            x: screen.frame.minX,
+            y: primaryScreenHeight - screen.frame.maxY,
+            width: screen.frame.width,
+            height: height)
+    }
 
-        // Convert AppKit screen coordinates (bottom-left origin) to Quartz global coordinates (top-left origin).
-        let screenMinX = screen.frame.minX
-        let screenMaxX = screen.frame.maxX
-        let menuBarMinY = primaryScreenHeight - screen.frame.maxY
-        let menuBarMaxY = menuBarMinY + menuBarHeight
-
-        let pillMinX = pillSpan.minX - collisionHorizontalMargin
-        let pillMaxX = pillSpan.maxX + collisionHorizontalMargin
-
-        for rect in menuItemBounds {
-            guard rect.maxY > menuBarMinY && rect.minY < menuBarMaxY else { continue }
-            guard rect.maxX > screenMinX && rect.minX < screenMaxX else { continue }
-            if rect.maxX > pillMinX && rect.minX < pillMaxX {
-                return true
-            }
+    /// Whether any of the items in the menu bar row `bar` reaches into `span`.
+    nonisolated static func items(_ items: [CGRect], overlap span: ClosedRange<CGFloat>, in bar: CGRect) -> Bool {
+        items.contains { rect in
+            rect.maxY > bar.minY && rect.minY < bar.maxY
+                && rect.maxX > bar.minX && rect.minX < bar.maxX
+                && rect.maxX > span.lowerBound && rect.minX < span.upperBound
         }
-        return false
+    }
+
+    /// What the idle notch covers on a display without a notch, as `ContentView` draws it:
+    /// a blank 20 points narrower than the closed width, with the closed padding either side.
+    static func idleNotchSpan(midX: CGFloat, closedWidth: CGFloat) -> ClosedRange<CGFloat> {
+        let half = (closedWidth - 20 + 2 * cornerRadiusInsets.closed.bottom) / 2
+        return (midX - half)...(midX + half)
     }
 
     private func expectedNowPlayingPillHorizontalSpan(on screen: NSScreen) -> (minX: CGFloat, maxX: CGFloat) {
