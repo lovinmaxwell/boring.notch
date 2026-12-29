@@ -178,6 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MusicManager.shared.destroy()
             NotchAvoidanceController.shared.stop()
             windowManager.cleanup()
+            LockScreenWidgetsController.shared.stop()
             LockScreenWidgetCoordinator.shared.shutdown()
             FloatingDropTargetController.shared.stop()
             ScreenTimeManager.shared.stop()
@@ -268,6 +269,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // loads extensions the user installed and enabled (no network).
         BuiltinLiveActivitySource.shared.start()
         ExtensionManager.shared.start()
+        // Lock-screen widgets: nothing is shown until the user turns one on.
+        LockScreenWidgetsController.shared.start()
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()
 

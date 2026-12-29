@@ -887,7 +887,6 @@ extension Defaults.Keys {
     // MARK: Todos
     static let showTodosTab = Key<Bool>("showTodosTab", default: true)
     static let todosCheckboxColor = Key<Color>("todosCheckboxColor", default: .white)
-    static let todosAutoRemoveDelay = Key<Double>("todosAutoRemoveDelay", default: 1.5)
     
     // MARK: Time & date tabs (PR 1369)
     static let showTimeTab = Key<Bool>("showTimeTab", default: false)
