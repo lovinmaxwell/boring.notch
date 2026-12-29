@@ -798,6 +798,10 @@ extension Defaults.Keys {
     static let pomodoroAutoStartNext = Key<Bool>("pomodoroAutoStartNext", default: false)
     static let pomodoroPlaySound = Key<Bool>("pomodoroPlaySound", default: true)
     static let pomodoroShowInClosedNotch = Key<Bool>("pomodoroShowInClosedNotch", default: true)
+    /// Hide the listed apps while a focus phase is running. Off by default.
+    static let pomodoroBlockApps = Key<Bool>("pomodoroBlockApps", default: false)
+    static let pomodoroBlockedApps = Key<Set<String>>("pomodoroBlockedApps", default: [])
+
     // MARK: Bluetooth accessories
     static let showBluetoothAccessories = Key<Bool>("showBluetoothAccessories", default: false)
     /// Adds a Battery tab with the Mac battery next to connected AirPods (left, right and
