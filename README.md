@@ -16,7 +16,7 @@ If a feature here interests you, the best place for it in the long run is still 
 
 Everything from Boring Notch, plus the merged community work. Many additions are off by default and can be turned on in Settings.
 
-- **Music:** Now Playing with Apple Music, Spotify, YouTube Music (app and an optional browser extension), Kaset, LX Music and browsers; synced lyrics in the open and closed notch, word-by-word lyrics, an audio-reactive visualizer, a Spotify queue and playlists, Last.fm scrobbling, song links, browser tab switching.
+- **Music:** Now Playing with Apple Music, Spotify, YouTube Music (app and an optional browser extension), Kaset, LX Music and browsers; synced lyrics in the open and closed notch, word-by-word lyrics, an audio-reactive visualizer (click the animated one to allow live sound), a Spotify queue and playlists, Apple Music's Playing Next list, per-app volume with a slider and mute for each app playing sound (also as a widget), Last.fm scrobbling, song links, browser tab switching.
 - **Calendar:** month and year views, event links for Calendar, Fantastical and BusyCal, calendar colour dots, a timeline view, meeting live activities with one-click join, optional Google Calendar sign-in with your own client ID.
 - **Shelf:** drag and drop with file promises, linked folders, image conversion, clear all, a floating drop target.
 - **Productivity:** clipboard history, a focus timer with app hiding, focus sounds and statistics, todos and daily planning, Apple Notes, screen time, screenshots with text recognition, a colour picker and GIF recording, an Apple Intelligence PDF summary, a website dock, Keep Awake.
