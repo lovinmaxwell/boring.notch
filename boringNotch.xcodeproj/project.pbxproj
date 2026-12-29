@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E7C89CEFDCF35C95C75EB7E0 /* SpotifyLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4261E3800FFCBB083AF0C8E5 /* SpotifyLibrary.swift */; };
+		B9587FB6D29C72B9AD28031C /* GoogleCalendarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69294EDA239977D7C0AB0F76 /* GoogleCalendarManager.swift */; };
+		328A120EC4347CC448772A71 /* ExternalDisplayManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8217DAE3D084B0483D7C413 /* ExternalDisplayManager.swift */; };
+		8ACDC04C1CA1CDB880656F43 /* PlaylistPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF4829A165F5AE01B34C4F3 /* PlaylistPicker.swift */; };
+		9707E587FCD7D44CD2103D3C /* DisplayBrightnessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E266D1012E70F902BDB46103 /* DisplayBrightnessView.swift */; };
+		DA7950E3BA3C108F8D5AFE6F /* GoogleSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 369B90A167919A7923BB1045 /* GoogleSession.swift */; };
 		788D7B2A70B477327DC4C978 /* DistractionBlocklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD8BBDDEB4F411FFE8B6D28 /* DistractionBlocklist.swift */; };
 		11258B537330CB1C68993D6D /* DistractionBlocker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCCAA0B40ACD4C8501643B4 /* DistractionBlocker.swift */; };
 		3939CF53900D587B66E43856 /* PriorityMediaController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */; };
@@ -303,6 +309,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		4261E3800FFCBB083AF0C8E5 /* SpotifyLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyLibrary.swift; sourceTree = "<group>"; };
+		69294EDA239977D7C0AB0F76 /* GoogleCalendarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarManager.swift; sourceTree = "<group>"; };
+		C8217DAE3D084B0483D7C413 /* ExternalDisplayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDisplayManager.swift; sourceTree = "<group>"; };
+		CFF4829A165F5AE01B34C4F3 /* PlaylistPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistPicker.swift; sourceTree = "<group>"; };
+		E266D1012E70F902BDB46103 /* DisplayBrightnessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayBrightnessView.swift; sourceTree = "<group>"; };
+		369B90A167919A7923BB1045 /* GoogleSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSession.swift; sourceTree = "<group>"; };
 		9AD8BBDDEB4F411FFE8B6D28 /* DistractionBlocklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistractionBlocklist.swift; sourceTree = "<group>"; };
 		5DCCAA0B40ACD4C8501643B4 /* DistractionBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistractionBlocker.swift; sourceTree = "<group>"; };
 		E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriorityMediaController.swift; sourceTree = "<group>"; };
@@ -607,6 +619,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		204DFB8AD9E21C3E022FC706 /* Display */ = {
+			isa = PBXGroup;
+			children = (
+				E266D1012E70F902BDB46103 /* DisplayBrightnessView.swift */,
+			);
+			path = Display;
+			sourceTree = "<group>";
+		};
 		DECAF961105AFE606A2FE13B /* Views */ = {
 			isa = PBXGroup;
 			children = (
@@ -853,6 +873,7 @@
 		116398942DF5D6B40052E6AF /* Providers */ = {
 			isa = PBXGroup;
 			children = (
+				369B90A167919A7923BB1045 /* GoogleSession.swift */,
 				116398952DF5D6C00052E6AF /* CalendarServiceProviding.swift */,
 				B9B2A5E5F4D28F1DD9CD0B09 /* MeetingLinkDetector.swift */,
 			);
@@ -966,6 +987,7 @@
 		1471639B2C5D362F0068B555 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				204DFB8AD9E21C3E022FC706 /* Display */,
 				AB2F3E6C98E86364785A24DD /* Dock */,
 				7A8E104A8F676B2CF3A8A23A /* ScreenTime */,
 				506F46C3EA67AF16F623CFD2 /* Capture */,
@@ -994,6 +1016,9 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				4261E3800FFCBB083AF0C8E5 /* SpotifyLibrary.swift */,
+				69294EDA239977D7C0AB0F76 /* GoogleCalendarManager.swift */,
+				C8217DAE3D084B0483D7C413 /* ExternalDisplayManager.swift */,
 				5DCCAA0B40ACD4C8501643B4 /* DistractionBlocker.swift */,
 				B735B338C8E2512FCE65C74A /* BackgroundAppsManager.swift */,
 				914BE3BE11D1EB34171235B6 /* LastFMManager.swift */,
@@ -1236,6 +1261,7 @@
 		B186542E2C6F453B000B926A /* Music */ = {
 			isa = PBXGroup;
 			children = (
+				CFF4829A165F5AE01B34C4F3 /* PlaylistPicker.swift */,
 				9458F22DF6FA2DFD731D31CC /* WavySlider.swift */,
 				6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */,
 				80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */,
@@ -1469,6 +1495,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E7C89CEFDCF35C95C75EB7E0 /* SpotifyLibrary.swift in Sources */,
+				B9587FB6D29C72B9AD28031C /* GoogleCalendarManager.swift in Sources */,
+				328A120EC4347CC448772A71 /* ExternalDisplayManager.swift in Sources */,
+				8ACDC04C1CA1CDB880656F43 /* PlaylistPicker.swift in Sources */,
+				9707E587FCD7D44CD2103D3C /* DisplayBrightnessView.swift in Sources */,
+				DA7950E3BA3C108F8D5AFE6F /* GoogleSession.swift in Sources */,
 				788D7B2A70B477327DC4C978 /* DistractionBlocklist.swift in Sources */,
 				11258B537330CB1C68993D6D /* DistractionBlocker.swift in Sources */,
 				3939CF53900D587B66E43856 /* PriorityMediaController.swift in Sources */,

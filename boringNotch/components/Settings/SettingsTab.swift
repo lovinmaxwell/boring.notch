@@ -10,6 +10,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notch
     case appearance
     case media
+    case spotify
     case visualizer
     case calendar
     case calendarLayout
@@ -30,6 +31,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case mirror
     case battery
     case osd
+    case externalDisplay
     case notifications
     case liveActivities
     case shortcuts
@@ -48,6 +50,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: "Notch"
         case .appearance: "Appearance"
         case .media: "Media"
+        case .spotify: "Spotify"
         case .visualizer: "Visualizer"
         case .calendar: "Calendar"
         case .calendarLayout: "Calendar Layout"
@@ -68,6 +71,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .mirror: "Mirror"
         case .battery: "Battery"
         case .osd: "OSD"
+        case .externalDisplay: "External Display"
         case .notifications: "Notifications"
         case .liveActivities: "Live Activities"
         case .shortcuts: "Shortcuts"
@@ -81,6 +85,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: .custom("notch")
         case .appearance: .system("paintbrush")
         case .media: .system("play.rectangle")
+        case .spotify: .system("music.note.list")
         case .visualizer: .system("waveform")
         case .calendar: .system("calendar")
         case .calendarLayout: .system("arrow.left.and.right")
@@ -101,6 +106,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .mirror: .system("video")
         case .battery: .system("battery.100.bolt")
         case .osd: .system("dial.medium.fill")
+        case .externalDisplay: .system("display")
         case .notifications: .system("bell.badge")
         case .liveActivities: .system("sparkles.rectangle.stack")
         case .shortcuts: .system("keyboard")
@@ -117,6 +123,7 @@ extension SettingsTab {
         case .notch: NotchSettingsView.SearchKey.entries
         case .appearance: AppearanceSettingsView.SearchKey.entries
         case .media: MediaSettingsView.SearchKey.entries
+        case .spotify: SpotifySettings.SearchKey.entries
         case .visualizer: VisualizerSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
@@ -137,6 +144,7 @@ extension SettingsTab {
         case .mirror: WebcamSettingsView.SearchKey.entries
         case .battery: BatterySettingsView.SearchKey.entries
         case .osd: OSDSettings.SearchKey.entries
+        case .externalDisplay: ExternalDisplaySettings.SearchKey.entries
         case .notifications: NotificationSettingsView.SearchKey.entries
         case .liveActivities: LiveActivitySettingsView.SearchKey.entries
         case .shortcuts: ShortcutsSettingsView.SearchKey.entries

@@ -41,6 +41,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case notifications
     /// Websites pinned for quick access (PR 1109).
     case dock
+    /// Hardware brightness of external displays over DDC/CI (PR 1824).
+    case display
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
     case dailyPlanning
@@ -88,6 +90,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .notifications
         case "dock":
             self = .dock
+        case "display":
+            self = .display
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -129,6 +133,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Notifications"
         case .dock:
             "Dock"
+        case .display:
+            "Display"
         case .dailyPlanning:
             "Planning"
         }
@@ -168,6 +174,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "bell.fill"
         case .dock:
             "bookmark.fill"
+        case .display:
+            "sun.max.fill"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -210,6 +218,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.notificationHistoryEnabled] && Defaults[.notificationLiveActivity]
         case .dock:
             return Defaults[.showDock]
+        case .display:
+            return Defaults[.showDisplayTab]
         case .dailyPlanning:
             return false
         }

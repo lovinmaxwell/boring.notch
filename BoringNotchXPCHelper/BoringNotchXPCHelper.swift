@@ -362,6 +362,16 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         reply(nil, nil)
     }
 
+    // MARK: - External Display Brightness
+
+    @objc func externalDisplayBrightness(_ displayID: UInt32, with reply: @escaping (NSNumber?) -> Void) {
+        ExternalDisplayBrightness.shared.read(displayID) { reply($0.map { NSNumber(value: $0) }) }
+    }
+
+    @objc func setExternalDisplayBrightness(_ value: Float, displayID: UInt32, with reply: @escaping (Bool) -> Void) {
+        ExternalDisplayBrightness.shared.write(value, to: displayID, reply: reply)
+    }
+
     // MARK: - Lunar Events
 
     @objc func displayIDForBrightness(with reply: @escaping (NSNumber?) -> Void) {

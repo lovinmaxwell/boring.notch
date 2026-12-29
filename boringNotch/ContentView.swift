@@ -1113,6 +1113,8 @@ struct ContentView: View {
                             BibleVersePanelView()
                         case .dock:
                             DockView()
+                        case .display:
+                            DisplayBrightnessView()
                         case .notifications:
                             NotificationHistoryView()
                         case .camera:
