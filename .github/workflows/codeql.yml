@@ -74,9 +74,29 @@ jobs:
           -onlyUsePackageVersionsFromResolvedFile
 
     # The app compiles a .metal shader, and some runner images ship without the toolchain.
+    # Under CodeQL's build tracer, xcodebuild cannot query downloaded components
+    # ("Failed querying assets for assetType (com.apple.MobileAsset.MetalToolchain)"),
+    # so the build falls back to the stub `metal` in XcodeDefault. See
+    # https://github.com/github/codeql-action/issues/3978. Look the toolchain up
+    # here, before tracing starts, and hand its location to the build step.
     - name: Install Metal toolchain
+      id: metal
       if: matrix.language == 'swift'
-      run: xcodebuild -downloadComponent MetalToolchain
+      run: |
+        xcodebuild -downloadComponent MetalToolchain
+
+        component="$(xcodebuild -showComponent MetalToolchain -json)"
+        echo "$component"
+        identifier="$(printf '%s' "$component" | plutil -extract toolchainIdentifier raw -o - -)"
+        search_path="$(printf '%s' "$component" | plutil -extract toolchainSearchPath raw -o - -)"
+
+        xcodebuild -version
+        id -un
+        ls -l "$search_path/Metal.xctoolchain/usr/bin/metal"
+        xcrun metal -v || true
+
+        echo "identifier=$identifier" >> "$GITHUB_OUTPUT"
+        echo "search-path=$search_path" >> "$GITHUB_OUTPUT"
 
     # Add any setup steps before running the `github/codeql-action/init` action.
     # This includes steps like installing compilers or runtimes (`actions/setup-node`
@@ -99,8 +119,17 @@ jobs:
 
     - name: Build Boring Notch
       if: matrix.language == 'swift'
+      env:
+        # Registers the toolchain by path, which needs no component query.
+        EXTERNAL_TOOLCHAINS_DIR: ${{ steps.metal.outputs.search-path }}
+        TOOLCHAINS: ${{ steps.metal.outputs.identifier }}
       run: |
         set -o pipefail
+
+        # Diagnostics only: what the traced process tree can see.
+        xcodebuild -showComponent MetalToolchain || true
+        xcodebuild -find metal || true
+        ls -l "$EXTERNAL_TOOLCHAINS_DIR/Metal.xctoolchain/usr/bin/metal" || true
 
         xcodebuild \
           -project boringNotch.xcodeproj \
