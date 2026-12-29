@@ -7,6 +7,7 @@
 
 import AppKit
 import AVFoundation
+import CoreMedia
 import PDFKit
 import UniformTypeIdentifiers
 import XCTest
@@ -36,17 +37,17 @@ final class FileConversionTests: XCTestCase {
 
     func testVideoOffersContainersGIFAndSoundButNotItsOwnFormat() {
         let fromMOV = FileConversionMatrix.targets(for: .video, sourceType: .quickTimeMovie, writableImageTypes: allImageTypes)
-        XCTAssertEqual(fromMOV, [.mp4, .gif, .m4a, .wav, .aiff])
+        XCTAssertEqual(fromMOV, [.mp4, .gif, .m4a, .wav, .aiff, .mp3])
         let fromMP4 = FileConversionMatrix.targets(for: .video, sourceType: .mpeg4Movie, writableImageTypes: allImageTypes)
-        XCTAssertEqual(fromMP4, [.mov, .gif, .m4a, .wav, .aiff])
+        XCTAssertEqual(fromMP4, [.mov, .gif, .m4a, .wav, .aiff, .mp3])
     }
 
     func testAudioOffersOnlyOtherAudioFormats() {
         XCTAssertEqual(FileConversionMatrix.targets(for: .audio, sourceType: .mp3, writableImageTypes: allImageTypes), [.m4a, .wav, .aiff])
-        XCTAssertEqual(FileConversionMatrix.targets(for: .audio, sourceType: .wav, writableImageTypes: allImageTypes), [.m4a, .aiff])
+        XCTAssertEqual(FileConversionMatrix.targets(for: .audio, sourceType: .wav, writableImageTypes: allImageTypes), [.m4a, .aiff, .mp3])
         let m4a = UTType("com.apple.m4a-audio")!
-        XCTAssertEqual(FileConversionMatrix.targets(for: .audio, sourceType: m4a, writableImageTypes: allImageTypes), [.wav, .aiff])
-        XCTAssertEqual(FileConversionMatrix.targets(for: .audio, sourceType: .aiff, writableImageTypes: allImageTypes), [.m4a, .wav])
+        XCTAssertEqual(FileConversionMatrix.targets(for: .audio, sourceType: m4a, writableImageTypes: allImageTypes), [.wav, .aiff, .mp3])
+        XCTAssertEqual(FileConversionMatrix.targets(for: .audio, sourceType: .aiff, writableImageTypes: allImageTypes), [.m4a, .wav, .mp3])
     }
 
     func testImagesOfferOnlyFormatsThisMacCanWritePlusPDF() {
@@ -63,6 +64,7 @@ final class FileConversionTests: XCTestCase {
 
     func testMixedDropsOfferOnlyWhatEveryFileSupports() {
         XCTAssertEqual(FileConversionMatrix.commonTargets(for: [.quickTimeMovie, .mp3], writableImageTypes: allImageTypes), [.m4a, .wav, .aiff])
+        XCTAssertEqual(FileConversionMatrix.commonTargets(for: [.quickTimeMovie, .wav], writableImageTypes: allImageTypes), [.m4a, .aiff, .mp3])
         XCTAssertEqual(FileConversionMatrix.commonTargets(for: [.png, .rtf], writableImageTypes: allImageTypes), [.pdf])
         XCTAssertEqual(FileConversionMatrix.commonTargets(for: [.png, .zip], writableImageTypes: allImageTypes), [])
         XCTAssertEqual(FileConversionMatrix.commonTargets(for: [], writableImageTypes: allImageTypes), [])
@@ -174,6 +176,58 @@ final class FileConversionTests: XCTestCase {
         XCTAssertEqual(m4a.pathExtension, "m4a")
         let m4aDuration = try await duration(of: m4a)
         XCTAssertEqual(m4aDuration, 0.5, accuracy: 0.1)
+    }
+
+    func testToneEncodedToMP3DecodesBackToTheSameTone() async throws {
+        let tone = try makeTone(seconds: 1)
+        let outputs = try await FileConversionCenter.run([tone], to: .mp3, mp3Bitrate: .kbps128) { _ in }
+        let mp3 = try XCTUnwrap(outputs.first)
+        defer { try? FileManager.default.removeItem(at: mp3.deletingLastPathComponent()) }
+        XCTAssertEqual(mp3.pathExtension, "mp3")
+        let header = try FileHandle(forReadingFrom: mp3).read(upToCount: 2) ?? Data()
+        XCTAssertEqual(header.first, 0xFF, "starts with an MPEG frame sync")
+
+        let asset = AVURLAsset(url: mp3)
+        let track = try await asset.loadTracks(withMediaType: .audio).first
+        let format = try await XCTUnwrap(track).load(.formatDescriptions).first
+        XCTAssertEqual(format.map(CMFormatDescriptionGetMediaSubType), kAudioFormatMPEGLayer3)
+        let seconds = try await asset.load(.duration).seconds
+        XCTAssertEqual(seconds, 1, accuracy: 0.1)
+
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: try XCTUnwrap(track), outputSettings: [
+            AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
+            AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false, AVNumberOfChannelsKey: 1,
+        ])
+        reader.add(output)
+        XCTAssertTrue(reader.startReading())
+        var samples: [Int16] = []
+        while let buffer = output.copyNextSampleBuffer(), let block = CMSampleBufferGetDataBuffer(buffer) {
+            var chunk = [Int16](repeating: 0, count: CMBlockBufferGetDataLength(block) / 2)
+            _ = chunk.withUnsafeMutableBytes { CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: $0.count, destination: $0.baseAddress!) }
+            samples += chunk
+        }
+        XCTAssertGreaterThan(samples.count, 40_000)
+        // Middle half only, away from encoder delay and padding.
+        let middle = samples[(samples.count / 4)..<(samples.count * 3 / 4)]
+        var crossings = 0
+        var previous = middle.first ?? 0
+        for sample in middle.dropFirst() {
+            if (previous < 0) != (sample < 0) { crossings += 1 }
+            previous = sample
+        }
+        let seconds2 = Double(middle.count) / 44_100
+        let frequency = Double(crossings) / 2 / seconds2
+        XCTAssertEqual(frequency, 440, accuracy: 15, "decoded pitch matches the 440 Hz input")
+        let peak = middle.map { abs(Int($0)) }.max() ?? 0
+        XCTAssertGreaterThan(peak, 10_000, "the tone survives at about its original level (0.5 of full scale)")
+    }
+
+    func testMP3RatesAndBufferSizing() {
+        XCTAssertEqual(MP3Encoder.encodingSampleRate(for: 48_000), 48_000)
+        XCTAssertEqual(MP3Encoder.encodingSampleRate(for: 96_000), 44_100)
+        XCTAssertEqual(MP3Encoder.outputBufferSize(forFrames: 1_152), 1_152 + 288 + 7_200)
+        XCTAssertEqual(MP3Bitrate.allCases.map(\.rawValue), [128, 192, 256, 320])
     }
 
     func testAudioWithoutVideoCannotBecomeAGIF() async {
