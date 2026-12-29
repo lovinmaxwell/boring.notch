@@ -84,6 +84,9 @@ final class TerminalNSView: NSView, @preconcurrency NSTextInputClient {
     private var selectionAnchor: TerminalPosition?
     private var selectionEnd: TerminalPosition?
     private var markedText = ""
+    /// Keeps the notch open while the terminal has keyboard focus.
+    private let focusHold = TerminalFocusHold()
+    private var resignKeyObserver: NSObjectProtocol?
 
     var onFocusChange: ((Bool) -> Void)?
 
@@ -133,21 +136,56 @@ final class TerminalNSView: NSView, @preconcurrency NSTextInputClient {
         window?.makeFirstResponder(self)
     }
 
+    /// Gives keyboard focus back (Escape at the prompt, a click outside): the notch may close again.
+    func releaseFocus() {
+        guard let window else { return }
+        if window.firstResponder === self { window.makeFirstResponder(nil) }
+        focusHold.update(focused: false)
+        guard let notchWindow else { return }
+        notchWindow.wantsKeyForTextInput = false
+        if !notchWindow.wantsKeyForCalendar, notchWindow.keyboardInputOwner == nil, notchWindow.isKeyWindow {
+            notchWindow.resignKey()
+        }
+    }
+
     override func becomeFirstResponder() -> Bool {
         needsDisplay = true
+        focusHold.update(focused: true)
         onFocusChange?(true)
         return true
     }
 
     override func resignFirstResponder() -> Bool {
         needsDisplay = true
+        focusHold.update(focused: false)
         onFocusChange?(false)
         return true
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
-        if newWindow == nil { notchWindow?.wantsKeyForTextInput = false }
+        if let resignKeyObserver {
+            NotificationCenter.default.removeObserver(resignKeyObserver)
+            self.resignKeyObserver = nil
+        }
+        if newWindow == nil {
+            focusHold.update(focused: false)
+            notchWindow?.wantsKeyForTextInput = false
+        }
         super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window else { return }
+        // A click in another app takes the key window away: that releases the terminal's focus.
+        resignKeyObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: window, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.window?.firstResponder === self else { return }
+                self.releaseFocus()
+            }
+        }
     }
 
     private var isFocused: Bool { window?.firstResponder === self && window?.isKeyWindow == true }
@@ -373,6 +411,17 @@ final class TerminalNSView: NSView, @preconcurrency NSTextInputClient {
             super.keyDown(with: event)
             return
         }
+        var modifiers: TerminalKeyModifiers = []
+        if flags.contains(.shift) { modifiers.insert(.shift) }
+        if flags.contains(.option) { modifiers.insert(.option) }
+        if flags.contains(.control) { modifiers.insert(.control) }
+
+        if TerminalKeyEncoder.key(forKeyCode: event.keyCode) == .escape, !hasMarkedText(),
+           TerminalEscapeRule.releasesFocus(
+               alternateScreen: controller.state == .running && emulator.isAlternateScreen, modifiers: modifiers) {
+            releaseFocus()
+            return
+        }
         switch controller.state {
         case .exited, .failed:
             if TerminalKeyEncoder.key(forKeyCode: event.keyCode) == .enter { controller.restart() }
@@ -387,11 +436,6 @@ final class TerminalNSView: NSView, @preconcurrency NSTextInputClient {
             inputContext?.handleEvent(event)
             return
         }
-        var modifiers: TerminalKeyModifiers = []
-        if flags.contains(.shift) { modifiers.insert(.shift) }
-        if flags.contains(.option) { modifiers.insert(.option) }
-        if flags.contains(.control) { modifiers.insert(.control) }
-
         if let key = TerminalKeyEncoder.key(forKeyCode: event.keyCode) {
             send(TerminalKeyEncoder.sequence(for: key, modifiers: modifiers, applicationCursorKeys: emulator.applicationCursorKeys))
             return

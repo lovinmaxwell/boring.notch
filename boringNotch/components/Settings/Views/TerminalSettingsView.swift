@@ -45,7 +45,7 @@ struct TerminalSettingsView: View {
             } header: {
                 Text("Keyboard and text")
             } footer: {
-                Text("With Option as Meta, Option plus a key sends Escape and the key (for shell and editor shortcuts) instead of typing your keyboard layout's Option character. Click the terminal to type in it; ⌘C copies the selection and ⌘V pastes.")
+                Text("With Option as Meta, Option plus a key sends Escape and the key (for shell and editor shortcuts) instead of typing your keyboard layout's Option character. Click the terminal to type in it; the notch stays open while you type. Escape at the prompt stops typing (full-screen programs such as vim still get Escape; Option-Escape or Control-[ always send it). ⌘C copies the selection and ⌘V pastes.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
