@@ -12,7 +12,6 @@ import Defaults
 import SwiftUI
 
 struct BoringHeader: View {
-    @ObservedObject private var codex = CodexActivityManager.shared
     /// Observed so installing or removing an extension tab updates the bar.
     @ObservedObject private var extensionTabs = ExtensionTabRegistry.shared
     @EnvironmentObject var vm: BoringViewModel
@@ -80,19 +79,6 @@ struct BoringHeader: View {
                         )
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                     } else {
-                        if codex.canShowDetails {
-                            Button {
-                                let wasShowing = coordinator.currentView == .music && codex.isShowingDetails
-                                coordinator.currentView = .music
-                                codex.isShowingDetails = !wasShowing
-                            } label: {
-                                Image(systemName: codex.isShowingDetails ? "music.note" : "terminal")
-                                    .foregroundStyle(.white)
-                                    .frame(width: 30, height: 30)
-                            }
-                            .buttonStyle(.plain)
-                            .help(codex.isShowingDetails ? "Music" : "Codex conversations")
-                        }
                         if musicManager.isPlaying {
                             MusicVisualizer(
                                 isPlaying: musicManager.isPlaying,
