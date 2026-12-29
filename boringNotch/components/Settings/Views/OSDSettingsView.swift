@@ -12,6 +12,7 @@ import CoreGraphics
 struct OSDSettings: View {
     // Defaults-backed storage
     @Default(.osdReplacement) private var osdReplacementDefault
+    @Default(.osdKeepBoth) private var osdKeepBothDefault
     @Default(.showOpenNotchOSD) private var showOpenNotchOSDDefault
     @Default(.optionKeyAction) private var optionKeyActionDefault
     @Default(.osdKeyStepCount) private var osdKeyStepCountDefault
@@ -21,14 +22,43 @@ struct OSDSettings: View {
     @State private var menuBarBrightnessSupported = true
     @ObservedObject private var xpcClient = XPCHelperClient.shared
 
+    private var osdMode: OSDPresentationMode {
+        OSDPresentationMode(osdReplacement: osdReplacementDefault, osdKeepBoth: osdKeepBothDefault)
+    }
+
+    private var osdModeBinding: Binding<OSDPresentationMode> {
+        Binding(
+            get: { osdMode },
+            set: { mode in
+                osdKeepBothDefault = mode == .keepBoth
+                osdReplacementDefault = mode == .replaceSystem
+            }
+        )
+    }
+
+    private var osdModeDescription: LocalizedStringKey {
+        switch osdMode {
+        case .off:
+            "Uses only the standard macOS volume and brightness indicator."
+        case .keepBoth:
+            "Shows the notch OSD alongside the macOS indicator. No Accessibility permission required."
+        case .replaceSystem:
+            "Hides the macOS indicator and shows only the notch OSD. Requires Accessibility permission."
+        }
+    }
+
     var body: some View {
         Form {
             Section(header: Text("General")) {
-                Defaults.Toggle(key: .osdReplacement) {
-                    Text("Replace System OSD")
+                Picker("OSD mode", selection: osdModeBinding) {
+                    Text("Off").tag(OSDPresentationMode.off)
+                    Text("Keep both").tag(OSDPresentationMode.keepBoth)
+                    Text("Replace System OSD").tag(OSDPresentationMode.replaceSystem)
                 }
-                .settingsSearchAnchor(SearchKey.replaceSystemOSD)
-                if osdReplacementDefault {
+                .pickerStyle(.segmented)
+                .settingsSearchAnchor(SearchKey.osdMode)
+                HelpText(osdModeDescription)
+                if osdMode != .off {
                     Defaults.Toggle(key: .inlineOSD) {
                         Text("Use inline style")
                     }
@@ -36,7 +66,7 @@ struct OSDSettings: View {
                 }
             }
 
-            if osdReplacementDefault {
+            if osdMode == .replaceSystem {
                 Section(header: Text("Control Sources"), footer: Text("Select which provider to use for system controls. BetterDisplay and Lunar require their respective apps to be installed and running.")) {
                     Picker("Brightness Source", selection: $osdBrightnessSourceDefault) {
                         ForEach(OSDControlSource.allCases) { source in
@@ -113,7 +143,9 @@ struct OSDSettings: View {
                         .padding(.vertical, 4)
                     }
                 }
+            }
 
+            if osdMode != .off {
                 Section(header: Text("Appearance")) {
                     Defaults.Toggle(key: .enableGradient) {
                         Text("Enable gradient")
@@ -145,7 +177,9 @@ struct OSDSettings: View {
                     }
                     .settingsSearchAnchor(SearchKey.closedNotchPercentage)
                 }
+            }
 
+            if osdMode == .replaceSystem {
                 Section(header: Text("Interaction")) {
                     Picker("Option (⌥) Key Behavior", selection: $optionKeyActionDefault) {
                         ForEach(OptionKeyAction.allCases) { action in
@@ -192,7 +226,7 @@ struct OSDSettings: View {
 
 extension OSDSettings {
     enum SearchKey: String, SettingsSearchKey {
-        case replaceSystemOSD
+        case osdMode
         case inlineStyle
         case brightnessSource
         case volumeSource
@@ -209,31 +243,34 @@ extension OSDSettings {
 
         var definition: SettingsSearchDefinition<Self> {
             switch self {
-            case .replaceSystemOSD:
+            case .osdMode:
                 .init(
-                    "Replace System OSD", section: "General",
-                    keywords: [.init("HUD", comment: "Search keyword for the OSD settings."), "Volume", "Brightness"])
-            case .inlineStyle: .init("Use inline style", section: "General", revealedBy: .replaceSystemOSD)
+                    "OSD mode", section: "General",
+                    keywords: [
+                        .init("HUD", comment: "Search keyword for the OSD settings."), "Volume", "Brightness",
+                        "Keep both", "Replace System OSD",
+                    ])
+            case .inlineStyle: .init("Use inline style", section: "General", revealedBy: .osdMode)
             case .brightnessSource:
-                .init("Brightness Source", section: "Control Sources", revealedBy: .replaceSystemOSD)
+                .init("Brightness Source", section: "Control Sources", revealedBy: .osdMode)
             case .volumeSource:
-                .init("Volume Source", section: "Control Sources", revealedBy: .replaceSystemOSD)
-            case .gradient: .init("Enable gradient", section: "Appearance", revealedBy: .replaceSystemOSD)
-            case .shadow: .init("Show shadow", section: "Appearance", revealedBy: .replaceSystemOSD)
-            case .accentColor: .init("Use accent color", section: "Appearance", revealedBy: .replaceSystemOSD)
+                .init("Volume Source", section: "Control Sources", revealedBy: .osdMode)
+            case .gradient: .init("Enable gradient", section: "Appearance", revealedBy: .osdMode)
+            case .shadow: .init("Show shadow", section: "Appearance", revealedBy: .osdMode)
+            case .accentColor: .init("Use accent color", section: "Appearance", revealedBy: .osdMode)
             case .openNotchOSD:
-                .init("Show OSD in open notch", section: "Visibility", revealedBy: .replaceSystemOSD)
+                .init("Show OSD in open notch", section: "Visibility", revealedBy: .osdMode)
             case .openNotchPercentage:
                 .init("Show percentage (open notch)", section: "Visibility", revealedBy: .openNotchOSD)
             case .closedNotchPercentage:
-                .init("Show percentage (closed notch)", section: "Visibility", revealedBy: .replaceSystemOSD)
+                .init("Show percentage (closed notch)", section: "Visibility", revealedBy: .osdMode)
             case .optionKeyBehavior:
-                .init("Option (⌥) Key Behavior", section: "Interaction", revealedBy: .replaceSystemOSD)
+                .init("Option (⌥) Key Behavior", section: "Interaction", revealedBy: .osdMode)
             case .keyStepCount:
                 .init(
                     "Steps per full range", section: "Interaction",
                     keywords: ["Step", "Increment", "Volume", "Brightness"],
-                    revealedBy: .replaceSystemOSD)
+                    revealedBy: .osdMode)
             }
         }
     }

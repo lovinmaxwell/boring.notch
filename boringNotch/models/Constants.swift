@@ -219,6 +219,7 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
     case appleMusic
     case spotify
     case youtubeMusic
+    case kaset
 
     var id: String { self.rawValue }
 
@@ -228,6 +229,7 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
         case "appleMusic", "Apple Music": self = .appleMusic
         case "spotify", "Spotify": self = .spotify
         case "youtubeMusic", "YouTube Music": self = .youtubeMusic
+        case "kaset", "Kaset": self = .kaset
         default: return nil
         }
     }
@@ -255,6 +257,8 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
             "Spotify"
         case .youtubeMusic:
             "YouTube Music"
+        case .kaset:
+            "Kaset"
         }
     }
 
@@ -271,6 +275,73 @@ enum Mood: String, CaseIterable, Identifiable, Defaults.Serializable {
     case surprised
     
     var id: String { rawValue }
+}
+
+/// One entry in the ordered media-source priority list: which source, and whether it participates.
+/// Array order == priority (earlier wins). `Now Playing` is kept last by convention (see `canonicalOrder`).
+struct MediaSourceEntry: Codable, Defaults.Serializable, Hashable, Identifiable {
+    let type: MediaControllerType
+    var isEnabled: Bool
+    var id: MediaControllerType { type }
+
+    init(type: MediaControllerType, isEnabled: Bool) {
+        self.type = type
+        self.isEnabled = isEnabled
+    }
+
+    // Hand-coded so we don't require `MediaControllerType` itself to be `Codable` (it's a
+    // RawRepresentable `Defaults.Serializable`, and adding `Codable` there risks a bridge ambiguity).
+    // An unknown raw value (e.g. after a downgrade) fails decoding, so Defaults falls back to the default list.
+    private enum CodingKeys: String, CodingKey { case type, isEnabled }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let raw = try container.decode(String.self, forKey: .type)
+        guard let parsed = MediaControllerType(rawValue: raw) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .type, in: container,
+                debugDescription: "Unknown MediaControllerType raw value: \(raw)")
+        }
+        self.type = parsed
+        self.isEnabled = try container.decode(Bool.self, forKey: .isEnabled)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(type.rawValue, forKey: .type)
+        try container.encode(isEnabled, forKey: .isEnabled)
+    }
+}
+
+extension MediaSourceEntry {
+    /// App-specific sources first (in enum order), generic `Now Playing` pinned last.
+    static var canonicalOrder: [MediaControllerType] {
+        MediaControllerType.allCases.filter { $0 != .nowPlaying } + [.nowPlaying]
+    }
+
+    /// List seeded from the single-source choice when multiple sources are first turned on: the chosen
+    /// source first in line, with generic `Now Playing` enabled last as the catch-all.
+    static func seededList(preferred: MediaControllerType) -> [MediaSourceEntry] {
+        let enabled: Set<MediaControllerType> = [preferred, .nowPlaying]
+        let apps = canonicalOrder.filter { $0 != .nowPlaying }
+        let ordered = (preferred == .nowPlaying ? apps : [preferred] + apps.filter { $0 != preferred }) + [.nowPlaying]
+        return ordered.map { MediaSourceEntry(type: $0, isEnabled: enabled.contains($0)) }
+    }
+
+    /// Stored-key default: every source listed, only `Now Playing` enabled. Replaced by
+    /// `seededList(preferred:)` the first time multiple sources are turned on.
+    static var defaultList: [MediaSourceEntry] {
+        canonicalOrder.map { MediaSourceEntry(type: $0, isEnabled: $0 == .nowPlaying) }
+    }
+}
+
+extension Array where Element == MediaSourceEntry {
+    /// Enabled sources in priority order, with `Now Playing` forced last and duplicates removed.
+    var enabledTypesInPriority: [MediaControllerType] {
+        let ordered = filter { $0.type != .nowPlaying } + filter { $0.type == .nowPlaying }
+        var seen = Set<MediaControllerType>()
+        return ordered.filter { $0.isEnabled && seen.insert($0.type).inserted }.map { $0.type }
+    }
 }
 
 // Sneak peek styles for selection in settings
@@ -406,6 +477,25 @@ enum OSDControlSource: String, CaseIterable, Identifiable, Defaults.Serializable
     }
 }
 
+/// How volume and brightness changes are presented in the notch.
+enum OSDPresentationMode: Hashable {
+    /// Only the macOS indicator.
+    case off
+    /// The notch OSD follows system changes; the macOS indicator stays.
+    case keepBoth
+    /// Media keys are intercepted and the notch OSD replaces the macOS one.
+    case replaceSystem
+
+    init(osdReplacement: Bool, osdKeepBoth: Bool) {
+        self = osdReplacement ? .replaceSystem : (osdKeepBoth ? .keepBoth : .off)
+    }
+
+    static var current: OSDPresentationMode {
+        OSDPresentationMode(
+            osdReplacement: Defaults[.osdReplacement], osdKeepBoth: Defaults[.osdKeepBoth])
+    }
+}
+
 enum UpdateChannel: String, CaseIterable, Identifiable, Defaults.Serializable {
     case stable
     case beta
@@ -506,6 +596,14 @@ enum CaffeineTimeoutOption: Double, CaseIterable, Identifiable, Defaults.Seriali
 extension CaptureDestination: Defaults.Serializable {}
 extension ColorFormat: Defaults.Serializable {}
 
+/// A website pinned to the Dock tab (PR 1109).
+struct DockItem: Codable, Hashable, Identifiable, Defaults.Serializable {
+    var id = UUID()
+    var name: String
+    var url: URL
+    var imageURL: URL?
+}
+
 extension Defaults.Keys {
     // MARK: General
     static let appLanguage = Key<AppLanguage>("appLanguage", default: .system)
@@ -550,10 +648,13 @@ extension Defaults.Keys {
 
     // MARK: Appearance
     // static let alwaysShowTabs = Key<Bool>("alwaysShowTabs", default: true)
+    static let showBackgroundAppIcons = Key<Bool>("showBackgroundAppIcons", default: false)
     static let showMirror = Key<Bool>("showMirror", default: false)
     static let isMirrored = Key<Bool>("isMirrored", default: true)
     static let mirrorShape = Key<MirrorShapeEnum>("mirrorShape", default: MirrorShapeEnum.rectangle)
     static let mirrorCameraID = Key<String?>("mirrorCameraID", default: nil)
+    /// A Camera tab in the open notch with a larger preview from the mirror camera (PR 1792).
+    static let showCameraTab = Key<Bool>("showCameraTab", default: false)
     static let settingsIconInNotch = Key<Bool>("settingsIconInNotch", default: true)
     static let showMicrophoneButtonInNotch = Key<Bool>("showMicrophoneButtonInNotch", default: true)
     static let showMuteIndicator = Key<Bool>("showMuteIndicator", default: true)
@@ -586,6 +687,9 @@ extension Defaults.Keys {
 
     // MARK: System stats
     static let systemStatsEnabled = Key<Bool>("systemStatsEnabled", default: false)
+    /// Optional Stats tab gauges read through the XPC helper.
+    static let systemStatsShowGPU = Key<Bool>("systemStatsShowGPU", default: false)
+    static let systemStatsShowCPUTemperature = Key<Bool>("systemStatsShowCPUTemperature", default: false)
     static let showWeather = Key<Bool>("showWeather", default: false)
     static let hideCompletedReminders = Key<Bool>("hideCompletedReminders", default: true)
     static let sliderColor = Key<SliderColorEnum>(
@@ -598,6 +702,11 @@ extension Defaults.Keys {
     static let enableGestures = Key<Bool>("enableGestures", default: true)
     static let enableHorizontalMediaGestures = Key<Bool>("enableHorizontalMediaGestures", default: false)
     static let closeGestureEnabled = Key<Bool>("closeGestureEnabled", default: true)
+    /// Two-finger horizontal swipe on the open notch switches tabs, which slide in the
+    /// direction of travel (PR 1792).
+    static let enableTabSwipeGesture = Key<Bool>("enableTabSwipeGesture", default: false)
+    /// Clicking anywhere outside the open notch closes it (PR 1792).
+    static let closeNotchOnClickOutside = Key<Bool>("closeNotchOnClickOutside", default: false)
     static let gestureSensitivity = Key<CGFloat>("gestureSensitivity", default: 200.0)
 
     // MARK: Media playback
@@ -607,6 +716,19 @@ extension Defaults.Keys {
     static let mediaProgressBarColor = Key<SliderColorEnum>("mediaProgressBarColor", default: .albumArt)
     static let mediaProgressBarUpdateInterval = Key<Double>("mediaProgressBarUpdateInterval", default: 0.5)
     static let realtimeAudioWaveform = Key<Bool>("realtimeAudioWaveform", default: false)
+    static let showNotchVisualizer = Key<Bool>("showNotchVisualizer", default: false)
+    static let notchVisualizerStyle = Key<NotchVisualizerStyle>("notchVisualizerStyle", default: .bars)
+    /// 0 = calm, 1 = very reactive. Narrows the auto-gain window and lowers the beat threshold.
+    static let notchVisualizerSensitivity = Key<Double>("notchVisualizerSensitivity", default: 0.5)
+    static let notchVisualizerMirrored = Key<Bool>("notchVisualizerMirrored", default: true)
+    static let notchVisualizerPeakCaps = Key<Bool>("notchVisualizerPeakCaps", default: true)
+    static let notchVisualizerBeatPulse = Key<Bool>("notchVisualizerBeatPulse", default: true)
+    static let notchVisualizerLyrics = Key<Bool>("notchVisualizerLyrics", default: true)
+    static let notchVisualizerAlbumColors = Key<Bool>("notchVisualizerAlbumColors", default: true)
+    static let notchVisualizerColorMotion = Key<Bool>("notchVisualizerColorMotion", default: true)
+    static let notchVisualizerBreathing = Key<Bool>("notchVisualizerBreathing", default: true)
+    static let notchVisualizerLyricStyle = Key<NotchLyricStyle>("notchVisualizerLyricStyle", default: .karaoke)
+    static let notchVisualizerLyricAlbumColor = Key<Bool>("notchVisualizerLyricAlbumColor", default: false)
     static let enableSneakPeek = Key<Bool>("enableSneakPeek", default: false)
     static let sneakPeekStyles = Key<SneakPeekStyle>("sneakPeekStyles", default: .standard)
     static let waitInterval = Key<Double>("waitInterval", default: 3)
@@ -618,8 +740,14 @@ extension Defaults.Keys {
     static let showShuffleAndRepeat = Key<Bool>("showShuffleAndRepeat", default: false)
     static let enableLyrics = Key<Bool>("enableLyrics", default: false)
     static let showClosedNotchLyrics = Key<Bool>("showClosedNotchLyrics", default: false)
+    static let showLiveLyrics = Key<Bool>("showLiveLyrics", default: false)
     static let showRemainingTime = Key<Bool>("showRemainingTime", default: false)
+    /// Lists the browser's tabs that play audio in the open notch and lets the player switch between them (Accessibility).
+    static let browserTabSwitching = Key<Bool>("browserTabSwitching", default: false)
     static let showMediaSourceAppIcon = Key<Bool>("showMediaSourceAppIcon", default: true)
+    static let enableParallaxTilt = Key<Bool>("enableParallaxTilt", default: false)
+    static let enableFlipAnimation = Key<Bool>("enableFlipAnimation", default: false)
+    static let enableWavySlider = Key<Bool>("enableWavySlider", default: false)
     static let musicControlSlots = Key<[MusicControlButton]>(
         "musicControlSlots",
         default: MusicControlButton.defaultLayout
@@ -656,6 +784,10 @@ extension Defaults.Keys {
     // MARK: OSD
     static let osdReplacement = Key<Bool>(PreferenceCompatibility.migratedKeyName("osdReplacement", from: "hudReplacement"), default: false)
     static let inlineOSD = Key<Bool>(PreferenceCompatibility.migratedKeyName("inlineOSD", from: "inlineHUD"), default: false)
+    /// Shows the notch OSD next to the macOS indicator when volume or
+    /// brightness change, without intercepting the keys (no Accessibility
+    /// access). Ignored while `osdReplacement` is on. Off by default.
+    static let osdKeepBoth = Key<Bool>("osdKeepBoth", default: false)
 
     // MARK: Pomodoro
     static let enablePomodoro = Key<Bool>("enablePomodoro", default: true)
@@ -668,6 +800,10 @@ extension Defaults.Keys {
     static let pomodoroShowInClosedNotch = Key<Bool>("pomodoroShowInClosedNotch", default: true)
     // MARK: Bluetooth accessories
     static let showBluetoothAccessories = Key<Bool>("showBluetoothAccessories", default: false)
+    /// Adds a Battery tab with the Mac battery next to connected AirPods (left, right and
+    /// charging case) and other Bluetooth accessories (PR 1752). Off by default: reading
+    /// accessory batteries needs Bluetooth access.
+    static let showBatteryPage = Key<Bool>("showBatteryPage", default: false)
 
     // MARK: Layout
     /// Swaps the opened notch for a smaller, player-only layout: no tab
@@ -690,6 +826,9 @@ extension Defaults.Keys {
     /// Seconds a notification stays before it is dismissed; 0 keeps it until
     /// the user dismisses it. 8 was the fixed duration before this setting.
     static let notificationDisplayDuration = Key<Double>("notificationDisplayDuration", default: 8)
+    /// Notifications tab (PR 899): a session history of the mirrored banners. Off by default;
+    /// the history lives in memory only and is never written to disk.
+    static let notificationHistoryEnabled = Key<Bool>("notificationHistoryEnabled", default: false)
     static let enableGradient = Key<Bool>("enableGradient", default: false)
     static let systemEventIndicatorShadow = Key<Bool>("systemEventIndicatorShadow", default: false)
     static let systemEventIndicatorUseAccent = Key<Bool>("systemEventIndicatorUseAccent", default: false)
@@ -740,6 +879,9 @@ extension Defaults.Keys {
     static let clipboardCaptureImages = Key<Bool>("clipboardCaptureImages", default: true)
     static let clipboardCaptureFiles = Key<Bool>("clipboardCaptureFiles", default: true)
     static let clipboardIgnoreConcealed = Key<Bool>("clipboardIgnoreConcealed", default: true)
+    /// Clicking an entry also presses ⌘V in the frontmost app through the XPC helper,
+    /// which needs Accessibility permission (PR 1792).
+    static let clipboardPasteOnClick = Key<Bool>("clipboardPasteOnClick", default: false)
 
     // MARK: Todos
     static let showTodosTab = Key<Bool>("showTodosTab", default: true)
@@ -806,6 +948,14 @@ extension Defaults.Keys {
         "lastSupportedNowPlayingBundleIdentifier",
         default: nil
     )
+    /// Opt-in: several media sources at once. The notch shows whichever enabled source is audibly
+    /// playing, preferring the one higher in `mediaSourcePriority`. Off = the single `mediaController`.
+    static let enableMultipleMediaSources = Key<Bool>("enableMultipleMediaSources", default: false)
+    /// Ordered, per-entry-toggleable media-source priority list used when multiple sources are on.
+    /// Array order == priority (earlier wins); `Now Playing` is always treated as last.
+    static let mediaSourcePriority = Key<[MediaSourceEntry]>("mediaSourcePriority", default: MediaSourceEntry.defaultList)
+    /// Set once `mediaSourcePriority` has been seeded from the single-source choice.
+    static let didSeedMediaSourcePriority = Key<Bool>("didSeedMediaSourcePriority", default: false)
 
     // MARK: Live Activities
     /// Surfaces a calendar event in the notch shortly before it starts, with a
@@ -833,9 +983,24 @@ extension Defaults.Keys {
     static let captureColorFormat = Key<ColorFormat>("captureColorFormat", default: .hex)
     static let capturePlaySound = Key<Bool>("capturePlaySound", default: true)
 
+    // MARK: Bible Verse
+    /// Shows the "Verse" notch tab, which fetches a verse from bible-api.com while it is open.
+    static let showBibleVerse = Key<Bool>("showBibleVerse", default: false)
+
+    // MARK: Last.fm Scrobbling
+    /// Sends played tracks to last.fm. Off by default; the API key, secret and
+    /// session key live in the Keychain (`LastFMCredentialStore`), never here.
+    static let lastFmEnabled = Key<Bool>("lastFmEnabled", default: false)
+    /// The signed-in last.fm account name, shown in Settings. Not a secret.
+    static let lastFmUsername = Key<String?>("lastFmUsername", default: nil)
+
     // MARK: Advanced Settings
     static let useCustomAccentColor = Key<Bool>("useCustomAccentColor", default: false)
     static let customAccentColorData = Key<Data?>("customAccentColorData", default: nil)
+    // Notch border (outline drawn around the notch shape)
+    static let useCustomBorderColor = Key<Bool>("useCustomBorderColor", default: false)
+    static let customBorderColorData = Key<Data?>("customBorderColorData", default: nil)
+    static let notchBorderWidth = Key<Double>("notchBorderWidth", default: 1.5)
     // Show or hide the title bar
     static let hideTitleBar = Key<Bool>("hideTitleBar", default: true)
     static let hideNonNotchedFromMissionControl = Key<Bool>("hideNonNotchedFromMissionControl", default: true)
@@ -846,6 +1011,12 @@ extension Defaults.Keys {
     static var defaultMediaController: MediaControllerType {
         .nowPlaying
     }
+
+    // MARK: Dock (PR 1109)
+    static let dockItems = Key<[DockItem]>("dockItems", default: [])
+    static let showDock = Key<Bool>("showDock", default: false)
+    static let showDockLabels = Key<Bool>("showDockLabels", default: false)
+    static let dockMaxItemsPerColumn = Key<Int>("dockMaxItemsPerColumn", default: 3)
 
     static let didClearLegacyURLCacheV1 = Key<Bool>("didClearLegacyURLCache_v1", default: false)
 
@@ -864,6 +1035,8 @@ extension Defaults.Keys {
 enum CalendarTabLayout: String, CaseIterable, Identifiable, Defaults.Serializable {
     /// The day dial (or week strip) above the day's event list.
     case dial
+    /// The day dial stacked vertically beside the day's event list (PR 958).
+    case verticalDial
     /// A scrollable, time-scaled timeline with a month switcher (PR 1524).
     case timeline
     /// Vertically stacked day timelines in a taller notch (PR 1528).
@@ -874,6 +1047,7 @@ enum CalendarTabLayout: String, CaseIterable, Identifiable, Defaults.Serializabl
     var localizedName: LocalizedStringKey {
         switch self {
         case .dial: "Day dial and events"
+        case .verticalDial: "Vertical day dial"
         case .timeline: "Timeline"
         case .dayStack: "Stacked days"
         }

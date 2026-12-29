@@ -15,7 +15,39 @@ final class LyricsService: ObservableObject {
 
     @Published var currentLyrics: String = ""
     @Published var isFetchingLyrics: Bool = false
-    @Published var syncedLyrics: [(time: Double, text: String)] = []
+    @Published var syncedLyrics: [(time: Double, text: String)] = [] {
+        didSet { cachedTimeline = nil }
+    }
+    /// Times of the blank LRC lines, which mark instrumental breaks.
+    @Published var breakTimes: [Double] = [] {
+        didSet { cachedTimeline = nil }
+    }
+    /// Lines with word times, empty when LRCLIB has none for the song.
+    @Published var timedLines: [Lyricsfile.Line] = [] {
+        didSet { cachedTimeline = nil }
+    }
+    private var cachedTimeline: LyricsTimeline?
+
+    /// Built once per set of lyrics, since views ask for it on every update.
+    var timeline: LyricsTimeline {
+        if let cachedTimeline { return cachedTimeline }
+        let timeline = timedLines.isEmpty
+            ? LyricsTimeline(lines: syncedLyrics, breakTimes: breakTimes)
+            : LyricsTimeline(lines: timedLines)
+        cachedTimeline = timeline
+        return timeline
+    }
+
+    /// True when there are lyrics to show, or they are on the way.
+    var hasContent: Bool {
+        isFetchingLyrics
+            || !syncedLyrics.isEmpty
+            || !currentLyrics.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// LRCLIB lists several edits of a song; a word-timed one this close in duration
+    /// is preferred over an untimed one that fits a little better.
+    private nonisolated static let wordSyncDurationAllowance: Double = 3
 
     private struct LyricsRequest {
         let bundleIdentifier: String?
@@ -28,6 +60,8 @@ final class LyricsService: ObservableObject {
     private struct LyricsPayload {
         let plain: String
         let synced: String
+        /// LRCLIB's word-timed "lyricsfile" YAML, empty when the provider has none.
+        var lyricsfile: String = ""
 
         var isEmpty: Bool {
             plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -38,6 +72,8 @@ final class LyricsService: ObservableObject {
     private struct CachedLyrics {
         let plain: String
         let synced: [(time: Double, text: String)]
+        let breakTimes: [Double]
+        let timedLines: [Lyricsfile.Line]
     }
 
     private enum LyricsLookupResult {
@@ -93,14 +129,15 @@ final class LyricsService: ObservableObject {
         activeRequestKey = requestKey
 
         // Never leave the previous track's lyrics visible while a new lookup is running.
-        currentLyrics = ""
-        syncedLyrics = []
+        resetLyricsContent()
         isFetchingLyrics = false
 
         // LX Music is asked every time: what is cached may have come from the web.
         if !LXMusicOpenAPI.supports(bundleIdentifier), let cached = cachedLyrics(for: requestKey) {
             currentLyrics = cached.plain
             syncedLyrics = cached.synced
+            breakTimes = cached.breakTimes
+            timedLines = cached.timedLines
             return
         }
 
@@ -127,8 +164,7 @@ final class LyricsService: ObservableObject {
             if let payload, !payload.isEmpty {
                 self.publish(payload, cacheKey: requestKey)
             } else {
-                self.currentLyrics = ""
-                self.syncedLyrics = []
+                self.resetLyricsContent()
             }
             self.isFetchingLyrics = false
         }
@@ -143,9 +179,15 @@ final class LyricsService: ObservableObject {
         currentFetchTask = nil
         requestGeneration &+= 1
         activeRequestKey = nil
+        resetLyricsContent()
+        isFetchingLyrics = false
+    }
+
+    private func resetLyricsContent() {
         currentLyrics = ""
         syncedLyrics = []
-        isFetchingLyrics = false
+        breakTimes = []
+        timedLines = []
     }
 
     /// Returns the lyric line at the given elapsed time for synced lyrics.
@@ -203,15 +245,24 @@ final class LyricsService: ObservableObject {
     }
 
     private func publish(_ payload: LyricsPayload, cacheKey: String) {
-        let parsedSynced = payload.synced.isEmpty ? [] : parseLRC(payload.synced)
+        let parsed = payload.synced.isEmpty ? (lines: [], breakTimes: []) : Self.parseLRC(payload.synced)
+        let parsedSynced = parsed.lines
         let generatedPlain = parsedSynced.map(\.text).joined(separator: "\n")
         let plain = payload.plain.isEmpty
             ? (generatedPlain.isEmpty ? payload.synced : generatedPlain)
             : payload.plain
+        let parsedTimedLines = payload.lyricsfile.isEmpty ? [] : Lyricsfile.parse(payload.lyricsfile) ?? []
 
         currentLyrics = plain
         syncedLyrics = parsedSynced
-        lyricsCache[cacheKey] = CachedLyrics(plain: plain, synced: parsedSynced)
+        breakTimes = parsed.breakTimes
+        timedLines = parsedTimedLines
+        lyricsCache[cacheKey] = CachedLyrics(
+            plain: plain,
+            synced: parsedSynced,
+            breakTimes: parsed.breakTimes,
+            timedLines: parsedTimedLines
+        )
         cacheOrder.removeAll { $0 == cacheKey }
         cacheOrder.append(cacheKey)
 
@@ -304,7 +355,7 @@ final class LyricsService: ObservableObject {
            let lrc = await LXMusicOpenAPI.lyrics(title: request.title, artist: request.artist),
            !lrc.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             NSLog("Lyrics: using LX Music's own lyrics")
-            let plain = parseLRC(lrc).map(\.text).joined(separator: "\n")
+            let plain = Self.parseLRC(lrc).lines.map(\.text).joined(separator: "\n")
             return LyricsPayload(plain: plain.isEmpty ? lrc : plain, synced: lrc)
         }
         // Native Apple Music lyrics are plain text unless they carry LRC timestamps.
@@ -313,7 +364,7 @@ final class LyricsService: ObservableObject {
         var nativeFallback: LyricsPayload?
         if request.bundleIdentifier?.contains(MediaAppBundleID.appleMusic) == true,
            let nativeLyrics = await fetchAppleMusicLyrics() {
-            if !parseLRC(nativeLyrics.plain).isEmpty {
+            if !Self.parseLRC(nativeLyrics.plain).lines.isEmpty {
                 NSLog("Lyrics: using native Apple Music synchronized lyrics")
                 return LyricsPayload(plain: nativeLyrics.plain, synced: nativeLyrics.plain)
             }
@@ -471,12 +522,16 @@ final class LyricsService: ObservableObject {
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let synced = (result["syncedLyrics"] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let payload = LyricsPayload(plain: plain, synced: synced)
+            let lyricsfile = result["hasWordSync"] as? Bool == true
+                ? (result["lyricsfile"] as? String) ?? ""
+                : ""
+            let payload = LyricsPayload(plain: plain, synced: synced, lyricsfile: lyricsfile)
             guard !payload.isEmpty else { continue }
 
             let score = durationDelta
                 + (targetAlbum.isEmpty || albumMatches ? 0 : 20)
                 + (synced.isEmpty ? 2 : 0)
+                - (lyricsfile.isEmpty ? 0 : Self.wordSyncDurationAllowance)
             if best == nil || score < best!.score {
                 best = (score, payload)
             }
@@ -521,7 +576,7 @@ final class LyricsService: ObservableObject {
             let syncLevel = http.value(forHTTPHeaderField: "X-Sync-Level") ?? "none"
             NSLog("Lyrics: lrcmux source=%@ cache=%@ sync=%@", source, cache, syncLevel)
 
-            let parsedLines = parseLRC(lyrics)
+            let parsedLines = Self.parseLRC(lyrics).lines
             if syncLevel == "none" || parsedLines.isEmpty {
                 return .found(LyricsPayload(plain: lyrics, synced: ""))
             }
@@ -592,7 +647,7 @@ final class LyricsService: ObservableObject {
                     .trimmingCharacters(in: .whitespacesAndNewlines),
                   !synced.isEmpty else { return .notFound }
 
-            let plain = parseLRC(synced).map(\.text).joined(separator: "\n")
+            let plain = Self.parseLRC(synced).lines.map(\.text).joined(separator: "\n")
             return .found(LyricsPayload(plain: plain, synced: synced))
         } catch {
             if Task.isCancelled { return .cancelled }
@@ -681,10 +736,12 @@ final class LyricsService: ObservableObject {
         return candidate == target || candidate.contains(target) || target.contains(candidate)
     }
 
-    private func parseLRC(_ lrc: String) -> [(time: Double, text: String)] {
+    /// Timed lines plus the times of blank lines, which mark instrumental breaks.
+    nonisolated static func parseLRC(_ lrc: String) -> (lines: [(time: Double, text: String)], breakTimes: [Double]) {
         var result: [(Double, String)] = []
+        var breakTimes: [Double] = []
         let pattern = #"\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return ([], []) }
 
         for lineSubstring in lrc.split(separator: "\n") {
             let line = String(lineSubstring)
@@ -706,11 +763,13 @@ final class LyricsService: ObservableObject {
                 + (fractionString.isEmpty ? 0 : fraction / divisor)
             let textStart = match.range.location + match.range.length
             let text = nsLine.substring(from: textStart).trimmingCharacters(in: .whitespaces)
-            if !text.isEmpty {
+            if text.isEmpty {
+                breakTimes.append(time)
+            } else {
                 result.append((time, text))
             }
         }
 
-        return result.sorted { $0.0 < $1.0 }
+        return (result.sorted { $0.0 < $1.0 }, breakTimes.sorted())
     }
 }

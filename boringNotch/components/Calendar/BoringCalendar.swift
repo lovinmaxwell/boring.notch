@@ -22,7 +22,8 @@ struct Config: Equatable {
     var offset: Int { usesChineseWeekdays ? 0 : 2 }
 }
 
-/// The default scrolling day "dial": a horizontal strip of days centered on the selection.
+/// The default scrolling day "dial": a strip of days centered on the selection. Horizontal by
+/// default; `.vertical` stacks the days top to bottom for the vertical calendar layout.
 struct WheelPicker: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject private var calendarManager = CalendarManager.shared
@@ -38,13 +39,26 @@ struct WheelPicker: View {
     /// when the selection jumps outside the window (month pick, Today, reopen).
     @State private var windowAnchor: Date = Calendar.current.startOfDay(for: Date())
     let config: Config
+    var axis: Axis = .horizontal
 
     private let scrollThreshold: CGFloat = 2.0
     private let dayDiameter: CGFloat = 20
     private let dayPadding: CGFloat = 4
+    /// Height of one day row in the vertical dial, padding included.
+    private let verticalDayHeight: CGFloat = 36
+
+    /// Spacer cells before the first day. The vertical dial centers its ends with a scroll inset instead.
+    private var leadingSpacers: Int { axis == .vertical ? 0 : config.offset }
 
     var body: some View {
-        if config.usesChineseWeekdays {
+        if axis == .vertical {
+            GeometryReader { geometry in
+                // Leave one day in the snap area so the first and last days can reach the center.
+                dayStrip
+                    .safeAreaPadding(.vertical, max(0, (geometry.size.height - verticalDayHeight) / 2))
+            }
+            .overlay { edgeFadeAndTodayOverlay }
+        } else if config.usesChineseWeekdays {
             GeometryReader { geometry in
                 // Chinese weekday labels fit inside the day circle's width.
                 // Leave one day in the snap area so leading alignment also centers it.
@@ -59,9 +73,12 @@ struct WheelPicker: View {
     }
 
     private var dayStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: config.spacing) {
-                let spacerNum = config.offset
+        let stack = axis == .vertical
+            ? AnyLayout(VStackLayout(spacing: config.spacing))
+            : AnyLayout(HStackLayout(spacing: config.spacing))
+        return ScrollView(axis == .vertical ? .vertical : .horizontal, showsIndicators: false) {
+            stack {
+                let spacerNum = leadingSpacers
                 let dateCount = totalDateItems()
                 let totalItems = dateCount + 2 * spacerNum
                 ForEach(0..<totalItems, id: \.self) { index in
@@ -86,13 +103,16 @@ struct WheelPicker: View {
                     }
                 }
             }
-            .frame(height: 50)
+            .frame(height: axis == .vertical ? nil : 50)
             .scrollTargetLayout()
         }
         .scrollIndicators(.never)
         .scrollPosition(id: $scrollPosition, anchor: .center)
         .scrollTargetBehavior(.viewAligned)  // Ensures scroll view snaps the centered view
-        .overlay { edgeFadeAndTodayOverlay }
+        .overlay {
+            // The vertical dial puts its overlay outside the centering inset (see `body`).
+            if axis == .horizontal { edgeFadeAndTodayOverlay }
+        }
         .sensoryFeedback(hapticStrength.sensoryFeedback, trigger: haptics)
         .onContinuousHover { phase in
             switch phase {
@@ -107,7 +127,8 @@ struct WheelPicker: View {
             scrollToSelectedDate()
 
             // Register a local scroll-wheel monitor, tracking the token so we can tear it down.
-            if scrollMonitor == nil {
+            // The vertical dial scrolls natively with the wheel, so it needs no monitor.
+            if axis == .horizontal, scrollMonitor == nil {
                 scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
                     guard isHovering else { return event }
 
@@ -154,7 +175,7 @@ struct WheelPicker: View {
             scrollAccumulator = 0
 
             guard let currentIndex = scrollPosition else { return }
-            let spacerNum = config.offset
+            let spacerNum = leadingSpacers
             let dateCount = totalDateItems()
             let newIndex = max(spacerNum, min(currentIndex + direction, spacerNum + dateCount - 1))
 
@@ -177,9 +198,13 @@ struct WheelPicker: View {
     ) -> some View {
         let isToday = Calendar.current.isDateInToday(date)
         let indicatorColors = calendarManager.indicatorEvents[Calendar.current.startOfDay(for: date)] ?? []
+        let item = axis == .vertical
+            ? AnyLayout(HStackLayout(spacing: 4))
+            : AnyLayout(VStackLayout(spacing: 8))
         return Button(action: onClick) {
-            VStack(spacing: 8) {
+            item {
                 dayText(date: dateToString(for: date), isToday: isToday, isSelected: isSelected)
+                    .frame(minWidth: axis == .vertical ? 26 : nil, alignment: .leading)
                 VStack(spacing: 4) {
                 dateCircle(date: date, isToday: isToday, isSelected: isSelected)
                     HStack(spacing: 2) {
@@ -196,6 +221,7 @@ struct WheelPicker: View {
                     .frame(height: 3)
                 }
             }
+            .frame(height: axis == .vertical ? verticalDayHeight - 8 : nil)
             .padding(.vertical, 4)
             .padding(.horizontal, dayPadding)
             .background(isSelected ? Color.effectiveAccentBackground : Color.clear)
@@ -230,7 +256,7 @@ struct WheelPicker: View {
 
     func handleScrollChange(newValue: Int?, config: Config) {
         guard let newIndex = newValue else { return }
-        let spacerNum = config.offset
+        let spacerNum = leadingSpacers
         let dateCount = totalDateItems()
         guard (spacerNum..<(spacerNum + dateCount)).contains(newIndex) else { return }
         let date = dateForItemIndex(index: newIndex, spacerNum: spacerNum)
@@ -252,21 +278,21 @@ struct WheelPicker: View {
     /// Overlay only: it does not take part in layout or scrolling. Gradients sit under the
     /// Today chips so the chips stay readable.
     private var edgeFadeAndTodayOverlay: some View {
-        ZStack {
-            HStack {
-                LinearGradient(
-                    colors: [Color.black, .clear], startPoint: .leading, endPoint: .trailing
-                )
-                .frame(width: 20)
+        let vertical = axis == .vertical
+        let stack = vertical ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
+        let start: UnitPoint = vertical ? .top : .leading
+        let end: UnitPoint = vertical ? .bottom : .trailing
+        return ZStack {
+            stack {
+                LinearGradient(colors: [Color.black, .clear], startPoint: start, endPoint: end)
+                    .frame(width: vertical ? nil : 20, height: vertical ? 12 : nil)
                 Spacer()
-                LinearGradient(
-                    colors: [.clear, Color.black], startPoint: .leading, endPoint: .trailing
-                )
-                .frame(width: 20)
+                LinearGradient(colors: [.clear, Color.black], startPoint: start, endPoint: end)
+                    .frame(width: vertical ? nil : 20, height: vertical ? 12 : nil)
             }
             .allowsHitTesting(false)
 
-            HStack {
+            stack {
                 todayChip(opacity: leadingTodayOpacity)
                 Spacer()
                 todayChip(opacity: trailingTodayOpacity)
@@ -281,12 +307,12 @@ struct WheelPicker: View {
 
     private var leadingTodayOpacity: Double {
         guard let pos = scrollPosition else { return 0 }
-        return todayOpacity(stepsFromEnd: pos - config.offset)
+        return todayOpacity(stepsFromEnd: pos - leadingSpacers)
     }
 
     private var trailingTodayOpacity: Double {
         guard let pos = scrollPosition else { return 0 }
-        let lastDateIndex = config.offset + totalDateItems() - 1
+        let lastDateIndex = leadingSpacers + totalDateItems() - 1
         return todayOpacity(stepsFromEnd: lastDateIndex - pos)
     }
 
@@ -329,7 +355,7 @@ struct WheelPicker: View {
 
     // MARK: - Index/Date mapping with steps and spacers
     private func indexForDate(_ date: Date) -> Int {
-        let spacerNum = config.offset
+        let spacerNum = leadingSpacers
         let cal = Calendar.current
         let anchor = windowAnchor
         let startDate = cal.startOfDay(for: cal.date(byAdding: .day, value: -config.past, to: anchor) ?? anchor)
@@ -595,6 +621,12 @@ struct CalendarView: View {
     @State private var daysWithEvents: Set<Date> = []
     @Default(.calendarWeekView) private var calendarWeekView
     @Default(.showCalendarEvents) private var showCalendarEvents
+    /// `.vertical` is the vertical calendar layout: a vertical day dial beside the events.
+    private let dialAxis: Axis
+
+    init(dialAxis: Axis = .horizontal) {
+        self.dialAxis = dialAxis
+    }
 
     private enum CalendarPane {
         case day, month, year
@@ -608,14 +640,18 @@ struct CalendarView: View {
         VStack(spacing: 0) {
             switch calendarPane {
             case .day:
-            if calendarWeekView {
-                weekHeader
-            } else {
-                dialHeader
-            }
+                if dialAxis == .vertical {
+                    verticalDialDay
+                } else {
+                    if calendarWeekView {
+                        weekHeader
+                    } else {
+                        dialHeader
+                    }
 
-                if showCalendarEvents {
-                    dayEventsBody
+                    if showCalendarEvents {
+                        dayEventsBody
+                    }
                 }
 
             case .month:
@@ -786,6 +822,30 @@ struct CalendarView: View {
                 WheelPicker(selectedDate: $selectedDate, config: Config())
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Vertical layout: month/year above a vertical day dial on the left, the day's events on the right.
+    private var verticalDialDay: some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 0) {
+                    monthLabelButton(for: selectedDate)
+                    yearLabelButton(for: selectedDate)
+                }
+                .padding(.leading, 4)
+
+                WheelPicker(selectedDate: $selectedDate, config: Config(), axis: .vertical)
+                    .frame(maxHeight: .infinity)
+            }
+            .frame(width: 64)
+
+            if showCalendarEvents {
+                VStack(spacing: 0) {
+                    dayEventsBody
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
     }
 }
 

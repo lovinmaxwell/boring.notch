@@ -86,6 +86,8 @@ struct SettingsView: View {
                         AppearanceSettingsView()
                     case .media:
                         MediaSettingsView()
+                    case .visualizer:
+                        VisualizerSettingsView()
                     case .notifications:
                         NotificationSettingsView()
                     case .liveActivities:
@@ -112,6 +114,8 @@ struct SettingsView: View {
                         CaptureSettingsView()
                     case .shelf:
                         ShelfSettingsView()
+                    case .dock:
+                        DockSettingsView()
                     case .todos:
                         TodoSettings()
                     case .weather:

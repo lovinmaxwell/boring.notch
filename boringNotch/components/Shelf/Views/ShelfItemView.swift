@@ -14,6 +14,7 @@ struct ShelfItemView: View {
     @StateObject private var viewModel: ShelfItemViewModel
     @State private var selectionState: ShelfItemSelectionState
     @State private var debouncedDropTarget = false
+    @State private var isHovering = false
 
     private var isSelected: Bool { selectionState.isSelected }
 
@@ -103,6 +104,20 @@ struct ShelfItemView: View {
                 onContextClick: viewModel.handleRightClick
             )
         }
+        // Shown on hover, like the clipboard cards' ✕. Sits above the interaction view so it
+        // gets the click instead of the item.
+        .overlay(alignment: .topTrailing) {
+            if isHovering {
+                ShelfRemoveButton {
+                    withAnimation(.smooth) { ShelfActionService.remove(item) }
+                }
+                .padding(4)
+                .transition(.opacity)
+            }
+        }
+        .onHover { hovering in
+            withAnimation(.easeOut(duration: 0.12)) { isHovering = hovering }
+        }
     }
 
     private var iconView: some View {
@@ -139,5 +154,26 @@ struct ShelfItemView: View {
         let fill: Color
         let stroke: Color
         let lineWidth: CGFloat
+    }
+}
+
+/// Small round ✕ that removes one item from the shelf (PR 1792).
+private struct ShelfRemoveButton: View {
+    let action: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(.white.opacity(0.9))
+                .frame(width: 16, height: 16)
+                .background(Circle().fill(Color.white.opacity(isHovering ? 0.28 : 0.15)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .help("Remove from shelf")
     }
 }
