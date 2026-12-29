@@ -395,7 +395,10 @@ struct ContentView: View {
     /// controlled by its own internal padding instead, which is the honest
     /// lever anyway.
     private var openNotchHeight: CGFloat? {
-        if notificationManager.activeNotification != nil { return 132 }
+        if let notification = notificationManager.activeNotification {
+            // A message card adds a row of actions or a reply field.
+            return MessageCardContent.card(for: notification) != nil ? 158 : 132
+        }
         // A meeting card is a glance with one button, same as a notification;
         // stretching it to the full panel height surrounds two lines of text
         // with empty black.

@@ -3,6 +3,7 @@
 //  boringNotch
 //
 import AppKit
+import Contacts
 import Defaults
 import SwiftUI
 
@@ -19,7 +20,11 @@ struct NotificationSettingsView: View {
     @Default(.notificationAllowedApps) private var allowedApps
     @Default(.notificationDisplayDuration) private var displayDuration
     @Default(.notificationHistoryEnabled) private var notificationHistoryEnabled
+    @Default(.messageCardsMessages) private var messageCardsMessages
+    @Default(.messageCardsWhatsApp) private var messageCardsWhatsApp
+    @Default(.messageCardsContactPhotos) private var messageCardsContactPhotos
     @State private var isAccessibilityAuthorized = true
+    @State private var contactsDenied = false
 
     /// Seconds; 0 keeps the notification until it is dismissed.
     private static let displayDurations: [Double] = [2, 3, 5, 8, 10, 15, 30, 0]
@@ -140,6 +145,43 @@ struct NotificationSettingsView: View {
             .disabled(!notificationLiveActivity)
 
             Section {
+                Defaults.Toggle(key: .messageCardsMessages) {
+                    Text("Messages: reply, attach and open chat")
+                }
+                .settingsSearchAnchor(SearchKey.messageCards)
+
+                Defaults.Toggle(key: .messageCardsWhatsApp) {
+                    Text("WhatsApp: show messages with an Open Chat button")
+                }
+                .settingsSearchAnchor(SearchKey.whatsApp)
+
+                Defaults.Toggle(key: .messageCardsContactPhotos) {
+                    Text("Sender photos from Contacts")
+                }
+                .disabled(!messageCardsMessages && !messageCardsWhatsApp)
+                .settingsSearchAnchor(SearchKey.contactPhotos)
+
+                if messageCardsContactPhotos && contactsDenied {
+                    Text("Contacts access is off. Turn it on in System Settings › Privacy & Security › Contacts.")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            } header: {
+                Text("Message Cards")
+            } footer: {
+                Text("""
+                Shows these apps' notifications with the sender and quick actions, whether or not the apps are selected above. \
+                For Messages, Reply, Attach and Open Chat use Apple Events to find the conversation by the name on the banner \
+                and send only what you write; macOS asks for permission to control Messages the first time. \
+                WhatsApp's notifications are only mirrored; nothing is read from WhatsApp itself. \
+                Contacts photos match the sender's name to your contacts on this Mac.
+                """)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .disabled(!notificationLiveActivity)
+
+            Section {
                 Defaults.Toggle(key: .notificationHistoryEnabled) {
                     Text("Show Notifications tab")
                 }
@@ -179,6 +221,22 @@ struct NotificationSettingsView: View {
         .onChange(of: notificationsFromAllApps) { _, _ in
             SystemNotificationManager.shared.updateFilter()
         }
+        .onChange(of: messageCardsMessages) { _, _ in
+            SystemNotificationManager.shared.updateFilter()
+        }
+        .onChange(of: messageCardsWhatsApp) { _, _ in
+            SystemNotificationManager.shared.updateFilter()
+        }
+        .onChange(of: messageCardsContactPhotos) { _, enabled in
+            guard enabled else { return }
+            Task {
+                await ContactAvatarManager.shared.requestAccessIfNeeded()
+                contactsDenied = CNContactStore.authorizationStatus(for: .contacts) != .authorized
+            }
+        }
+        .task {
+            contactsDenied = CNContactStore.authorizationStatus(for: .contacts) != .authorized
+        }
     }
 
     private func chooseApplication() {
@@ -215,6 +273,9 @@ extension NotificationSettingsView {
         case showInNotch
         case fromAllApps
         case historyTab
+        case messageCards
+        case whatsApp
+        case contactPhotos
 
         static let tab = SettingsTab.notifications
 
@@ -223,6 +284,9 @@ extension NotificationSettingsView {
             case .showInNotch: .init("Show notifications in the notch")
             case .fromAllApps: .init("From all apps", section: "Apps")
             case .historyTab: .init("Show Notifications tab", section: "History")
+            case .messageCards: .init("Messages: reply, attach and open chat", section: "Message Cards")
+            case .whatsApp: .init("WhatsApp: show messages with an Open Chat button", section: "Message Cards")
+            case .contactPhotos: .init("Sender photos from Contacts", section: "Message Cards")
             }
         }
     }
