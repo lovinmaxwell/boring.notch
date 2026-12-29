@@ -30,6 +30,7 @@ struct PomodoroRing: View {
 
 struct PomodoroView: View {
     @ObservedObject var pomodoro = PomodoroManager.shared
+    @ObservedObject var blocker = DistractionBlocker.shared
     @Default(.pomodoroSessionsBeforeLongBreak) var sessionsBeforeLongBreak
 
     var body: some View {
@@ -91,6 +92,13 @@ struct PomodoroView: View {
                 .font(.caption2)
                 .monospacedDigit()
                 .foregroundStyle(.gray)
+            if blocker.isActive {
+                Label(String(blocker.interruptionsBlocked), systemImage: "eye.slash")
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.gray)
+                    .help(Text("Distracting apps hidden this focus session", comment: "Tooltip for the hidden-apps counter in the timer tab."))
+            }
         }
     }
 

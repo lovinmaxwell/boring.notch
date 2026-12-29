@@ -28,13 +28,15 @@ struct PowerStatusNotice: View {
 
             Rectangle()
                 .fill(.black)
-                .frame(width: notchWidth + 10)
+                .frame(width: max(0, notchWidth) + 10)
 
             ZStack(alignment: .trailing) {
                 label.hidden()
+                // Read here, on the main actor: the animator closure is not isolated.
+                let isStatic = reduceMotion || !batteryModel.isCharging
                 battery
                     .keyframeAnimator(initialValue: CGFloat(1), trigger: pulse) { view, scale in
-                        view.scaleEffect(reduceMotion || !batteryModel.isCharging ? 1 : scale)
+                        view.scaleEffect(isStatic ? 1 : scale)
                     } keyframes: { _ in
                         CubicKeyframe(0.88, duration: 0.12)
                         SpringKeyframe(1, duration: 0.36, spring: .snappy)
@@ -45,26 +47,35 @@ struct PowerStatusNotice: View {
         .onChange(of: batteryModel.isCharging, initial: true) { _, charging in
             if charging && !reduceMotion { pulse.toggle() }
         }
+        .fixedSize(horizontal: true, vertical: false)
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -5)))
     }
 
     private var label: some View {
         Text(batteryModel.statusText)
-            .font(.subheadline)
+            .font(.system(size: 14, weight: .medium))
             .foregroundStyle(.white)
             .lineLimit(1)
             .contentTransition(reduceMotion ? .identity : .opacity)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: batteryModel.statusText)
+            .minimumScaleFactor(0.78)
+            .frame(minWidth: 75, alignment: .leading)
+            .padding(.leading, 12)
     }
 
     private var battery: some View {
         BoringBatteryView(
-            batteryWidth: 30,
+            batteryWidth: 26,
             isCharging: batteryModel.isCharging,
             isInLowPowerMode: batteryModel.isInLowPowerMode,
             isPluggedIn: batteryModel.isPluggedIn,
             levelBattery: batteryModel.levelBattery,
+            maxCapacity: batteryModel.maxCapacity,
+            timeToFullCharge: batteryModel.timeToFullCharge,
+            timeToDischarge: batteryModel.timeToDischarge,
             maxAdapterWatts: batteryModel.maxAdapterWatts,
             isForNotification: true
         )
+        .padding(.trailing, 12)
     }
 }

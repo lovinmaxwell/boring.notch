@@ -7,7 +7,7 @@
 //
 //  Layout and proportions follow Atoll's MinimalisticMusicPlayerView
 //  (https://github.com/Ebullioscopic/Atoll, GPL-3.0, itself a boring.notch
-//  fork): 50pt album art, 12/10pt title and artist, a fixed-width
+//  fork): 49pt album art, 15/13pt title and artist, a fixed-width
 //  visualizer block on the right sized to match the trailing time label so
 //  the bars centre over it, a progress row, and a transport row.
 //
@@ -34,6 +34,7 @@ struct CompactHomeView: View {
     @State private var dragging: Bool = false
     @State private var lastDragged: Date = .distantPast
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Default(.coloredSpectrogram) private var coloredSpectrogram
     @Default(.musicControlSlots) private var slotConfig
     @Default(.musicControlSlotLimit) private var slotLimit
@@ -41,11 +42,11 @@ struct CompactHomeView: View {
     @Default(.showRemainingTime) private var showRemainingTime
     @Default(.showMediaSourceAppIcon) private var showMediaSourceAppIcon
 
-    private let albumArtWidth: CGFloat = 45
-    private let headerSpacing: CGFloat = 10
+    private let albumArtWidth: CGFloat = 49
+    private let headerSpacing: CGFloat = 8
     /// Matches the trailing time label's width in the row below, so the
     /// visualizer's bars sit centred over "-0:00" rather than drifting.
-    private let vizBlockWidth: CGFloat = 42
+    private let vizBlockWidth: CGFloat = 36
     private let vizBarWidth: CGFloat = 24
 
     // No idle branch, deliberately. The standard layout has none either —
@@ -58,12 +59,12 @@ struct CompactHomeView: View {
                 .frame(height: albumArtWidth)
 
             progressRow
-                .padding(.top, 6)
+                .padding(.top, 2)
 
             transport
                 .padding(.top, 2)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 10)
         // Atoll's 15/3 formula assumes the player is the whole panel; here
         // a notch-clearance spacer sits above it, so these are trimmed to
         // land the panel at the intended overall height. The 2pt bottom pad
@@ -87,16 +88,16 @@ struct CompactHomeView: View {
             HStack(alignment: .center, spacing: headerSpacing) {
                 compactAlbumArt
 
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     MarqueeText(
                         musicManager.songTitle,
-                        font: .system(size: 12, weight: .semibold),
+                        font: .system(size: 15, weight: .semibold),
                         color: .white,
                         frameWidth: textWidth
                     )
 
                     Text(musicManager.artistName)
-                        .font(.system(size: 10))
+                        .font(.system(size: 13))
                         .foregroundStyle(
                             playerColorTinting
                                 ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6)
@@ -105,6 +106,8 @@ struct CompactHomeView: View {
                         .lineLimit(1)
                 }
                 .frame(width: textWidth, alignment: .leading)
+                .id([musicManager.songTitle, musicManager.artistName])
+                .transition(.opacity)
 
                 ZStack {
                     MusicVisualizer(
@@ -118,6 +121,7 @@ struct CompactHomeView: View {
                 .frame(width: vizBlockWidth)
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: [musicManager.songTitle, musicManager.artistName])
         .overlay(alignment: .topTrailing) {
             // Compact mode hides BoringHeader (it spans the full notch
             // width), which took the battery with it. Overlaid rather than
@@ -174,10 +178,10 @@ struct CompactHomeView: View {
             max(slotLimit, MusicControlButton.minSlotCount),
             MusicControlButton.maxSlotCount
         )
-        return slotConfig
+        return Array(slotConfig
             .padded(to: sanitizedLimit, filler: .none)
-            .prefix(sanitizedLimit)
-            .map { $0 }
+            .prefix(sanitizedLimit))
+            .hidingFavorite(unless: musicManager.channelPolicy.favorite == .supported)
     }
 
     private var transport: some View {
@@ -286,11 +290,17 @@ struct AudioOutputPicker: View {
             HStack(spacing: 10) {
                 deviceIcon(device, isSelected: isSelected)
 
+                VStack(alignment: .leading, spacing: 3) {
                 Text(device.name)
                     .font(.system(size: 13))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.tail)
+
+                    if device.name.localizedCaseInsensitiveContains("AirPods") {
+                        OutputBatteryLevels(name: device.name, icon: device.iconName)
+                    }
+                }
 
                 Spacer(minLength: 10)
             }
@@ -339,5 +349,60 @@ private struct AudioOutputRowButtonStyle: ButtonStyle {
                     isHovering = hovering
                 }
             }
+    }
+}
+
+/// Only read batteries while the output picker is visible.
+private struct OutputBatteryLevels: View {
+    let name: String
+    let icon: String
+    @State private var levels: [String: NSNumber] = [:]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if levels["Left"] != nil || levels["Right"] != nil {
+                let prefix = icon == "airpodspro" ? "airpodpro" : "airpod"
+                reading("Left", symbol: prefix + ".left")
+                reading("Right", symbol: prefix + ".right")
+            } else {
+                reading("Main", symbol: icon)
+            }
+            reading("Case", symbol: "airpods.chargingcase.fill")
+        }
+        .font(.system(size: 11))
+        .monospacedDigit()
+        .foregroundStyle(.secondary)
+        .task(id: name) {
+            levels = [:]
+            while !Task.isCancelled {
+                let result = Self.levels(for: name)
+                guard !Task.isCancelled else { return }
+                levels = result
+                do { try await Task.sleep(for: .seconds(15)) } catch { return }
+            }
+        }
+    }
+
+    /// Earbud and case levels from the Bluetooth accessory reader (PR 1668), keyed like the PR's helper reply.
+    private static func levels(for name: String) -> [String: NSNumber] {
+        guard let battery = BluetoothAccessoryManager.connectedAccessories().first(where: { $0.name == name })?.battery else {
+            return [:]
+        }
+        var levels: [String: NSNumber] = [:]
+        if let left = battery.left { levels["Left"] = NSNumber(value: left) }
+        if let right = battery.right { levels["Right"] = NSNumber(value: right) }
+        if let single = battery.single { levels["Main"] = NSNumber(value: single) }
+        if let caseLevel = battery.caseLevel { levels["Case"] = NSNumber(value: caseLevel) }
+        return levels
+    }
+
+    @ViewBuilder
+    private func reading(_ key: String, symbol: String) -> some View {
+        if let level = levels[key] {
+            HStack(spacing: 3) {
+                Image(systemName: symbol)
+                Text(Double(level.intValue) / 100, format: .percent.precision(.fractionLength(0)))
+            }
+        }
     }
 }

@@ -11,9 +11,9 @@ import SwiftUI
 
 @MainActor
 final class SpotifyController: MediaControllerProtocol {
-    func setFavorite(_ favorite: Bool) async {
-        // Placeholder
-    }
+    /// Spotify offers no way to like a track: its scripting dictionary only has
+    /// a read-only `starred` flag, and it publishes no like command to Now Playing.
+    func setFavorite(_ favorite: Bool) async {}
 
     // MARK: - Properties
     @Published private var playbackState: PlaybackState = PlaybackState(
@@ -24,13 +24,13 @@ final class SpotifyController: MediaControllerProtocol {
         $playbackState.eraseToAnyPublisher()
     }
 
-    var supportsVolumeControl: Bool {
-        return true
+    var channelPolicy: MediaChannelPolicy {
+        .init(playPause: .supported, previous: .supported, next: .supported, seek: .supported,
+              shuffle: .supported, repeatMode: .supported, favorite: .disabled, volume: .supported)
     }
 
-    var supportsFavorite: Bool { false }
-
     private var notificationTask: Task<Void, Never>?
+    private var pendingModeCommands = PendingModeCommands()
 
     // Constant for time between command and update
     private let commandUpdateDelay: Duration = .milliseconds(150)
@@ -72,11 +72,16 @@ final class SpotifyController: MediaControllerProtocol {
     }
 
     func toggleShuffle() async {
-        await executeAndRefresh("set shuffling to not shuffling")
+        let shuffled = !playbackState.isShuffled
+        playbackState.isShuffled = shuffled
+        await sendModeCommand(ScriptablePlayer.spotify.shuffleCommand(shuffled))
     }
 
+    /// Spotify's scripting interface only switches repeat on or off; see `ScriptablePlayer`.
     func toggleRepeat() async {
-        await executeAndRefresh("set repeating to not repeating")
+        let mode = ScriptablePlayer.spotify.repeatMode(after: playbackState.repeatMode)
+        playbackState.repeatMode = mode
+        await sendModeCommand(ScriptablePlayer.spotify.repeatCommand(mode))
     }
 
     func setVolume(_ level: Double) async {
@@ -101,8 +106,10 @@ final class SpotifyController: MediaControllerProtocol {
         let currentTrackAlbum = descriptor.atIndex(4)?.stringValue ?? "Unknown"
         let currentTime = descriptor.atIndex(5)?.doubleValue ?? 0
         let duration = (descriptor.atIndex(6)?.doubleValue ?? 0)/1000
-        let isShuffled = descriptor.atIndex(7)?.booleanValue ?? false
-        let isRepeating = descriptor.atIndex(8)?.booleanValue ?? false
+        // A mode Spotify couldn't report keeps its last known value instead of reading as off.
+        let isShuffled = descriptor.atIndex(7)?.optionalBooleanValue ?? playbackState.isShuffled
+        let repeatMode = descriptor.atIndex(8)?.optionalBooleanValue.map { $0 ? RepeatMode.all : .off }
+            ?? playbackState.repeatMode
         let volumePercentage = descriptor.atIndex(9)?.int32Value ?? 50
         let artworkURL = descriptor.atIndex(10)?.stringValue ?? ""
 
@@ -116,7 +123,7 @@ final class SpotifyController: MediaControllerProtocol {
             duration: duration,
             playbackRate: 1,
             isShuffled: isShuffled,
-            repeatMode: isRepeating ? .all : .off,
+            repeatMode: repeatMode,
             lastUpdated: Date(),
             artwork: nil,
             volume: Double(volumePercentage) / 100.0
@@ -125,22 +132,26 @@ final class SpotifyController: MediaControllerProtocol {
         if artworkURL == lastArtworkURL, let existingArtwork = self.playbackState.artwork {
             state.artwork = existingArtwork
         }
+        if pendingModeCommands.isActive {
+            state.keepModes(of: playbackState)
+        }
 
-    playbackState = state
+        playbackState = state
 
         if !artworkURL.isEmpty, let url = URL(string: artworkURL) {
             guard artworkURL != lastArtworkURL || state.artwork == nil else { return }
             artworkFetchTask?.cancel()
-
-            let currentState = state
 
             artworkFetchTask = Task {
                 do {
                     let data = try await ImageService.shared.fetchImageData(from: url)
 
                     await MainActor.run { [weak self] in
-                        guard let self = self else { return }
-                        var updatedState = currentState
+                        // A newer track cancels this fetch. Otherwise merge into the current
+                        // state: a snapshot taken before the fetch would undo a shuffle or
+                        // repeat change made while it ran.
+                        guard let self = self, !Task.isCancelled else { return }
+                        var updatedState = self.playbackState
                         updatedState.artwork = data
                         self.playbackState = updatedState
                         self.lastArtworkURL = artworkURL
@@ -161,6 +172,17 @@ final class SpotifyController: MediaControllerProtocol {
         await AppleScriptControllerSupport.executeCommand(command, appName: "Spotify")
     }
 
+    /// The UI already shows the new value; the player is read back once the last of a
+    /// burst of commands has had time to apply.
+    private func sendModeCommand(_ command: String) async {
+        pendingModeCommands.begin()
+        await executeCommand(command)
+        try? await Task.sleep(for: commandUpdateDelay)
+        if pendingModeCommands.end() {
+            await updatePlaybackInfo()
+        }
+    }
+
     private func executeAndRefresh(_ command: String) async {
         await executeCommand(command)
         try? await Task.sleep(for: commandUpdateDelay)
@@ -171,12 +193,16 @@ final class SpotifyController: MediaControllerProtocol {
         let script = """
         tell application "Spotify"
             set isRunning to true
-            set shuffleState to false
-            set repeatState to false
+            set shuffleState to missing value
+            set repeatState to missing value
             set currentVolume to 50
             try
                 set shuffleState to shuffling
+            end try
+            try
                 set repeatState to repeating
+            end try
+            try
                 set currentVolume to sound volume
             end try
             try

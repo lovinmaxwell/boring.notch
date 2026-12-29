@@ -96,6 +96,48 @@ struct NowPlayingResources: Sendable {
             testClientURL: testClientURL
         )
     }
+
+    /// A process that runs the adapter with `arguments` (after the framework
+    /// path), wrapped in `adapterWatcher` so it cannot outlive the app.
+    func adapterProcess(_ arguments: [String]) -> Process {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
+        process.arguments = ["-e", Self.adapterWatcher, adapterScriptURL.path, adapterFrameworkPath] + arguments
+        // Held open by the app: the watcher stops the adapter when it closes.
+        process.standardInput = Pipe()
+        return process
+    }
+
+    /// Runs the adapter (the script and arguments that follow it) in this very
+    /// process, next to a watcher that stops it once the app is gone. Without
+    /// it, the adapter outlived an app that was killed (Xcode's Stop button,
+    /// Force Quit, a crash) and kept running with launchd as its parent.
+    ///
+    /// The watcher waits for end-of-file on stdin: the app holds the only write
+    /// end of that pipe, and the system closes it however the app ends. Killing
+    /// this process still stops the adapter at once, and the adapter's exit
+    /// status is this process's own. Without a pipe on stdin, nothing is watched.
+    private static let adapterWatcher = """
+        my $adapter = $$;
+        my $watcher = fork() // die "fork: $!";
+        if ($watcher == 0) {
+            exit 0 unless -p STDIN;
+            open(STDOUT, ">", "/dev/null");
+            my $rin = "";
+            vec($rin, fileno(STDIN), 1) = 1;
+            while (getppid() == $adapter) {
+                next unless select(my $rout = $rin, undef, undef, 1) > 0;
+                my $read = sysread(STDIN, my $buffer, 64);
+                next unless defined $read && $read == 0;
+                kill "TERM", $adapter;
+                sleep 1;
+                kill "KILL", $adapter;
+                last;
+            }
+            exit 0;
+        }
+        exec($^X, @ARGV) or die "exec: $!";
+        """
 }
 
 enum NowPlayingFailure: Equatable, Sendable {

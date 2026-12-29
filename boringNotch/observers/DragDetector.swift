@@ -170,7 +170,9 @@ final class DragSession {
 
     private var pasteboardChangeCount = -1
     private var isDragging = false
-    private var isContentDragging = false
+    /// A file, link, or text drag from another app is under way. Drags that start in this app
+    /// send it no global events, so they never set this.
+    private(set) var isContentDragging = false
     private let dragPasteboard = NSPasteboard(name: .drag)
 
     private init() {}

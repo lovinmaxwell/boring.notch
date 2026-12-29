@@ -86,6 +86,8 @@ struct SettingsView: View {
                         AppearanceSettingsView()
                     case .media:
                         MediaSettingsView()
+                    case .spotify:
+                        SpotifySettings()
                     case .visualizer:
                         VisualizerSettingsView()
                     case .notifications:
@@ -108,6 +110,8 @@ struct SettingsView: View {
                         CodexActivitySettingsView()
                     case .osd:
                         OSDSettings()
+                    case .externalDisplay:
+                        ExternalDisplaySettings()
                     case .battery:
                         BatterySettingsView()
                     case .capture:

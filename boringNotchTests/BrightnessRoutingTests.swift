@@ -248,6 +248,45 @@ final class BrightnessRoutingTests: XCTestCase {
         XCTAssertEqual(client.adjustments[1].1, 11)
     }
 
+    func testOffGridLevelSnapsToStepGrid() async {
+        // Auto-brightness left the display at 51%; brightness down must land
+        // on 50%, and further presses must stay on the 1/16 grid.
+        let client = FakeBrightnessClient()
+        client.targetID = 15
+        client.values[15] = 0.51
+        let manager = makeManager(client: client) { _, _ in }
+        await settle()
+
+        manager.setRelative(delta: -0.0625)
+        await settle(12)
+        XCTAssertEqual(client.adjustments.count, 1)
+        XCTAssertEqual(client.adjustments[0].0, -0.01, accuracy: 0.0001)
+        XCTAssertEqual(manager.rawBrightness, 0.5, accuracy: 0.0001)
+
+        manager.setRelative(delta: -0.0625)
+        await settle(12)
+        XCTAssertEqual(client.adjustments.count, 2)
+        XCTAssertEqual(client.adjustments[1].0, -0.0625, accuracy: 0.0001)
+        XCTAssertEqual(manager.rawBrightness, 0.4375, accuracy: 0.0001)
+    }
+
+    func testBurstContinuesFromRequestedLevelNotMidFadeReadBack() async {
+        // A smooth transition reports an in-between level right after the
+        // first press; the next press must still move exactly one step.
+        let client = FakeBrightnessClient()
+        client.targetID = 17
+        client.values[17] = 0.5
+        client.authoritativeAdjustment = 0.53
+        let manager = makeManager(client: client) { _, _ in }
+        await settle()
+
+        manager.setRelative(delta: 0.0625)
+        await settle(12)
+        manager.setRelative(delta: 0.0625)
+        await settle(12)
+        XCTAssertEqual(client.adjustments.map(\.0), [0.0625, 0.0625])
+    }
+
     func testHUDUsesTransportResultInsteadOfRequestedEndpoint() async {
         let client = FakeBrightnessClient()
         client.targetID = 13

@@ -86,10 +86,21 @@ final class CodexActivityManager: ObservableObject {
         if isEnabled {
             restoreFolderBookmark()
         }
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.refresh() }
-        }
         refresh()
+    }
+
+    /// Polling runs only while there is a connected folder to read; with Codex activity off or
+    /// no folder chosen, nothing is scanned and no timer fires.
+    private func setPolling(_ active: Bool) {
+        if active {
+            guard refreshTimer == nil else { return }
+            refreshTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+                Task { @MainActor in self?.refresh() }
+            }
+        } else {
+            refreshTimer?.invalidate()
+            refreshTimer = nil
+        }
     }
 
     deinit {
@@ -243,12 +254,14 @@ final class CodexActivityManager: ObservableObject {
 
     func refresh() {
         guard isEnabled, let codexFolderURL, isAccessingSecurityScopedResource else {
+            setPolling(false)
             recentActivities = []
             activeActivities = []
             activeActivityCount = 0
             isShowingDetails = false
             return
         }
+        setPolling(true)
 
         if Date().timeIntervalSince(lastQuotaRefresh) >= 30 {
             lastQuotaRefresh = Date()
@@ -327,40 +340,44 @@ enum CodexActivityScanner {
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         var latest: CodexQuota?
         for url in urls.prefix(20) {
-            guard let handle = try? FileHandle(forReadingFrom: url) else { continue }
-            defer { try? handle.close() }
-            guard let length = try? handle.seekToEnd() else { continue }
-            try? handle.seek(toOffset: length > 524_288 ? length - 524_288 : 0)
-            guard let data = try? handle.readToEnd() else { continue }
-            let contents = String(decoding: data, as: UTF8.self)
-            for line in contents.split(separator: "\n").reversed() where line.contains("\"rate_limits\"") {
-                guard let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
-                      object["type"] as? String == "event_msg",
-                      let payload = object["payload"] as? [String: Any],
-                      payload["type"] as? String == "token_count",
-                      let limits = payload["rate_limits"] as? [String: Any],
-                      let timestamp = object["timestamp"] as? String,
-                      let date = formatter.date(from: timestamp),
-                      (limits["limit_id"] as? String ?? "codex") == "codex" else { continue }
-                func window(_ minutes: Int) -> CodexQuotaWindow? {
-                    for key in ["primary", "secondary"] {
-                        guard let value = limits[key] as? [String: Any],
-                              value["window_minutes"] as? Int == minutes,
-                              let used = value["used_percent"] as? Double else { continue }
-                        let reset = (value["resets_at"] as? Double).map { Date(timeIntervalSince1970: $0) }
-                        if let reset, reset <= Date() { return nil }
-                        return CodexQuotaWindow(
-                            remaining: max(0, min(100, Int((100 - used).rounded()))), resetsAt: reset
-                        )
+            // Each pass reads up to 512 KB; drain Foundation's autoreleased copies per file
+            // instead of holding all 20 until the background task ends.
+            autoreleasepool {
+                guard let handle = try? FileHandle(forReadingFrom: url) else { return }
+                defer { try? handle.close() }
+                guard let length = try? handle.seekToEnd() else { return }
+                try? handle.seek(toOffset: length > 524_288 ? length - 524_288 : 0)
+                guard let data = try? handle.readToEnd() else { return }
+                let contents = String(decoding: data, as: UTF8.self)
+                for line in contents.split(separator: "\n").reversed() where line.contains("\"rate_limits\"") {
+                    guard let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
+                          object["type"] as? String == "event_msg",
+                          let payload = object["payload"] as? [String: Any],
+                          payload["type"] as? String == "token_count",
+                          let limits = payload["rate_limits"] as? [String: Any],
+                          let timestamp = object["timestamp"] as? String,
+                          let date = formatter.date(from: timestamp),
+                          (limits["limit_id"] as? String ?? "codex") == "codex" else { continue }
+                    func window(_ minutes: Int) -> CodexQuotaWindow? {
+                        for key in ["primary", "secondary"] {
+                            guard let value = limits[key] as? [String: Any],
+                                  value["window_minutes"] as? Int == minutes,
+                                  let used = value["used_percent"] as? Double else { continue }
+                            let reset = (value["resets_at"] as? Double).map { Date(timeIntervalSince1970: $0) }
+                            if let reset, reset <= Date() { return nil }
+                            return CodexQuotaWindow(
+                                remaining: max(0, min(100, Int((100 - used).rounded()))), resetsAt: reset
+                            )
+                        }
+                        return nil
                     }
-                    return nil
+                    let five = window(300)
+                    let week = window(10_080)
+                    if (five != nil || week != nil), latest.map({ date > $0.observedAt }) ?? true {
+                        latest = CodexQuota(fiveHour: five, weekly: week, observedAt: date)
+                    }
+                    break
                 }
-                let five = window(300)
-                let week = window(10_080)
-                if (five != nil || week != nil), latest.map({ date > $0.observedAt }) ?? true {
-                    latest = CodexQuota(fiveHour: five, weekly: week, observedAt: date)
-                }
-                break
             }
         }
         return latest
@@ -468,6 +485,9 @@ enum CodexActivityScanner {
                 }
             }
         }
+        // Keep titles only for threads Codex still lists or that have recent turns; the index is
+        // decoded on every refresh, so it must not grow with every thread ever seen.
+        titleIndex = titleIndex.filter { recent[$0.key] != nil || turns[$0.key] != nil }
         if titleIndex != oldIndex, let data = try? JSONEncoder().encode(titleIndex) {
             try? FileManager.default.createDirectory(at: titleIndexURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? data.write(to: titleIndexURL, options: .atomic)
@@ -490,7 +510,9 @@ enum CodexActivityScanner {
 
     private static func refreshSessionMap(in folder: URL) {
         guard folder != lastSessionMapFolder || Date().timeIntervalSince(lastSessionMapRefresh) > 10 else { return }
-        if folder != lastSessionMapFolder { sessionMap = [:] }
+        // Rebuilt from scratch so deleted session files drop out instead of accumulating.
+        var sessionMap: [String: String] = [:]
+        defer { Self.sessionMap = sessionMap }
         lastSessionMapFolder = folder
         lastSessionMapRefresh = Date()
         for directory in ["sessions", "archived_sessions"] {

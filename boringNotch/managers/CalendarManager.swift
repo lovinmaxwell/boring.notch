@@ -26,6 +26,7 @@ final class CalendarManager: ObservableObject {
     @Published var reminderAuthorizationStatus: EKAuthorizationStatus = .notDetermined
     private var selectedCalendars: [CalendarModel] = []
     private let calendarService: any CalendarServiceProviding
+    private var google: GoogleCalendarManager { .shared }
     private var eventsRequestID = 0
 
     private var eventStoreChangedObserver: NSObjectProtocol?
@@ -73,7 +74,7 @@ final class CalendarManager: ObservableObject {
 
     @MainActor
     func reloadCalendarAndReminderLists() async {
-        let all = await calendarService.calendars()
+        let all = await calendarService.calendars() + google.calendars
         self.eventCalendars = all.filter { !$0.isReminder }
         self.reminderLists = all.filter { $0.isReminder }
         self.allCalendars = all // for legacy compatibility, can be removed if not needed
@@ -193,7 +194,7 @@ final class CalendarManager: ObservableObject {
             return cached
         }
 
-        let eventsResult = await calendarService.events(
+        let eventsResult = await fetchEvents(
             from: interval.start,
             to: interval.end,
             calendars: selectedCalendars.map { $0.id }
@@ -216,7 +217,7 @@ final class CalendarManager: ObservableObject {
     /// up to `days` ahead. Used by the calendar's "Next event" empty-day option.
     func nextUpcomingEvent(after date: Date, withinDays days: Int = 60) async -> EventModel? {
         guard let end = Calendar.current.date(byAdding: .day, value: days, to: date) else { return nil }
-        let upcoming = await calendarService.events(
+        let upcoming = await fetchEvents(
             from: date,
             to: end,
             calendars: selectedCalendars.map { $0.id }
@@ -229,7 +230,7 @@ final class CalendarManager: ObservableObject {
         await reloadCalendarAndReminderLists()
         let identifiers = selectedCalendarIDs
         guard !identifiers.isEmpty else { return [] }
-        let result = await calendarService.events(from: start, to: end, calendars: Array(identifiers))
+        let result = await fetchEvents(from: start, to: end, calendars: Array(identifiers))
         // EventKit treats an empty per-entity calendar list as every calendar.
         return result.filter { identifiers.contains($0.calendar.id) }
     }
@@ -240,7 +241,7 @@ final class CalendarManager: ObservableObject {
         let date = currentWeekStartDate
         let calendarIDs = selectedCalendars.map { $0.id }
         guard let end = Calendar.current.date(byAdding: .day, value: 1, to: date) else { return }
-        let eventsResult = await calendarService.events(
+        let eventsResult = await fetchEvents(
             from: date,
             to: end,
             calendars: calendarIDs
@@ -253,7 +254,7 @@ final class CalendarManager: ObservableObject {
         let indicatorStart = Calendar.current.date(byAdding: .day, value: -14, to: currentWeekStartDate)!
         let indicatorEnd = Calendar.current.date(byAdding: .day, value: 30, to: currentWeekStartDate)!
         
-        let indicatorEventsResult = await calendarService.events(
+        let indicatorEventsResult = await fetchEvents(
             from: indicatorStart,
             to: indicatorEnd,
             calendars: calendarIDs
@@ -285,6 +286,52 @@ final class CalendarManager: ObservableObject {
             }
         }
         self.indicatorEvents = newIndicators
+
+        // What Google sent last time is shown first; reload it when it is stale.
+        await refreshGoogle()
+    }
+
+    /// EventKit events plus those loaded from a Google sign-in.
+    private func fetchEvents(from start: Date, to end: Date, calendars ids: [String]) async -> [EventModel] {
+        let local = await calendarService.events(from: start, to: end, calendars: ids)
+        let remote = google.events(from: start, to: end, calendars: ids)
+        return remote.isEmpty ? local : (local + remote).sorted { $0.start < $1.start }
+    }
+
+    /// Reloads from Google when the last load is stale, then shows what changed.
+    private func refreshGoogle(force: Bool = false) async {
+        let known = google.calendars
+        guard await google.refresh(force: force) else { return }
+        if google.calendars != known {
+            await reloadCalendarAndReminderLists()
+        } else {
+            loadedWeekStartDate = nil
+            invalidateDaysWithEventsCache()
+        }
+        await updateEvents()
+    }
+
+    // MARK: - Google
+
+    func connectGoogle() async {
+        guard await google.signIn() else { return }
+        await reloadCalendarAndReminderLists()
+        // Calendars picked by hand would leave the new ones unticked, and nothing from Google would show.
+        if case .selected = Defaults[.calendarSelectionState] {
+            await setCalendarsSelected(google.calendars, isSelected: true)
+        } else {
+            await updateEvents()
+        }
+    }
+
+    func retryGoogle() async {
+        await refreshGoogle(force: true)
+    }
+
+    func disconnectGoogle() async {
+        await google.signOut()
+        await reloadCalendarAndReminderLists()
+        await updateEvents()
     }
 
     func setReminderCompleted(reminderID: String, completed: Bool) async {

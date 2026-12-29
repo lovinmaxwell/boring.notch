@@ -277,6 +277,73 @@ enum Mood: String, CaseIterable, Identifiable, Defaults.Serializable {
     var id: String { rawValue }
 }
 
+/// One entry in the ordered media-source priority list: which source, and whether it participates.
+/// Array order == priority (earlier wins). `Now Playing` is kept last by convention (see `canonicalOrder`).
+struct MediaSourceEntry: Codable, Defaults.Serializable, Hashable, Identifiable {
+    let type: MediaControllerType
+    var isEnabled: Bool
+    var id: MediaControllerType { type }
+
+    init(type: MediaControllerType, isEnabled: Bool) {
+        self.type = type
+        self.isEnabled = isEnabled
+    }
+
+    // Hand-coded so we don't require `MediaControllerType` itself to be `Codable` (it's a
+    // RawRepresentable `Defaults.Serializable`, and adding `Codable` there risks a bridge ambiguity).
+    // An unknown raw value (e.g. after a downgrade) fails decoding, so Defaults falls back to the default list.
+    private enum CodingKeys: String, CodingKey { case type, isEnabled }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let raw = try container.decode(String.self, forKey: .type)
+        guard let parsed = MediaControllerType(rawValue: raw) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .type, in: container,
+                debugDescription: "Unknown MediaControllerType raw value: \(raw)")
+        }
+        self.type = parsed
+        self.isEnabled = try container.decode(Bool.self, forKey: .isEnabled)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(type.rawValue, forKey: .type)
+        try container.encode(isEnabled, forKey: .isEnabled)
+    }
+}
+
+extension MediaSourceEntry {
+    /// App-specific sources first (in enum order), generic `Now Playing` pinned last.
+    static var canonicalOrder: [MediaControllerType] {
+        MediaControllerType.allCases.filter { $0 != .nowPlaying } + [.nowPlaying]
+    }
+
+    /// List seeded from the single-source choice when multiple sources are first turned on: the chosen
+    /// source first in line, with generic `Now Playing` enabled last as the catch-all.
+    static func seededList(preferred: MediaControllerType) -> [MediaSourceEntry] {
+        let enabled: Set<MediaControllerType> = [preferred, .nowPlaying]
+        let apps = canonicalOrder.filter { $0 != .nowPlaying }
+        let ordered = (preferred == .nowPlaying ? apps : [preferred] + apps.filter { $0 != preferred }) + [.nowPlaying]
+        return ordered.map { MediaSourceEntry(type: $0, isEnabled: enabled.contains($0)) }
+    }
+
+    /// Stored-key default: every source listed, only `Now Playing` enabled. Replaced by
+    /// `seededList(preferred:)` the first time multiple sources are turned on.
+    static var defaultList: [MediaSourceEntry] {
+        canonicalOrder.map { MediaSourceEntry(type: $0, isEnabled: $0 == .nowPlaying) }
+    }
+}
+
+extension Array where Element == MediaSourceEntry {
+    /// Enabled sources in priority order, with `Now Playing` forced last and duplicates removed.
+    var enabledTypesInPriority: [MediaControllerType] {
+        let ordered = filter { $0.type != .nowPlaying } + filter { $0.type == .nowPlaying }
+        var seen = Set<MediaControllerType>()
+        return ordered.filter { $0.isEnabled && seen.insert($0.type).inserted }.map { $0.type }
+    }
+}
+
 // Sneak peek styles for selection in settings
 enum SneakPeekStyle: String, CaseIterable, Identifiable, Defaults.Serializable {
     case standard
@@ -675,6 +742,8 @@ extension Defaults.Keys {
     static let showClosedNotchLyrics = Key<Bool>("showClosedNotchLyrics", default: false)
     static let showLiveLyrics = Key<Bool>("showLiveLyrics", default: false)
     static let showRemainingTime = Key<Bool>("showRemainingTime", default: false)
+    /// Lists the browser's tabs that play audio in the open notch and lets the player switch between them (Accessibility).
+    static let browserTabSwitching = Key<Bool>("browserTabSwitching", default: false)
     static let showMediaSourceAppIcon = Key<Bool>("showMediaSourceAppIcon", default: true)
     static let enableParallaxTilt = Key<Bool>("enableParallaxTilt", default: false)
     static let enableFlipAnimation = Key<Bool>("enableFlipAnimation", default: false)
@@ -729,6 +798,10 @@ extension Defaults.Keys {
     static let pomodoroAutoStartNext = Key<Bool>("pomodoroAutoStartNext", default: false)
     static let pomodoroPlaySound = Key<Bool>("pomodoroPlaySound", default: true)
     static let pomodoroShowInClosedNotch = Key<Bool>("pomodoroShowInClosedNotch", default: true)
+    /// Hide the listed apps while a focus phase is running. Off by default.
+    static let pomodoroBlockApps = Key<Bool>("pomodoroBlockApps", default: false)
+    static let pomodoroBlockedApps = Key<Set<String>>("pomodoroBlockedApps", default: [])
+
     // MARK: Bluetooth accessories
     static let showBluetoothAccessories = Key<Bool>("showBluetoothAccessories", default: false)
     /// Adds a Battery tab with the Mac battery next to connected AirPods (left, right and
@@ -768,6 +841,8 @@ extension Defaults.Keys {
     static let showClosedNotchOSDPercentage = Key<Bool>(PreferenceCompatibility.migratedKeyName("showClosedNotchOSDPercentage", from: "showClosedNotchHUDPercentage"), default: false)
     // Option key modifier behaviour for media keys
     static let optionKeyAction = Key<OptionKeyAction>("optionKeyAction", default: OptionKeyAction.openSettings)
+    // Key presses per full volume/brightness range when Boring Notch handles media keys
+    static let osdKeyStepCount = Key<Int>("osdKeyStepCount", default: 16)
     // Brightness/volume/keyboard source selection
     static let osdBrightnessSource = Key<OSDControlSource>("osdBrightnessSource", default: .builtin)
     static let osdVolumeSource = Key<OSDControlSource>("osdVolumeSource", default: .builtin)
@@ -824,9 +899,22 @@ extension Defaults.Keys {
     static let pinnedAppleNoteIDs = Key<[String]>("pinnedAppleNoteIDs", default: [])
     static let appleNoteColorOverrides = Key<[String: Int]>("appleNoteColorOverrides", default: [:])
     
+    // MARK: External displays (DDC/CI brightness through the XPC helper)
+    static let showDisplayTab = Key<Bool>("showDisplayTab", default: false)
+    static let showHomeBrightnessSlider = Key<Bool>("showHomeBrightnessSlider", default: false)
+
+    // MARK: Spotify playlists (added by link)
+    static let showPlaylistButton = Key<Bool>("showPlaylistButton", default: false)
+    static let homeShowsPlaylists = Key<Bool>("homeShowsPlaylists", default: false)
+    static let spotifyAdded = Key<[SpotifyPlaylist]>("spotifyAdded", default: [])
+
     // MARK: Calendar
     static let showMonthOnHome = Key<Bool>("showMonthOnHome", default: false)
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)
+    // Google sign-in (the sign-in itself is in the Keychain)
+    static let googleClientID = Key<String>("googleClientID", default: "")
+    static let googleAccountEmail = Key<String?>("googleAccountEmail", default: nil)
+    static let googleCalendars = Key<[SavedGoogleCalendar]>("googleCalendars", default: [])
     static let hideAllDayEvents = Key<Bool>("hideAllDayEvents", default: false)
     static let showFullEventTitles = Key<Bool>("showFullEventTitles", default: false)
     static let autoScrollToNextEvent = Key<Bool>("autoScrollToNextEvent", default: true)
@@ -877,6 +965,14 @@ extension Defaults.Keys {
         "lastSupportedNowPlayingBundleIdentifier",
         default: nil
     )
+    /// Opt-in: several media sources at once. The notch shows whichever enabled source is audibly
+    /// playing, preferring the one higher in `mediaSourcePriority`. Off = the single `mediaController`.
+    static let enableMultipleMediaSources = Key<Bool>("enableMultipleMediaSources", default: false)
+    /// Ordered, per-entry-toggleable media-source priority list used when multiple sources are on.
+    /// Array order == priority (earlier wins); `Now Playing` is always treated as last.
+    static let mediaSourcePriority = Key<[MediaSourceEntry]>("mediaSourcePriority", default: MediaSourceEntry.defaultList)
+    /// Set once `mediaSourcePriority` has been seeded from the single-source choice.
+    static let didSeedMediaSourcePriority = Key<Bool>("didSeedMediaSourcePriority", default: false)
 
     // MARK: Live Activities
     /// Surfaces a calendar event in the notch shortly before it starts, with a

@@ -8,6 +8,8 @@
 	<string>Boring Notch</string>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Shows the battery level of connected Bluetooth headphones and accessories in the notch.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>This app uses the calendar to display your calendar events</string>
 	<key>NSRemindersFullAccessUsageDescription</key>

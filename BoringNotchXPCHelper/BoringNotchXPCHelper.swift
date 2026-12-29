@@ -362,6 +362,16 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         reply(nil, nil)
     }
 
+    // MARK: - External Display Brightness
+
+    @objc func externalDisplayBrightness(_ displayID: UInt32, with reply: @escaping (NSNumber?) -> Void) {
+        ExternalDisplayBrightness.shared.read(displayID) { reply($0.map { NSNumber(value: $0) }) }
+    }
+
+    @objc func setExternalDisplayBrightness(_ value: Float, displayID: UInt32, with reply: @escaping (Bool) -> Void) {
+        ExternalDisplayBrightness.shared.write(value, to: displayID, reply: reply)
+    }
+
     // MARK: - Lunar Events
 
     @objc func displayIDForBrightness(with reply: @escaping (NSNumber?) -> Void) {
@@ -516,6 +526,215 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         down.post(tap: .cghidEventTap)
         up.post(tap: .cghidEventTap)
         reply(true)
+    }
+
+    // MARK: - Browser tabs
+
+    /// Finds the tab whose title best matches `title` and selects it; `raise` also brings its window to the front.
+    @objc func activateBrowserTab(_ bundleIdentifier: String, matching title: String, raise: Bool, with reply: @escaping (Bool) -> Void) {
+        let needle = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !needle.isEmpty, let axApp = browserElement(for: bundleIdentifier) else {
+            reply(false)
+            return
+        }
+
+        var best: (tab: AXUIElement, window: AXUIElement, score: Double)?
+        for (window, tabs) in browserTabs(axApp) {
+            for tab in tabs {
+                let score = matchScore(needle: needle, label: tab.label.lowercased())
+                if score > (best?.score ?? 0) {
+                    best = (tab.element, window, score)
+                }
+            }
+        }
+
+        guard let best, best.score >= 0.6 else {
+            reply(false)
+            return
+        }
+        AXUIElementPerformAction(best.tab, kAXPressAction as CFString)
+        if raise {
+            AXUIElementPerformAction(best.window, kAXRaiseAction as CFString)
+            AXUIElementSetAttributeValue(best.window, kAXMainAttribute as CFString, kCFBooleanTrue)
+        }
+        reply(true)
+    }
+
+    /// The page player's pause button, recognised by its label ("Pause", "Пауза (k)"...), or its play button.
+    /// Pages list many "Play" buttons (thumbnails, tracks), so play only counts with the player's "k" shortcut.
+    private func findPlayerButton(in window: AXUIElement, pause: Bool) -> AXUIElement? {
+        let labels = pause ? ["пауза", "pause", "приостановить"] : ["смотреть", "воспроизвести", "воспроизведение", "play"]
+        var visited = 0
+        func search(_ element: AXUIElement, depth: Int, inPage: Bool) -> AXUIElement? {
+            guard depth < 40, visited < 8000 else { return nil }
+            visited += 1
+            let role = axString(element, kAXRoleAttribute)
+            let page = inPage || role == "AXWebArea"
+            if page, role == kAXButtonRole as String {
+                let label = (axString(element, kAXDescriptionAttribute) ?? axString(element, kAXTitleAttribute) ?? "").lowercased()
+                let isPlayerKey = axString(element, "AXKeyShortcutsValue") == "k" || label.contains("(k)")
+                if labels.contains(where: { label.hasPrefix($0) }), pause || isPlayerKey {
+                    return element
+                }
+            }
+            for child in axElements(element, kAXChildrenAttribute) {
+                if let found = search(child, depth: depth + 1, inPage: page) {
+                    return found
+                }
+            }
+            return nil
+        }
+        return search(window, depth: 0, inPage: false)
+    }
+
+    /// Tabs that play audio (Firefox marks them with a sound indicator), in tab order, as JSON
+    /// `{"sources": [{"title", "playing"}], "openTabs": [title]}`; `{}` when the app isn't a running browser.
+    /// Only the browser's accessibility tree is read, never its profile or session files.
+    @objc func listAudioTabs(_ bundleIdentifier: String, with reply: @escaping (Data) -> Void) {
+        guard let axApp = browserElement(for: bundleIdentifier) else {
+            reply(Data("{}".utf8))
+            return
+        }
+        let allTabs = browserTabs(axApp).flatMap { $0.tabs }
+        let sources: [[String: String]] = allTabs.filter(\.hasAudio).map { ["title": $0.label, "playing": "1"] }
+        let result: [String: Any] = ["sources": sources, "openTabs": allTabs.map(\.label)]
+        reply((try? JSONSerialization.data(withJSONObject: result)) ?? Data("{}".utf8))
+    }
+
+    /// Pause buttons pressed per tab, pressed again to resume (they turn into "Play" once pressed)
+    private var pausedPlayerButtons: [String: AXUIElement] = [:]
+
+    /// Pauses or resumes the player in the matching tab: 1 paused, 0 resumed, -1 no player button found.
+    @objc func toggleBrowserTabPlayback(_ bundleIdentifier: String, matching title: String, with reply: @escaping (Int) -> Void) {
+        activateBrowserTab(bundleIdentifier, matching: title, raise: false) { [self] selected in
+            guard selected, let axApp = browserElement(for: bundleIdentifier) else {
+                reply(-1)
+                return
+            }
+            if let button = pausedPlayerButtons.removeValue(forKey: title),
+               AXUIElementPerformAction(button, kAXPressAction as CFString) == .success {
+                reply(0)
+                return
+            }
+            // The page of a just-selected tab needs a moment to appear in the tree
+            for _ in 0..<6 {
+                for window in axElements(axApp, kAXWindowsAttribute) {
+                    if let button = findPlayerButton(in: window, pause: true) {
+                        AXUIElementPerformAction(button, kAXPressAction as CFString)
+                        pausedPlayerButtons[title] = button
+                        reply(1)
+                        return
+                    }
+                    if let button = findPlayerButton(in: window, pause: false) {
+                        AXUIElementPerformAction(button, kAXPressAction as CFString)
+                        reply(0)
+                        return
+                    }
+                }
+                Thread.sleep(forTimeInterval: 0.2)
+            }
+            reply(-1)
+        }
+    }
+
+    private struct BrowserTab {
+        let element: AXUIElement
+        let label: String
+        let hasAudio: Bool
+    }
+
+    /// The accessibility element of a running browser, with its full tree switched on.
+    private func browserElement(for bundleIdentifier: String) -> AXUIElement? {
+        guard AXIsProcessTrusted(),
+              let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first,
+              let appURL = app.bundleURL, let webURL = URL(string: "https://example.com"),
+              NSWorkspace.shared.urlsForApplications(toOpen: webURL).contains(appURL) else {
+            // Only browsers have tabs worth searching
+            return nil
+        }
+
+        let axApp = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(axApp, 1.0)
+        // Switched on once per browser process; the tree takes a moment to build after that
+        if !accessibleBrowserPIDs.contains(app.processIdentifier) {
+            accessibleBrowserPIDs = accessibleBrowserPIDs.filter { NSRunningApplication(processIdentifier: $0) != nil }
+            accessibleBrowserPIDs.insert(app.processIdentifier)
+            browserTreeBuilding = true
+            // Firefox only exposes its tab strip once an assistive client asks for it (as VoiceOver does);
+            // Chromium browsers expose their pages with AXManualAccessibility
+            if bundleIdentifier.hasPrefix("org.mozilla.") {
+                AXUIElementSetAttributeValue(axApp, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+            }
+            AXUIElementSetAttributeValue(axApp, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        }
+        return axApp
+    }
+
+    /// Browsers whose accessibility tree this helper already switched on
+    private var accessibleBrowserPIDs: Set<pid_t> = []
+    /// Set when a browser's tree was just switched on, so the next tab read waits for it to build
+    private var browserTreeBuilding = false
+
+    private func browserTabs(_ axApp: AXUIElement) -> [(window: AXUIElement, tabs: [BrowserTab])] {
+        // Waiting only right after switching the tree on: windows without tabs (PiP, popups) would
+        // otherwise hold up the helper on every read
+        let attempts = browserTreeBuilding ? 8 : 1
+        browserTreeBuilding = false
+        return axElements(axApp, kAXWindowsAttribute).map { window in
+            var tabs: [BrowserTab] = []
+            for attempt in 0..<attempts {
+                if attempt > 0 { Thread.sleep(forTimeInterval: 0.25) }
+                collectTabs(in: window, depth: 0, into: &tabs)
+                if !tabs.isEmpty { break }
+            }
+            return (window, tabs)
+        }
+    }
+
+    /// 1 when the label contains the whole title, otherwise the share of the title's words found in the label.
+    private func matchScore(needle: String, label: String) -> Double {
+        if label.contains(needle) { return 1 }
+        let words: (String) -> Set<String> = { text in
+            Set(text.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count >= 2 })
+        }
+        let needleWords = words(needle)
+        guard !needleWords.isEmpty else { return 0 }
+        return Double(needleWords.intersection(words(label)).count) / Double(needleWords.count)
+    }
+
+    private func axElements(_ element: AXUIElement, _ attribute: String) -> [AXUIElement] {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return [] }
+        return value as? [AXUIElement] ?? []
+    }
+
+    private func axString(_ element: AXUIElement, _ attribute: String) -> String? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return nil }
+        return value as? String
+    }
+
+    private func collectTabs(in element: AXUIElement, depth: Int, into tabs: inout [BrowserTab]) {
+        guard depth < 12 else { return }
+        let role = axString(element, kAXRoleAttribute)
+        // Page content can be huge and never contains the tab strip
+        if role == "AXWebArea" { return }
+
+        if role == kAXRadioButtonRole as String || axString(element, kAXSubroleAttribute) == "AXTabButton" {
+            let label = axString(element, kAXTitleAttribute) ?? axString(element, kAXDescriptionAttribute) ?? ""
+            if !label.isEmpty {
+                // Firefox adds a sound indicator button ("main-button") to tabs that play audio
+                let hasAudio = axElements(element, kAXChildrenAttribute).contains {
+                    axString($0, "AXDOMIdentifier") == "main-button"
+                }
+                tabs.append(BrowserTab(element: element, label: label, hasAudio: hasAudio))
+            }
+            return
+        }
+
+        for child in axElements(element, kAXChildrenAttribute) {
+            collectTabs(in: child, depth: depth + 1, into: &tabs)
+        }
     }
 
     // MARK: - Private helpers for DisplayServices / IOKit access

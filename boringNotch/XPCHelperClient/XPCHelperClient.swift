@@ -233,6 +233,25 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         }
     }
 
+    // MARK: - Now Playing
+
+    /// Kills Now Playing adapters left running by an earlier run of the app
+    /// that was killed. Replies how many were stopped.
+    @discardableResult
+    func terminateOrphanedNowPlayingAdapters() async -> Int {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.terminateOrphanedNowPlayingAdapters { killed in
+                    continuation.resume(returning: killed)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return 0
+        }
+    }
+
     // Fire-and-forget: callers invoke this from non-isolated contexts, and the work
     // itself hops onto the main actor.
     nonisolated func requestAccessibilityAuthorization() {
@@ -487,6 +506,53 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
             return nil
         }
     }
+
+    // MARK: - Browser Tabs
+
+    func activateBrowserTab(bundleIdentifier: String, title: String, raise: Bool = true) async -> Bool {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.activateBrowserTab(bundleIdentifier, matching: title, raise: raise) { success in
+                    continuation.resume(returning: success)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return false
+        }
+    }
+
+    /// Browser tabs playing audio or on video/music sites as JSON
+    /// `{"sources": [{"title", "host", "icon", "artwork", "playing"}], "openTabs": [title]}`
+    func listAudioTabs(bundleIdentifier: String) async -> Data {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.listAudioTabs(bundleIdentifier) { json in
+                    continuation.resume(returning: json)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return Data("{}".utf8)
+        }
+    }
+
+    /// 1 paused, 0 resumed, -1 no player button found in the tab
+    func toggleBrowserTabPlayback(bundleIdentifier: String, title: String) async -> Int {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.toggleBrowserTabPlayback(bundleIdentifier, matching: title) { result in
+                    continuation.resume(returning: result)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return -1
+        }
+    }
 }
 
 // MARK: - Notification Center banners
@@ -567,6 +633,43 @@ extension XPCHelperClient {
             } catch {
                 await MainActor.run { self.lastError = .transport(underlying: error) }
             }
+        }
+    }
+}
+
+extension XPCHelperClient {
+    // MARK: - External Display Brightness
+
+    nonisolated func externalDisplayBrightness(displayID: CGDirectDisplayID) async -> Float? {
+        do {
+            let service = await MainActor.run {
+                ensureRemoteService()
+            }
+            let result: NSNumber? = try await service.withContinuation { service, continuation in
+                service.externalDisplayBrightness(displayID) { value in
+                    continuation.resume(returning: value)
+                }
+            }
+            return result?.floatValue
+        } catch {
+            await MainActor.run { self.lastError = .transport(underlying: error) }
+            return nil
+        }
+    }
+
+    nonisolated func setExternalDisplayBrightness(_ value: Float, displayID: CGDirectDisplayID) async -> Bool {
+        do {
+            let service = await MainActor.run {
+                ensureRemoteService()
+            }
+            return try await service.withContinuation { service, continuation in
+                service.setExternalDisplayBrightness(value, displayID: displayID) { success in
+                    continuation.resume(returning: success)
+                }
+            }
+        } catch {
+            await MainActor.run { self.lastError = .transport(underlying: error) }
+            return false
         }
     }
 }
