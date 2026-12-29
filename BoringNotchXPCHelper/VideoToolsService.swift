@@ -72,17 +72,9 @@ final class VideoToolsService: @unchecked Sendable {
 
     /// The app's Application Support (inside its container when it has one) and its bundle id.
     static func layout() -> VideoToolsLayout? {
-        let appURL = Bundle.main.bundleURL      // …/Notchyard.app/Contents/XPCServices/Helper.xpc
-            .deletingLastPathComponent()        // XPCServices
-            .deletingLastPathComponent()        // Contents
-            .deletingLastPathComponent()        // Notchyard.app
-        let bundleID = Bundle(url: appURL)?.bundleIdentifier ?? XPCPeerRequirement.appIdentifier
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let container = home.appendingPathComponent("Library/Containers/\(bundleID)/Data", isDirectory: true)
-        let base = FileManager.default.fileExists(atPath: container.path) ? container : home
-        return VideoToolsLayout(
-            applicationSupport: base.appendingPathComponent("Library/Application Support", isDirectory: true),
-            bundleIdentifier: bundleID
+        VideoToolsLayout(
+            applicationSupport: HelperAppData.library("Application Support"),
+            bundleIdentifier: HelperAppData.appBundleIdentifier
         )
     }
 
