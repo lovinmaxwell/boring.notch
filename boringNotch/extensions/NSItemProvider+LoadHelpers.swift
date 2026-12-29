@@ -108,10 +108,10 @@ extension NSItemProvider {
         }
     }
 
-    /// Selects the most specific concrete content type to fulfill a file promise with,
-    /// excluding transport/abstract identifiers. Falls back to `public.data` if the
-    /// provider only advertises the generic type.
-    private func bestPromisedTypeIdentifier() -> String? {
+    /// Whether the provider offers content of its own besides a URL or text describing it.
+    var hasPromisedContentType: Bool { !promisedTypeCandidates.isEmpty }
+
+    private var promisedTypeCandidates: [String] {
         let excluded: Set<String> = [
             UTType.url.identifier,
             UTType.fileURL.identifier,
@@ -119,8 +119,14 @@ extension NSItemProvider {
             UTType.utf8PlainText.identifier,
             "com.apple.pasteboard.promised-file-url",
         ]
+        return registeredTypeIdentifiers.filter { !excluded.contains($0) }
+    }
 
-        let candidates = registeredTypeIdentifiers.filter { !excluded.contains($0) }
+    /// Selects the most specific concrete content type to fulfill a file promise with,
+    /// excluding transport/abstract identifiers. Falls back to `public.data` if the
+    /// provider only advertises the generic type.
+    private func bestPromisedTypeIdentifier() -> String? {
+        let candidates = promisedTypeCandidates
 
         // Prefer a concrete type that conforms to data/content/item.
         if let concrete = candidates.first(where: { identifier in
