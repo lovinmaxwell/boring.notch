@@ -1,209 +1,184 @@
-<h1 align="center">
-  <br>
-  <a href="http://theboring.name"><img src="https://framerusercontent.com/images/RFK4vs0kn8pRMuOO58JeyoemXA.png?scale-down-to=256" alt="Boring Notch" width="150"></a>
-  <br>
-  Boring Notch
-  <br>
-</h1>
+# Notchyard
 
+Notchyard turns the MacBook notch into a small control centre: music, calendar, shelf, timers, system status and more.
 
-<p align="center">
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/boring-notch"><img src="https://badges.crowdin.net/boring-notch/localized.svg"></a>
-  <img src="https://github.com/TheBoredTeam/boring.notch/actions/workflows/cicd.yml/badge.svg" alt="TheBoringNotch Build & Test" style="margin-right: 10px;" />
-  <a href="https://discord.gg/c8JXA7qrPm">
-    <img src="https://dcbadge.limes.pink/api/server/https://discord.gg/c8JXA7qrPm?style=flat" alt="Discord Badge" />
-  </a>
-  <a href="https://www.ko-fi.com/alexander5015">
-    <img src="https://srv-cdn.himpfen.io/badges/kofi/kofi-flat.svg" alt="Ko-Fi" />
-  </a>
-</p>
+It is an independent fork of [Boring Notch](https://github.com/TheBoredTeam/boring.notch). It is not affiliated with or endorsed by TheBoredTeam or the Boring Notch developers. Please don't report Notchyard problems to them; use this repository's [issues](https://github.com/lovinmaxwell/boring.notch/issues) instead.
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/14815?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-14815" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/14815" alt="TheBoredTeam%2Fboring.notch |    Trendshift" width="250" height="55"/></a>
-</p>
-<!--Welcome to **Boring.Notch**, the coolest way to make your MacBook's notch the star of the show! Forget about those boring status bars—our notch turns into a dynamic music control center, complete with a snazzy visualizer and all the music controls you need. It's like having a mini concert right at the top of your screen! -->
+## Why this fork exists
 
-Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch the star of the show! Say goodbye to boring status bars: with Boring Notch, your notch transforms into a dynamic music control center, complete with a vibrant visualizer and all the essential music controls you need. But that’s just the start! Boring Notch also offers calendar integration, a handy file shelf with sharing support, a complete MacOS OSD replacement, live activities for meetings and more!
+Boring Notch has many pull requests from its community waiting for review. On 2026-12-29 there were 202 open pull requests upstream. Two pull requests had been merged in the two months since 2026-10-28, while 79 new ones were opened in the same period.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/2d5f69c1-6e7b-4bc2-a6f1-bb9e27cf88a8" alt="Demo GIF" />
-</p>
+The upstream project is still active and its maintainers decide what fits their app. Notchyard is an experiment in the other direction: it merges all of those open pull requests into one build, so their authors' work can be used and tested now. Every pull request is its own merge commit named after it. Where two pull requests did the same thing, one was kept and the useful parts of the other were folded into it. Only a few were left out, for security reasons, because they need the App Sandbox turned off, or because they were drafts that could not be combined with the rest.
 
-<!--https://github.com/user-attachments/assets/19b87973-4b3a-4853-b532-7e82d1d6b040-->
----
-<!--## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Roadmap](#-roadmap)
-- [Building from Source](#building-from-source)
-- [Contributing](#-contributing)
-- [Join our Discord Server](#join-our-discord-server)
-- [Star History](#star-history)
-- [Buy us a coffee!](#buy-us-a-coffee)
-- [Acknowledgments](#-acknowledgments)-->
+If a feature here interests you, the best place for it in the long run is still the original pull request upstream.
 
-## Installation
+## Features
 
-**System Requirements:**
-- macOS **14 Sonoma** or later
-- Apple Silicon or Intel Mac
+Everything from Boring Notch, plus the merged community work. Many additions are off by default and can be turned on in Settings.
 
----
+- **Music:** Now Playing with Apple Music, Spotify, YouTube Music (app and an optional browser extension), Kaset, LX Music and browsers; synced lyrics in the open and closed notch, word-by-word lyrics, an audio-reactive visualizer, a Spotify queue and playlists, Last.fm scrobbling, song links, browser tab switching.
+- **Calendar:** month and year views, event links for Calendar, Fantastical and BusyCal, calendar colour dots, a timeline view, meeting live activities with one-click join, optional Google Calendar sign-in with your own client ID.
+- **Shelf:** drag and drop with file promises, linked folders, image conversion, clear all, a floating drop target.
+- **Productivity:** clipboard history, a focus timer with app hiding, focus sounds and statistics, todos and daily planning, Apple Notes, screen time, screenshots with text recognition, a colour picker and GIF recording, an Apple Intelligence PDF summary, a website dock, Keep Awake.
+- **System:** weather (Open-Meteo), Bluetooth accessory batteries including AirPods left/right/case, system stats, battery and power notices, network activity, external display brightness over DDC, a camera mirror tab, time and date tabs.
+- **Look and feel:** tabs you can show or hide, adjustable notch size, Liquid Glass finishes, compact mode, tab swipes.
+- **Extensions:** the upstream extension platform for live activities and tabs (library validation stays on, so only extensions signed by the same team load).
 
-### Option 1: Download and Install Manually
+## Build from source
 
-<a href="https://github.com/TheBoredTeam/boring.notch/releases/latest/download/Boring%20Notch.dmg" target="_self"><img width="200" src="https://github.com/user-attachments/assets/e3179be1-8416-4b8a-b417-743e1ecc67d6" alt="Download for macOS" /></a>
-
-1. Open the downloaded `Boring Notch.dmg` file.
-2. Drag **Boring Notch** onto the **Applications** folder in the installer window.
-3. Wait for the copy to finish.
-4. Eject the Boring Notch disk image in Finder.
-5. Open **Boring Notch** from your **Applications** folder.
-
-The installed app stays available after you eject the disk image. Opening the app inside the installer does not install it.
-
-> [!IMPORTANT]
-> Release builds are not notarized with Apple (macOS will warn you that Boring Notch is from an unidentified developer on first launch). This is expected behavior.
->
-> You'll need to allow the app before it will open. You only need to do this once. Use one of the methods below.
-
----
-
-#### Recommended: Terminal (Always Works)
-
-After moving Boring Notch to Applications, open Terminal, paste this command, and press **Return**:
+Requirements: macOS 15.6 or later and Xcode 26 or later.
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Boring Notch.app"
+git clone https://github.com/lovinmaxwell/boring.notch.git notchyard
+cd notchyard
+xcodebuild -downloadComponent MetalToolchain   # once; needed for the Liquid Glass shader
+open boringNotch.xcodeproj
 ```
 
-> [!NOTE]
-> Versions up to v2.7.3 install the app as `boringNotch.app`. If you are on one of those, run `xattr -dr com.apple.quarantine "/Applications/boringNotch.app"` instead.
-
-Then open the app normally.
-
----
-
-#### Alternative: System Settings
-
-> [!NOTE]
-> This method does not work for everyone. If **Open Anyway** is unavailable or does not work, use the Terminal method above.
-
-1. Try to open Boring Notch from **Applications**, then dismiss the security warning.
-2. Open **System Settings** > **Privacy & Security**.
-3. Scroll to **Security** and click **Open Anyway** next to the Boring Notch warning.
-4. Confirm by clicking **Open**.
-
-During setup, choose **Start at Login** if you want Boring Notch to be ready automatically after restarting your Mac. You can change this later in **Settings** > **General**.
-
----
-
-### Option 2: Install via Homebrew
-
-You can also install using [Homebrew](https://brew.sh). The Homebrew installation automatically bypasses the macOS security warning described above.
+Select the `boringNotch` scheme and press Run. To build without signing from the command line:
 
 ```bash
-brew install --cask TheBoredTeam/boring-notch/boring-notch
+xcodebuild -project boringNotch.xcodeproj -scheme boringNotch -configuration Debug \
+  CODE_SIGNING_ALLOWED=NO build
 ```
 
-## Usage
+Notchyard has its own bundle identifier, so it installs beside Boring Notch. Automatic updates are turned off; to update, pull and build again.
 
-- Launch the app, and voilà—your notch is now the coolest part of your screen.
-- Hover over the notch to see it expand and reveal all its secrets.
-- Use the controls to manage your music like a rockstar.
-- Click the star in your menu bar to customize your notch to your heart's content.
-- Turn on **Settings › Live Activities** to see a meeting appear in the notch just before it starts — open the notch to join it in one click.
+## Security note
 
-## 📋 Roadmap
-- [x] Playback live activity 🎧
-- [x] Calendar integration 📆
-- [x] Reminders integration ☑️
-- [x] Mirror 📷
-- [x] Charging indicator and current percentage 🔋
-- [x] Customizable gesture control 👆🏻
-- [x] Shelf functionality with AirDrop 📚
-- [x] Notch sizing customization, finetuning on different display sizes 🖥️
-- [x] System OSD replacements (volume, brightness, backlight) 🎚️💡⌨️
-- [x] Meeting live activity with one-click join 📹
-- [ ] Bluetooth Live Activity (connect/disconnect for bluetooth devices) 
-- [ ] Weather integration ⛅️
-- [ ] Customizable Layout options 🛠️
-- [ ] Lock Screen Widgets 🔒
-- [ ] Extension system 🧩
-- [ ] Notifications (under consideration) 🔔
-<!-- - [ ] Clipboard history manager 📌 `Extension` -->
-<!-- - [ ] Download indicator of different browsers (Safari, Chromium browsers, Firefox) 🌍 `Extension`-->
-<!-- - [ ] Customizable function buttons 🎛️ -->
-<!-- - [ ] App switcher 🪄 -->
+The merged pull requests come from many authors. Each was read before merging, and code that needed the App Sandbox off, ran shell commands or installed hooks without asking was left out or gated behind an opt-in setting. That is not a full security audit. Build it yourself and read the code if that matters to you.
 
-<!-- ## 🧩 Extensions
-> [!NOTE]
-> We’re hard at work on some awesome extensions! Stay tuned, and we’ll keep you updated as soon as they’re released. -->
+## Licence
 
-## Building from Source
+Notchyard is licensed under the [GNU General Public License v3.0](LICENSE), like Boring Notch. Third-party licences and attributions are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
-### Prerequisites
+## Credits
 
-- **macOS 15.6 or later**
-- **Xcode 26 or later**
+Notchyard exists because of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) and the people who build it. Thank you to TheBoredTeam and all [Boring Notch contributors](https://github.com/TheBoredTeam/boring.notch/graphs/contributors), especially [@Alexander5015](https://github.com/Alexander5015), [@theboringhumane](https://github.com/theboringhumane) and [@richardkunkli](https://github.com/richardkunkli), who made most of the commits.
 
-### Installation
+If you like this app, please support the original project through the links on [its repository](https://github.com/TheBoredTeam/boring.notch).
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/TheBoredTeam/boring.notch.git
-   cd boring.notch
-   ```
+### Acknowledgements from Boring Notch
 
-2. **Open the Project in Xcode**:
-   ```bash
-   open boringNotch.xcodeproj
-   ```
+- **[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter):** makes the Now Playing source work on macOS 15.4 and later.
+- **[NotchDrop](https://github.com/Lakr233/NotchDrop):** instrumental in the first version of the Shelf.
+- Icon credits for Boring Notch: [@maxtron95](https://github.com/maxtron95). Website credits: [@himanshhhhuv](https://github.com/himanshhhhuv).
 
-3. **Build and Run**:
-    - Click the "Run" button or press `Cmd + R`. Watch the magic unfold!
+### Merged pull request authors
 
-## 🤝 Contributing
+These people wrote the upstream pull requests merged into Notchyard (links go to each pull request):
 
-We’re all about good vibes and awesome contributions! Read [CONTRIBUTING.md](CONTRIBUTING.md) to learn how you can join the fun!
-
-## Join our Discord Server
-
-<a href="https://discord.gg/GvYcYpAKTu" target="_blank"><img src="https://iili.io/28m3GHv.png" alt="Join The Boring Server!" style="height: 60px !important;width: 217px !important;" ></a>
-
-## Star History
-<!-- BROKEN: GitHub now restricts the stargazer API for privacy reasons
-<a href="https://www.star-history.com/#TheBoredTeam/boring.notch&Timeline">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
- </picture>
-</a>
--->
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-dark.svg">
-   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-light.svg">
-   <img src="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-light.svg" alt="TheBoredTeam/boring.notch GitHub star history">
- </picture>
-
-## Support us on Ko-fi!
-<!-- <a href="https://www.buymeacoffee.com/jfxh67wvfxq" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-red.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a> -->
-<a href="https://www.ko-fi.com/alexander5015" target="_blank"><img src="https://github.com/user-attachments/assets//a76175ef-7e93-475a-8b67-4922ba5964c2" alt="Support us on Ko-fi" style="height: 70px !important;width: 346px !important;" ></a>
-
-## 🎉 Acknowledgments
-
-We would like to express our gratitude to the authors and maintainers of the open-source projects that made this possible. 
-
-## Notable Projects
-- **[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)** –  An open-source project that allowed us to use the Now Playing source in macOS 15.4+
-- **[NotchDrop](https://github.com/Lakr233/NotchDrop)** – An open-source project that has been instrumental in developing the first version of the "Shelf" feature in Boring Notch.
-
-For a full list of licenses and attributions, please see the [Third-Party Licenses](./THIRD_PARTY_LICENSES) file.
-
-### Icon credits: [@maxtron95](https://github.com/maxtron95)
-### Website credits: [@himanshhhhuv](https://github.com/himanshhhhuv)
-
-- **SwiftUI**: For making us look like coding wizards.
-- **You**: For being awesome and checking out **boring.notch**!
-
+- [@0xbhavesh404dev](https://github.com/0xbhavesh404dev): [1856](https://github.com/TheBoredTeam/boring.notch/pull/1856)
+- [@AarnavBaddam](https://github.com/AarnavBaddam): [1824](https://github.com/TheBoredTeam/boring.notch/pull/1824)
+- [@adamly218](https://github.com/adamly218): [1759](https://github.com/TheBoredTeam/boring.notch/pull/1759)
+- [@adarsh-crypto](https://github.com/adarsh-crypto): [1287](https://github.com/TheBoredTeam/boring.notch/pull/1287)
+- [@ahmedido8090-art](https://github.com/ahmedido8090-art): [1769](https://github.com/TheBoredTeam/boring.notch/pull/1769)
+- [@Al3Gr](https://github.com/Al3Gr): [560](https://github.com/TheBoredTeam/boring.notch/pull/560)
+- [@Alexander5015](https://github.com/Alexander5015): [1401](https://github.com/TheBoredTeam/boring.notch/pull/1401), [1536](https://github.com/TheBoredTeam/boring.notch/pull/1536), [1539](https://github.com/TheBoredTeam/boring.notch/pull/1539), [1540](https://github.com/TheBoredTeam/boring.notch/pull/1540), [1542](https://github.com/TheBoredTeam/boring.notch/pull/1542), [1545](https://github.com/TheBoredTeam/boring.notch/pull/1545), [1546](https://github.com/TheBoredTeam/boring.notch/pull/1546), [1547](https://github.com/TheBoredTeam/boring.notch/pull/1547), [1548](https://github.com/TheBoredTeam/boring.notch/pull/1548), [1601](https://github.com/TheBoredTeam/boring.notch/pull/1601)
+- [@AllenReder](https://github.com/AllenReder): [1698](https://github.com/TheBoredTeam/boring.notch/pull/1698)
+- [@anuragkej](https://github.com/anuragkej): [1190](https://github.com/TheBoredTeam/boring.notch/pull/1190)
+- [@arvindkumar1422](https://github.com/arvindkumar1422): [1138](https://github.com/TheBoredTeam/boring.notch/pull/1138)
+- [@Asunazzz123](https://github.com/Asunazzz123): [1459](https://github.com/TheBoredTeam/boring.notch/pull/1459)
+- [@asyncFlow-dad](https://github.com/asyncFlow-dad): [899](https://github.com/TheBoredTeam/boring.notch/pull/899)
+- [@atharvyadav22](https://github.com/atharvyadav22): [1816](https://github.com/TheBoredTeam/boring.notch/pull/1816), [1821](https://github.com/TheBoredTeam/boring.notch/pull/1821)
+- [@AustinPerfect](https://github.com/AustinPerfect): [1498](https://github.com/TheBoredTeam/boring.notch/pull/1498), [1500](https://github.com/TheBoredTeam/boring.notch/pull/1500)
+- [@barissglc](https://github.com/barissglc): [1738](https://github.com/TheBoredTeam/boring.notch/pull/1738)
+- [@bdriton13](https://github.com/bdriton13): [1717](https://github.com/TheBoredTeam/boring.notch/pull/1717), [1718](https://github.com/TheBoredTeam/boring.notch/pull/1718), [1719](https://github.com/TheBoredTeam/boring.notch/pull/1719), [1721](https://github.com/TheBoredTeam/boring.notch/pull/1721)
+- [@benjaminfrombe](https://github.com/benjaminfrombe): [946](https://github.com/TheBoredTeam/boring.notch/pull/946)
+- [@Bsanath27](https://github.com/Bsanath27): [1331](https://github.com/TheBoredTeam/boring.notch/pull/1331)
+- [@Cuga77](https://github.com/Cuga77): [1711](https://github.com/TheBoredTeam/boring.notch/pull/1711)
+- [@CYK16688](https://github.com/CYK16688): [1715](https://github.com/TheBoredTeam/boring.notch/pull/1715)
+- [@d4rk-lucif3r](https://github.com/d4rk-lucif3r): [935](https://github.com/TheBoredTeam/boring.notch/pull/935)
+- [@DeckardGer](https://github.com/DeckardGer): [1630](https://github.com/TheBoredTeam/boring.notch/pull/1630)
+- [@dependabot[bot]](https://github.com/dependabot[bot]): [1149](https://github.com/TheBoredTeam/boring.notch/pull/1149), [1355](https://github.com/TheBoredTeam/boring.notch/pull/1355), [1451](https://github.com/TheBoredTeam/boring.notch/pull/1451), [1452](https://github.com/TheBoredTeam/boring.notch/pull/1452), [1453](https://github.com/TheBoredTeam/boring.notch/pull/1453), [1564](https://github.com/TheBoredTeam/boring.notch/pull/1564), [1787](https://github.com/TheBoredTeam/boring.notch/pull/1787), [1817](https://github.com/TheBoredTeam/boring.notch/pull/1817), [1818](https://github.com/TheBoredTeam/boring.notch/pull/1818), [1819](https://github.com/TheBoredTeam/boring.notch/pull/1819), [1850](https://github.com/TheBoredTeam/boring.notch/pull/1850), [1851](https://github.com/TheBoredTeam/boring.notch/pull/1851), [1852](https://github.com/TheBoredTeam/boring.notch/pull/1852)
+- [@devmello](https://github.com/devmello): [1349](https://github.com/TheBoredTeam/boring.notch/pull/1349)
+- [@devsticks](https://github.com/devsticks): [1448](https://github.com/TheBoredTeam/boring.notch/pull/1448)
+- [@dhls201](https://github.com/dhls201): [1857](https://github.com/TheBoredTeam/boring.notch/pull/1857)
+- [@DoogieWall](https://github.com/DoogieWall): [1301](https://github.com/TheBoredTeam/boring.notch/pull/1301)
+- [@Dracvar06](https://github.com/Dracvar06): [1788](https://github.com/TheBoredTeam/boring.notch/pull/1788)
+- [@dstn-idly](https://github.com/dstn-idly): [1350](https://github.com/TheBoredTeam/boring.notch/pull/1350)
+- [@DynastyKids](https://github.com/DynastyKids): [1797](https://github.com/TheBoredTeam/boring.notch/pull/1797)
+- [@Ebullioscopic](https://github.com/Ebullioscopic): [804](https://github.com/TheBoredTeam/boring.notch/pull/804)
+- [@Frivox1](https://github.com/Frivox1): [1752](https://github.com/TheBoredTeam/boring.notch/pull/1752), [1753](https://github.com/TheBoredTeam/boring.notch/pull/1753)
+- [@GilbertoST](https://github.com/GilbertoST): [1560](https://github.com/TheBoredTeam/boring.notch/pull/1560)
+- [@github-actions[bot]](https://github.com/github-actions[bot]): [1745](https://github.com/TheBoredTeam/boring.notch/pull/1745)
+- [@haappi](https://github.com/haappi): [1529](https://github.com/TheBoredTeam/boring.notch/pull/1529)
+- [@HamzaKababji](https://github.com/HamzaKababji): [1804](https://github.com/TheBoredTeam/boring.notch/pull/1804)
+- [@hartejsingh99-cloud](https://github.com/hartejsingh99-cloud): [1187](https://github.com/TheBoredTeam/boring.notch/pull/1187)
+- [@Hitjack007](https://github.com/Hitjack007): [1311](https://github.com/TheBoredTeam/boring.notch/pull/1311)
+- [@isjiajia01](https://github.com/isjiajia01): [1790](https://github.com/TheBoredTeam/boring.notch/pull/1790), [1791](https://github.com/TheBoredTeam/boring.notch/pull/1791)
+- [@jaivik234](https://github.com/jaivik234): [1784](https://github.com/TheBoredTeam/boring.notch/pull/1784)
+- [@Jay-D13](https://github.com/Jay-D13): [1031](https://github.com/TheBoredTeam/boring.notch/pull/1031)
+- [@JayanshJ](https://github.com/JayanshJ): [1449](https://github.com/TheBoredTeam/boring.notch/pull/1449)
+- [@Jcho526](https://github.com/Jcho526): [1300](https://github.com/TheBoredTeam/boring.notch/pull/1300)
+- [@jerryhuangzq-lang](https://github.com/jerryhuangzq-lang): [1771](https://github.com/TheBoredTeam/boring.notch/pull/1771)
+- [@Jesuiskoriel](https://github.com/Jesuiskoriel): [1145](https://github.com/TheBoredTeam/boring.notch/pull/1145)
+- [@JohnnyC0rp](https://github.com/JohnnyC0rp): [1524](https://github.com/TheBoredTeam/boring.notch/pull/1524), [1525](https://github.com/TheBoredTeam/boring.notch/pull/1525), [1526](https://github.com/TheBoredTeam/boring.notch/pull/1526), [1527](https://github.com/TheBoredTeam/boring.notch/pull/1527), [1528](https://github.com/TheBoredTeam/boring.notch/pull/1528)
+- [@kaan-gunes](https://github.com/kaan-gunes): [1847](https://github.com/TheBoredTeam/boring.notch/pull/1847)
+- [@kasyan1337](https://github.com/kasyan1337): [1488](https://github.com/TheBoredTeam/boring.notch/pull/1488)
+- [@kevinkiener](https://github.com/kevinkiener): [1822](https://github.com/TheBoredTeam/boring.notch/pull/1822)
+- [@kevintheliao](https://github.com/kevintheliao): [1358](https://github.com/TheBoredTeam/boring.notch/pull/1358)
+- [@korzhanov](https://github.com/korzhanov): [1731](https://github.com/TheBoredTeam/boring.notch/pull/1731)
+- [@Kozmx](https://github.com/Kozmx): [1376](https://github.com/TheBoredTeam/boring.notch/pull/1376)
+- [@kushagraagent47](https://github.com/kushagraagent47): [1165](https://github.com/TheBoredTeam/boring.notch/pull/1165)
+- [@LacombeLouis](https://github.com/LacombeLouis): [956](https://github.com/TheBoredTeam/boring.notch/pull/956), [958](https://github.com/TheBoredTeam/boring.notch/pull/958)
+- [@lasersushi](https://github.com/lasersushi): [1245](https://github.com/TheBoredTeam/boring.notch/pull/1245), [1246](https://github.com/TheBoredTeam/boring.notch/pull/1246), [1247](https://github.com/TheBoredTeam/boring.notch/pull/1247), [1250](https://github.com/TheBoredTeam/boring.notch/pull/1250), [1261](https://github.com/TheBoredTeam/boring.notch/pull/1261)
+- [@legojrp](https://github.com/legojrp): [489](https://github.com/TheBoredTeam/boring.notch/pull/489)
+- [@LouisVct](https://github.com/LouisVct): [1737](https://github.com/TheBoredTeam/boring.notch/pull/1737)
+- [@LucaClrk](https://github.com/LucaClrk): [1734](https://github.com/TheBoredTeam/boring.notch/pull/1734)
+- [@lucas-wyd](https://github.com/lucas-wyd): [1438](https://github.com/TheBoredTeam/boring.notch/pull/1438), [1472](https://github.com/TheBoredTeam/boring.notch/pull/1472)
+- [@ludovickjankowski-web](https://github.com/ludovickjankowski-web): [1667](https://github.com/TheBoredTeam/boring.notch/pull/1667), [1668](https://github.com/TheBoredTeam/boring.notch/pull/1668), [1669](https://github.com/TheBoredTeam/boring.notch/pull/1669), [1671](https://github.com/TheBoredTeam/boring.notch/pull/1671), [1672](https://github.com/TheBoredTeam/boring.notch/pull/1672)
+- [@LZWcc](https://github.com/LZWcc): [937](https://github.com/TheBoredTeam/boring.notch/pull/937)
+- [@maybeabhinav](https://github.com/maybeabhinav): [1136](https://github.com/TheBoredTeam/boring.notch/pull/1136)
+- [@Milanpatel35](https://github.com/Milanpatel35): [1550](https://github.com/TheBoredTeam/boring.notch/pull/1550), [1551](https://github.com/TheBoredTeam/boring.notch/pull/1551), [1552](https://github.com/TheBoredTeam/boring.notch/pull/1552), [1553](https://github.com/TheBoredTeam/boring.notch/pull/1553)
+- [@mitzCanCode](https://github.com/mitzCanCode): [977](https://github.com/TheBoredTeam/boring.notch/pull/977)
+- [@mkobra1](https://github.com/mkobra1): [1781](https://github.com/TheBoredTeam/boring.notch/pull/1781)
+- [@morriisan](https://github.com/morriisan): [1422](https://github.com/TheBoredTeam/boring.notch/pull/1422)
+- [@MPIT0T](https://github.com/MPIT0T): [1789](https://github.com/TheBoredTeam/boring.notch/pull/1789)
+- [@munimx](https://github.com/munimx): [1396](https://github.com/TheBoredTeam/boring.notch/pull/1396)
+- [@N39r19](https://github.com/N39r19): [1657](https://github.com/TheBoredTeam/boring.notch/pull/1657)
+- [@nahel-b](https://github.com/nahel-b): [1109](https://github.com/TheBoredTeam/boring.notch/pull/1109)
+- [@NicomUA](https://github.com/NicomUA): [1810](https://github.com/TheBoredTeam/boring.notch/pull/1810)
+- [@OdysseasKalaitsidis](https://github.com/OdysseasKalaitsidis): [1409](https://github.com/TheBoredTeam/boring.notch/pull/1409)
+- [@Paarth2006](https://github.com/Paarth2006): [1831](https://github.com/TheBoredTeam/boring.notch/pull/1831), [1833](https://github.com/TheBoredTeam/boring.notch/pull/1833)
+- [@pandorTanmay-crypto](https://github.com/pandorTanmay-crypto): [1767](https://github.com/TheBoredTeam/boring.notch/pull/1767)
+- [@pcanelas](https://github.com/pcanelas): [939](https://github.com/TheBoredTeam/boring.notch/pull/939)
+- [@pcruiher08](https://github.com/pcruiher08): [1467](https://github.com/TheBoredTeam/boring.notch/pull/1467)
+- [@PeshangALO](https://github.com/PeshangALO): [1382](https://github.com/TheBoredTeam/boring.notch/pull/1382)
+- [@pierceluu10](https://github.com/pierceluu10): [1776](https://github.com/TheBoredTeam/boring.notch/pull/1776)
+- [@pr28416](https://github.com/pr28416): [1047](https://github.com/TheBoredTeam/boring.notch/pull/1047)
+- [@Pratyush038](https://github.com/Pratyush038): [1792](https://github.com/TheBoredTeam/boring.notch/pull/1792)
+- [@Prognosticate-X](https://github.com/Prognosticate-X): [1832](https://github.com/TheBoredTeam/boring.notch/pull/1832)
+- [@projectsofnavin](https://github.com/projectsofnavin): [1838](https://github.com/TheBoredTeam/boring.notch/pull/1838)
+- [@q499439909](https://github.com/q499439909): [1853](https://github.com/TheBoredTeam/boring.notch/pull/1853)
+- [@rajuptvs](https://github.com/rajuptvs): [1050](https://github.com/TheBoredTeam/boring.notch/pull/1050)
+- [@Ramez-Ibrahim](https://github.com/Ramez-Ibrahim): [1854](https://github.com/TheBoredTeam/boring.notch/pull/1854), [1858](https://github.com/TheBoredTeam/boring.notch/pull/1858), [1859](https://github.com/TheBoredTeam/boring.notch/pull/1859), [1861](https://github.com/TheBoredTeam/boring.notch/pull/1861), [1862](https://github.com/TheBoredTeam/boring.notch/pull/1862), [1863](https://github.com/TheBoredTeam/boring.notch/pull/1863)
+- [@rantoniuk](https://github.com/rantoniuk): [1288](https://github.com/TheBoredTeam/boring.notch/pull/1288), [1292](https://github.com/TheBoredTeam/boring.notch/pull/1292)
+- [@ricardoyang00](https://github.com/ricardoyang00): [1371](https://github.com/TheBoredTeam/boring.notch/pull/1371)
+- [@RiccardoSterchele](https://github.com/RiccardoSterchele): [1130](https://github.com/TheBoredTeam/boring.notch/pull/1130)
+- [@RKBoss6](https://github.com/RKBoss6): [1369](https://github.com/TheBoredTeam/boring.notch/pull/1369)
+- [@rodrigofdzr](https://github.com/rodrigofdzr): [1402](https://github.com/TheBoredTeam/boring.notch/pull/1402)
+- [@Sanjeetkushwaha11111](https://github.com/Sanjeetkushwaha11111): [798](https://github.com/TheBoredTeam/boring.notch/pull/798)
+- [@senolmurat](https://github.com/senolmurat): [854](https://github.com/TheBoredTeam/boring.notch/pull/854)
+- [@ShehanCes](https://github.com/ShehanCes): [1097](https://github.com/TheBoredTeam/boring.notch/pull/1097), [1172](https://github.com/TheBoredTeam/boring.notch/pull/1172), [1632](https://github.com/TheBoredTeam/boring.notch/pull/1632), [1633](https://github.com/TheBoredTeam/boring.notch/pull/1633)
+- [@sidharthsangelia](https://github.com/sidharthsangelia): [1388](https://github.com/TheBoredTeam/boring.notch/pull/1388)
+- [@SkuraSshly](https://github.com/SkuraSshly): [1848](https://github.com/TheBoredTeam/boring.notch/pull/1848), [1849](https://github.com/TheBoredTeam/boring.notch/pull/1849)
+- [@slinclau](https://github.com/slinclau): [1379](https://github.com/TheBoredTeam/boring.notch/pull/1379)
+- [@SmritiReddyy](https://github.com/SmritiReddyy): [1795](https://github.com/TheBoredTeam/boring.notch/pull/1795)
+- [@SpaceCypher](https://github.com/SpaceCypher): [1403](https://github.com/TheBoredTeam/boring.notch/pull/1403)
+- [@squaked](https://github.com/squaked): [1314](https://github.com/TheBoredTeam/boring.notch/pull/1314)
+- [@srihas115](https://github.com/srihas115): [1840](https://github.com/TheBoredTeam/boring.notch/pull/1840), [1841](https://github.com/TheBoredTeam/boring.notch/pull/1841), [1842](https://github.com/TheBoredTeam/boring.notch/pull/1842), [1843](https://github.com/TheBoredTeam/boring.notch/pull/1843), [1844](https://github.com/TheBoredTeam/boring.notch/pull/1844), [1845](https://github.com/TheBoredTeam/boring.notch/pull/1845), [1846](https://github.com/TheBoredTeam/boring.notch/pull/1846)
+- [@swagdotsh](https://github.com/swagdotsh): [1702](https://github.com/TheBoredTeam/boring.notch/pull/1702)
+- [@SwastikTripathi](https://github.com/SwastikTripathi): [1750](https://github.com/TheBoredTeam/boring.notch/pull/1750)
+- [@Syed-Huzaifa](https://github.com/Syed-Huzaifa): [1329](https://github.com/TheBoredTeam/boring.notch/pull/1329)
+- [@tabspacecoder](https://github.com/tabspacecoder): [1347](https://github.com/TheBoredTeam/boring.notch/pull/1347)
+- [@taylorreid775](https://github.com/taylorreid775): [1634](https://github.com/TheBoredTeam/boring.notch/pull/1634)
+- [@TemujinCalidius](https://github.com/TemujinCalidius): [1346](https://github.com/TheBoredTeam/boring.notch/pull/1346)
+- [@TheBestVivBoy](https://github.com/TheBestVivBoy): [1303](https://github.com/TheBoredTeam/boring.notch/pull/1303), [1305](https://github.com/TheBoredTeam/boring.notch/pull/1305)
+- [@theboringhumane](https://github.com/theboringhumane): [1609](https://github.com/TheBoredTeam/boring.notch/pull/1609), [1611](https://github.com/TheBoredTeam/boring.notch/pull/1611), [1612](https://github.com/TheBoredTeam/boring.notch/pull/1612), [1639](https://github.com/TheBoredTeam/boring.notch/pull/1639), [1640](https://github.com/TheBoredTeam/boring.notch/pull/1640), [1641](https://github.com/TheBoredTeam/boring.notch/pull/1641), [1642](https://github.com/TheBoredTeam/boring.notch/pull/1642), [1643](https://github.com/TheBoredTeam/boring.notch/pull/1643), [1644](https://github.com/TheBoredTeam/boring.notch/pull/1644), [1645](https://github.com/TheBoredTeam/boring.notch/pull/1645), [1646](https://github.com/TheBoredTeam/boring.notch/pull/1646), [1647](https://github.com/TheBoredTeam/boring.notch/pull/1647), [1648](https://github.com/TheBoredTeam/boring.notch/pull/1648), [1649](https://github.com/TheBoredTeam/boring.notch/pull/1649), [1650](https://github.com/TheBoredTeam/boring.notch/pull/1650), [1651](https://github.com/TheBoredTeam/boring.notch/pull/1651), [1652](https://github.com/TheBoredTeam/boring.notch/pull/1652), [1653](https://github.com/TheBoredTeam/boring.notch/pull/1653), [1765](https://github.com/TheBoredTeam/boring.notch/pull/1765)
+- [@thehugapp](https://github.com/thehugapp): [1283](https://github.com/TheBoredTeam/boring.notch/pull/1283)
+- [@Torus211](https://github.com/Torus211): [1754](https://github.com/TheBoredTeam/boring.notch/pull/1754), [1757](https://github.com/TheBoredTeam/boring.notch/pull/1757)
+- [@VincentBurke](https://github.com/VincentBurke): [1038](https://github.com/TheBoredTeam/boring.notch/pull/1038)
+- [@WGlegola](https://github.com/WGlegola): [1362](https://github.com/TheBoredTeam/boring.notch/pull/1362), [1366](https://github.com/TheBoredTeam/boring.notch/pull/1366)
+- [@Yoorz-Truely](https://github.com/Yoorz-Truely): [1267](https://github.com/TheBoredTeam/boring.notch/pull/1267)
+- [@ywrnpwvp89-dev](https://github.com/ywrnpwvp89-dev): [1724](https://github.com/TheBoredTeam/boring.notch/pull/1724)
