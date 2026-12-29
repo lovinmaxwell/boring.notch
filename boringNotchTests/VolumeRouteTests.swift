@@ -681,7 +681,9 @@ final class VolumeManagerDeliveryTests: XCTestCase {
 
     private func makeManager(
         io: FakeVolumeHardware, writeFlushInterval: TimeInterval = 0,
-        acknowledgementRecoveryInterval: TimeInterval = 0.25
+        // Off unless a test is about recovery: with the real interval, a busy machine lets it
+        // fire before the test delivers its acknowledgement, which adds a forced write.
+        acknowledgementRecoveryInterval: TimeInterval = .infinity
     ) -> (VolumeManager, DeferredVolumeDelivery) {
         let delivery = DeferredVolumeDelivery()
         let manager = VolumeManager(
