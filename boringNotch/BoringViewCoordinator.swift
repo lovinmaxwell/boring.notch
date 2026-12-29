@@ -666,6 +666,8 @@ final class BoringViewCoordinator: ObservableObject {
     /// behaviour, unless "always show tabs", another opt-in tab (the Pomodoro
     /// timer, ...) or an installed extension tab needs the bar.
     var showsTabSelection: Bool {
+        // Hidden on request; workspaces stay reachable from their shortcuts and swipes.
+        guard !Defaults[.hideTabStrip] else { return false }
         let tabs = availableTabs
         guard tabs.count > 1 else { return false }
         if extensionTabPresentation == .compact { return true }

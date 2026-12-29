@@ -421,6 +421,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MicrophoneManager.shared.toggleMute()
         }
 
+        registerWorkspaceShortcuts()
+
         KeyboardShortcuts.onKeyDown(for: .togglePomodoro) {
             Task { @MainActor in
                 guard Defaults[.enablePomodoro] else { return }

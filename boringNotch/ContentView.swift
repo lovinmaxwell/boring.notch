@@ -845,6 +845,12 @@ struct ContentView: View {
                             }
                         }
                         .keyboardShortcut(KeyEquivalent(","), modifiers: .command)
+                        Button("Edit Widgets") {
+                            DispatchQueue.main.async {
+                                _ = vm.open()
+                                WidgetGridModel.shared.beginEditing()
+                            }
+                        }
                         Divider()
                         Menu("Face mood") {
                             ForEach(Mood.allCases, id: \.self) { mood in
@@ -853,11 +859,10 @@ struct ContentView: View {
                                 }
                             }
                         }
-                        //                    Button("Edit") { // Doesnt work....
-                        //                        let dn = DynamicNotch(content: EditPanelView())
-                        //                        dn.toggle()
-                        //                    }
-                        //                    .keyboardShortcut("E", modifiers: .command)
+                        Divider()
+                        Button("Quit Notchyard") {
+                            NSApplication.shared.terminate(nil)
+                        }
                     }
                 if showsFloatingTabs {
                     // Hovering the detached strip counts as hovering the notch,
@@ -1241,6 +1246,8 @@ struct ContentView: View {
                             NotchTimeView()
                         case .date:
                             NotchDateView()
+                        case .widgets:
+                            WidgetGridView()
                         }
                         }
                         // One identity per tab, so a tab change is a removal plus an insertion
