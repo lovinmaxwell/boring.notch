@@ -79,6 +79,7 @@ struct DynamicNotchApp: App {
                 }
                 NSLog("Failed to migrate legacy Notchyard app bundle at %@", sourceURL.path)
             }
+            AppUpdater.shared.start()
         }
     }
 

@@ -82,12 +82,23 @@ final class XPCPeerRequirementTests: XCTestCase {
 
     /// End to end: the test host is the real app with the helper embedded, so a reply here
     /// proves the helper's caller checks accept its own host app.
+    /// It waits for an actual reply on its own connection, so a helper that dies at launch
+    /// or turns its own app away fails here instead of passing before the error arrives.
     @MainActor
     func testHostAppReachesEmbeddedHelper() async throws {
-        _ = await XPCHelperClient.shared.isAccessibilityAuthorized()
-        try await Task.sleep(for: .milliseconds(200))
-        XCTAssertNil(XPCHelperClient.shared.lastError)
-        XCTAssertTrue(XPCHelperClient.shared.helperAvailable)
+        let connection = NSXPCConnection(serviceName: XPCPeerRequirement.helperIdentifier)
+        connection.remoteObjectInterface = NSXPCInterface(with: (any BoringNotchXPCHelperProtocol).self)
+        connection.resume()
+        defer { connection.invalidate() }
+
+        let answered = expectation(description: "the helper answered")
+        let proxy = connection.remoteObjectProxyWithErrorHandler { error in
+            XCTFail("The helper did not answer: \(error)")
+            answered.fulfill()
+        }
+        let helper = try XCTUnwrap(proxy as? any BoringNotchXPCHelperProtocol)
+        helper.isAccessibilityAuthorized { _ in answered.fulfill() }
+        await fulfillment(of: [answered], timeout: 30)
     }
 
     func testNestedAppUsesOutermostBundle() {

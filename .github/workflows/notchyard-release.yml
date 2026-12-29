@@ -1,0 +1,299 @@
+name: "Notchyard release (draft)"
+
+# Builds, tests, signs with Developer ID, notarizes and drafts a Notchyard release.
+# It only runs when a person starts it from the Actions tab (or `gh workflow run`)
+# with a version number; nothing reaches users until someone publishes the draft
+# it creates. How to release: RELEASING.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, numbers only (for example 1.0.0). It must be newer than the latest release."
+        required: true
+        type: string
+
+concurrency:
+  group: notchyard-release
+  cancel-in-progress: false
+
+# Every job asks for what it needs; only the last one can write.
+permissions: {}
+
+jobs:
+  check:
+    name: Check the request
+    # This fork's own release workflow; upstream's release.yml stays upstream-only.
+    if: github.repository == 'lovinmaxwell/boring.notch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check the version and the update key
+        env:
+          VERSION: ${{ inputs.version }}
+          PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version must be three numbers like 1.0.0"
+            exit 1
+          fi
+          if [[ "$(printf '%s' "$PUBLIC_KEY" | base64 --decode 2>/dev/null | wc -c)" -ne 32 ]]; then
+            echo "::error::The SPARKLE_PUBLIC_ED_KEY variable is missing or wrong. Run script/release/setup-release-secrets.sh (RELEASING.md)."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags "https://github.com/${REPO}.git" "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::The tag v${VERSION} already exists"
+            exit 1
+          fi
+          LATEST="$(gh api "repos/${REPO}/releases/latest" --jq '.tag_name' 2>/dev/null || true)"
+          LATEST="${LATEST#v}"
+          if [[ -n "$LATEST" ]]; then
+            NEWEST="$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)"
+            if [[ "$NEWEST" != "$VERSION" || "$LATEST" == "$VERSION" ]]; then
+              echo "::error::${VERSION} is not newer than the latest release ${LATEST}"
+              exit 1
+            fi
+          fi
+          echo "Releasing ${VERSION} from ${GITHUB_SHA} (latest release: ${LATEST:-none})"
+
+  build:
+    name: Test and build
+    needs: check
+    # No secrets here: this job runs the project's build and test code.
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        uses: mxcl/xcodebuild@d3ee9b419c1be9a988086c58fe0988f32d99cfc5 # v3.6.0
+        with:
+          xcode: "^26"
+          platform: macOS
+          action: none
+
+      - name: Install the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Run the tests
+        run: |
+          xcodebuild test \
+            -project boringNotch.xcodeproj \
+            -scheme boringNotch \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/TestDerivedData"
+
+      - name: Build the app
+        env:
+          SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+        run: |
+          set -euo pipefail
+          script/release/build-app.sh "$VERSION" "$RUNNER_TEMP/release"
+          ditto -c -k --keepParent "$RUNNER_TEMP/release/Notchyard.app" "$RUNNER_TEMP/release/Notchyard-unsigned.zip"
+
+      - name: Keep the app for signing
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: notchyard-unsigned
+          path: ${{ runner.temp }}/release/Notchyard-unsigned.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  sign:
+    name: Sign, notarize and sign the update
+    needs: build
+    # A fresh runner that runs no build code. The certificate lives in a temporary
+    # keychain for this job only; the notary key and the update key are only given
+    # to the steps that use them.
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: notchyard-unsigned
+          path: ${{ runner.temp }}/release
+
+      - name: Unpack the app
+        run: ditto -x -k "$RUNNER_TEMP/release/Notchyard-unsigned.zip" "$RUNNER_TEMP/release"
+
+      - name: Fetch Sparkle's generate_appcast
+        uses: ./.github/actions/fetch-generate-appcast
+
+      - name: Import the Developer ID certificate
+        env:
+          P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$P12_BASE64" || -z "$P12_PASSWORD" ]]; then
+            echo "::error::The Developer ID certificate secrets are missing. Run script/release/setup-release-secrets.sh (RELEASING.md)."
+            exit 1
+          fi
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
+          ( umask 077; printf '%s' "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/developer-id.p12" )
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 7200 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          if ! security import "$RUNNER_TEMP/developer-id.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign >/dev/null; then
+            rm -f "$RUNNER_TEMP/developer-id.p12"
+            echo "::error::The Developer ID certificate could not be imported: check DEVELOPER_ID_P12_BASE64 and DEVELOPER_ID_P12_PASSWORD."
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(Developer ID Application: .*\)"$/\1/p' | head -1)"
+          if [[ -z "$IDENTITY" ]]; then
+            echo "::error::The imported certificate is not a valid Developer ID Application identity."
+            exit 1
+          fi
+          echo "SIGNING_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "SIGNING_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+      - name: Sign the app with Developer ID
+        run: script/release/sign-app.sh "$RUNNER_TEMP/release/Notchyard.app" "$SIGNING_IDENTITY"
+
+      - name: Check the signed app
+        env:
+          SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+        run: script/release/check-app.sh "$RUNNER_TEMP/release/Notchyard.app" "$VERSION" "$SIGNING_IDENTITY"
+
+      - name: Notarize the app and make the DMG
+        env:
+          NOTARY_KEY: ${{ secrets.NOTARY_API_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$NOTARY_KEY" || -z "$NOTARY_KEY_ID" || -z "$NOTARY_ISSUER_ID" ]]; then
+            echo "::error::The notary API key secrets are missing. Run script/release/setup-release-secrets.sh (RELEASING.md)."
+            exit 1
+          fi
+          export NOTARY_KEY_FILE="$RUNNER_TEMP/notary/AuthKey.p8"
+          ( umask 077; mkdir -p "$RUNNER_TEMP/notary"; printf '%s\n' "$NOTARY_KEY" > "$NOTARY_KEY_FILE" )
+          trap 'rm -rf "$RUNNER_TEMP/notary"' EXIT
+          RELEASE="$RUNNER_TEMP/release"
+          ditto -c -k --keepParent "$RELEASE/Notchyard.app" "$RELEASE/Notchyard-notarize.zip"
+          script/release/notarize.sh "$RELEASE/Notchyard-notarize.zip" "$RELEASE/Notchyard.app"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python3 -m pip install --require-hashes -r Configuration/dmg/requirements.txt
+          ./Configuration/dmg/create_dmg.sh "$RELEASE/Notchyard.app" "$RELEASE/Notchyard-${VERSION}.dmg" "Notchyard ${VERSION}"
+          codesign --force --sign "$SIGNING_IDENTITY" --timestamp "$RELEASE/Notchyard-${VERSION}.dmg"
+          script/release/notarize.sh "$RELEASE/Notchyard-${VERSION}.dmg"
+
+      - name: Check Gatekeeper accepts both
+        run: |
+          set -euo pipefail
+          RELEASE="$RUNNER_TEMP/release"
+          spctl --assess --type execute -vv "$RELEASE/Notchyard.app" 2>&1 | tee "$RUNNER_TEMP/spctl-app.txt"
+          grep -q "source=Notarized Developer ID" "$RUNNER_TEMP/spctl-app.txt"
+          spctl --assess --type open --context context:primary-signature -vv "$RELEASE/Notchyard-${VERSION}.dmg" 2>&1 | tee "$RUNNER_TEMP/spctl-dmg.txt"
+          grep -q "source=Notarized Developer ID" "$RUNNER_TEMP/spctl-dmg.txt"
+          xcrun stapler validate "$RELEASE/Notchyard.app"
+          xcrun stapler validate "$RELEASE/Notchyard-${VERSION}.dmg"
+
+      # The only step that can read the update signing key. It reaches
+      # generate_appcast on standard input and is never printed.
+      - name: Sign the update and the appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          GENERATE_APPCAST: ${{ runner.temp }}/generate_appcast
+        run: |
+          set -euo pipefail
+          if [[ -z "$SPARKLE_PRIVATE_KEY" ]]; then
+            echo "::error::The SPARKLE_PRIVATE_KEY secret is missing. Run script/release/setup-release-secrets.sh (RELEASING.md)."
+            exit 1
+          fi
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | script/release/sign-update.sh \
+            "$RUNNER_TEMP/release/Notchyard-${VERSION}.dmg" \
+            "https://github.com/${REPO}/releases/download/v${VERSION}/" \
+            "$RUNNER_TEMP/release" \
+            "https://github.com/${REPO}/releases/tag/v${VERSION}"
+
+      - name: Check the update signatures with the public key
+        env:
+          PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+        run: |
+          xcrun swift script/release/verify-update.swift \
+            "$RUNNER_TEMP/release/appcast.xml" \
+            "$RUNNER_TEMP/release/Notchyard-${VERSION}.dmg" \
+            "$VERSION" \
+            dev.lovinmaxwell.notchyard \
+            "$PUBLIC_KEY"
+
+      - name: Remove the signing keychain
+        if: always()
+        run: |
+          if [[ -n "${SIGNING_KEYCHAIN:-}" ]]; then security delete-keychain "$SIGNING_KEYCHAIN" || true; fi
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+
+      - name: Keep the DMG and the appcast for the draft
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: notchyard-release
+          path: |
+            ${{ runner.temp }}/release/Notchyard-${{ inputs.version }}.dmg
+            ${{ runner.temp }}/release/appcast.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    name: Create the draft release
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      REPO: ${{ github.repository }}
+      TARGET: ${{ github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: notchyard-release
+          path: release
+
+      - name: Create the draft
+        run: |
+          set -euo pipefail
+          if gh release view "v${VERSION}" --repo "$REPO" >/dev/null 2>&1; then
+            echo "::error::A release named v${VERSION} already exists, maybe as a draft. Delete it or choose another version."
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Download **Notchyard-${VERSION}.dmg**, open it and drag Notchyard to Applications. Notchyard then updates itself.
+
+          EOF
+          gh release create "v${VERSION}" \
+            --repo "$REPO" \
+            --draft \
+            --target "$TARGET" \
+            --title "Notchyard ${VERSION}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --generate-notes \
+            "release/Notchyard-${VERSION}.dmg" \
+            "release/appcast.xml"
+          echo "Created the draft release v${VERSION} for ${TARGET}. Publish it on GitHub to ship it." >> "$GITHUB_STEP_SUMMARY"

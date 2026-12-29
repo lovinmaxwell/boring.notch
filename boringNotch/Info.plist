@@ -6,7 +6,19 @@
 	<true/>
 	<key>SUBundleName</key>
 	<string>Notchyard</string>
-	<key>SUEnableAutomaticChecks</key>
+	<key>SUFeedURL</key>
+	<string>$(SPARKLE_FEED_URL)</string>
+	<key>SUPublicEDKey</key>
+	<string>$(SPARKLE_PUBLIC_ED_KEY)</string>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
+	<key>SUAllowsPackageUpdates</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Shows the battery level of connected Bluetooth headphones and accessories in the notch.</string>
