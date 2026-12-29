@@ -107,7 +107,7 @@ struct ShelfSettingsView: View {
             } header: {
                 Text("Convert")
             } footer: {
-                Text("Drop files on Convert and pick a format: videos to MP4, MOV, GIF or sound only (M4A, WAV, AIFF), audio between M4A, WAV and AIFF, images to other image formats or PDF, and documents to TXT or PDF. Converted files appear on the shelf. Everything runs on your Mac.")
+                Text("Drop files on Convert and pick a format: videos to MP4, MOV, GIF or sound only (M4A, WAV, AIFF, MP3), audio between M4A, WAV, AIFF and MP3, images to other image formats or PDF, and documents to TXT or PDF. Converted files appear on the shelf. Everything runs on your Mac.")
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(.secondary)
                     .font(.caption)

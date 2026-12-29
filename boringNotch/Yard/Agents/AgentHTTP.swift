@@ -105,6 +105,8 @@ enum AgentHTTP {
 enum AgentHookAuth {
     enum Route: Equatable {
         case hook(AgentHookAgent, event: String)
+        /// Claude Code's status line input, from the forwarder.
+        case statusLine
     }
 
     static func authorize(_ request: AgentHTTPRequest, token: String, port: Int) -> Bool {
@@ -118,6 +120,7 @@ enum AgentHookAuth {
     }
 
     static func route(for path: String) -> Route? {
+        if path == "/v1/status/claude" { return .statusLine }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 5, parts[0].isEmpty, parts[1] == "v1", parts[2] == "hooks",
               let agent = AgentHookAgent(rawValue: String(parts[3])),

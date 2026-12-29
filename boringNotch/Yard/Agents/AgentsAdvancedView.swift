@@ -3,7 +3,8 @@
 //  Notchyard
 //
 //  The Advanced panel: every session (open and completed) with its numbers, and for the
-//  selected one its plan, subagents and the full command or change behind each step.
+//  selected one its plan, subagents and the full command or change behind each step; plus
+//  usage from the local logs and the providers' limits.
 //
 
 import Defaults
@@ -13,10 +14,13 @@ struct AgentsAdvancedView: View {
     enum Section: String, CaseIterable, Identifiable {
         case sessions = "Sessions"
         case completed = "Completed"
+        case usage = "Usage"
+        case limits = "Limits"
         var id: String { rawValue }
     }
 
     @ObservedObject private var manager = AgentsManager.shared
+    @ObservedObject private var data = AgentsDataStore.shared
     @State private var section: Section = .sessions
     @State private var selectedID: String?
 
@@ -36,7 +40,7 @@ struct AgentsAdvancedView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 220)
+                .frame(width: 340)
                 Spacer()
                 if section == .completed, !manager.completed.isEmpty {
                     Button("Archive all") { manager.archiveCompleted() }
@@ -46,7 +50,11 @@ struct AgentsAdvancedView: View {
                         .help("Remove the completed sessions from this list")
                 }
             }
-            if list.isEmpty {
+            if section == .usage {
+                AgentsUsageView()
+            } else if section == .limits {
+                AgentsLimitsView()
+            } else if list.isEmpty && (section == .completed || data.discovered.isEmpty) {
                 Text(section == .sessions ? "No open sessions." : "No completed sessions.")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
@@ -59,13 +67,48 @@ struct AgentsAdvancedView: View {
                                 AgentSessionRow(session: session, isSelected: session.id == selected?.id)
                                     .onTapGesture { selectedID = session.id }
                             }
+                            if section == .sessions, !data.discovered.isEmpty {
+                                AgentDiscoveredList(sessions: data.discovered, isPrivate: manager.isPrivate)
+                            }
                         }
                     }
                     .frame(width: 230)
                     if let selected {
-                        AgentSessionDetail(session: selected, isPrivate: manager.isPrivate)
+                        AgentSessionDetail(session: selected, summary: data.summaries[selected.id], isPrivate: manager.isPrivate)
                     }
                 }
+            }
+        }
+        .onAppear { data.setAdvancedVisible(true) }
+        .onDisappear { data.setAdvancedVisible(false) }
+    }
+}
+
+/// Recent sessions of agents without hooks (read-only).
+struct AgentDiscoveredList: View {
+    let sessions: [AgentDiscoveredSession]
+    let isPrivate: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("OpenCode").font(.system(size: 10, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+                .padding(.top, 4)
+            ForEach(sessions) { session in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(isPrivate ? "Hidden" : session.title).font(.system(size: 11)).lineLimit(1)
+                    HStack(spacing: 4) {
+                        if let directory = session.directory {
+                            Text((directory as NSString).lastPathComponent)
+                        }
+                        Text(session.updatedAt, style: .relative)
+                    }
+                    .font(.system(size: 9))
+                    .foregroundStyle(.secondary)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(6)
+                .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.03)))
             }
         }
     }
@@ -98,6 +141,7 @@ struct AgentSessionRow: View {
 
 struct AgentSessionDetail: View {
     let session: AgentSession
+    var summary: AgentTranscriptSummary?
     let isPrivate: Bool
     @State private var expandedAction: String?
 
@@ -174,7 +218,7 @@ struct AgentSessionDetail: View {
     }
 
     private var metrics: some View {
-        let items = AgentSessionMetrics.items(for: session, now: Date())
+        let items = AgentSessionMetrics.items(for: session, summary: summary, now: Date())
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 6)], alignment: .leading, spacing: 6) {
             ForEach(items, id: \.label) { item in
                 VStack(alignment: .leading, spacing: 1) {
@@ -216,20 +260,46 @@ enum AgentSessionMetrics {
             .compactMap { $0 }.joined(separator: " · ")
     }
 
-    static func items(for session: AgentSession, now: Date) -> [Item] {
+    static func items(for session: AgentSession, summary: AgentTranscriptSummary?, now: Date) -> [Item] {
         var items = [
             Item(label: "Status", value: session.status.label),
-            Item(label: "Model", value: session.model ?? "—"),
+            Item(label: "Model", value: session.model ?? summary?.model ?? "—"),
             Item(label: "Duration", value: formatDuration(duration(of: session, now: now))),
             Item(label: "Steps", value: "\(session.toolCount)"),
         ]
-        if let window = session.contextWindowSize {
+        if let summary, summary.responses > 0 {
+            items.append(Item(label: "Tokens", value: AgentNumberFormat.tokens(summary.totalTokens)))
+            items.append(Item(label: "Output", value: AgentNumberFormat.tokens(summary.output)))
+            if let rate = summary.outputPerMinute {
+                items.append(Item(label: "Speed", value: "\(AgentNumberFormat.tokens(Int(rate.rounded())))/min"))
+            }
+        }
+        if let percent = contextPercent(session: session, summary: summary) {
+            items.append(Item(label: "Context", value: "\(Int(percent.rounded()))%"))
+        } else if let window = session.contextWindowSize ?? summary?.contextWindow {
             items.append(Item(label: "Context window", value: AgentNumberFormat.tokens(window)))
+        }
+        if let cost = session.costUSD {
+            items.append(Item(label: "Cost", value: cost.formatted(.currency(code: "USD"))))
+        } else if let summary, let model = session.model ?? summary.model, let rates = AgentPricing.rates(for: model) {
+            let estimate = (Double(summary.input) * rates.input + Double(summary.output) * rates.output
+                + Double(summary.cacheRead) * rates.cacheRead + Double(summary.cacheWrite) * rates.cacheWrite) / 1_000_000
+            items.append(Item(label: "Est. cost", value: estimate.formatted(.currency(code: "USD"))))
         }
         if let mode = session.permissionMode {
             items.append(Item(label: "Mode", value: mode))
         }
         return items
+    }
+}
+
+extension AgentSessionMetrics {
+    /// Share of the context window in use: Claude Code's own figure when its status line is
+    /// forwarded, else the latest response's context size over the known window.
+    static func contextPercent(session: AgentSession, summary: AgentTranscriptSummary?) -> Double? {
+        if let percent = session.contextUsedPercent { return percent }
+        guard let tokens = summary?.contextTokens, let window = session.contextWindowSize ?? summary?.contextWindow, window > 0 else { return nil }
+        return min(100, Double(tokens) / Double(window) * 100)
     }
 }
 

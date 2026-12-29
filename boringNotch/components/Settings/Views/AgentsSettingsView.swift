@@ -11,7 +11,9 @@ import SwiftUI
 
 struct AgentsSettingsView: View {
     @ObservedObject private var manager = AgentsManager.shared
+    @ObservedObject private var data = AgentsDataStore.shared
     @Default(.agentsEnabled) private var enabled
+    @Default(.agentUsageEnabled) private var usageEnabled
     @Default(.agentApprovalsInNotch) private var approvalsInNotch
     @Default(.agentApprovalWaitSeconds) private var approvalWait
     @Default(.agentRepliesTypeIntoTerminal) private var typeIntoTerminal
@@ -99,12 +101,83 @@ struct AgentsSettingsView: View {
                 } footer: {
                     Text("Automatic hiding follows what macOS reports for Screen Sharing and Remote Management. Other apps that share or record the screen are not reported to Notchyard; use the eye button in the Agents workspace for those.")
                 }
+
+                Section {
+                    Toggle("Read token usage from the agents' local logs", isOn: Binding(
+                        get: { usageEnabled },
+                        set: { data.setUsageEnabled($0) }
+                    ))
+                    .settingsSearchAnchor(SearchKey.usage)
+                } header: {
+                    Text("Usage")
+                } footer: {
+                    Text("Notchyard's helper reads Claude Code's logs in ~/.claude/projects, Codex's in ~/.codex/sessions and OpenCode's local storage, and passes on only token counts per day and model; the text of prompts and replies stays in the helper and is not kept. Costs are estimates at public API list prices.")
+                }
+
+                Section {
+                    ForEach(AgentLimitProvider.allCases) { provider in
+                        AgentLimitProviderRow(provider: provider)
+                    }
+                    if let message = data.statusLineMessage {
+                        Text(message).font(.caption).foregroundStyle(.orange)
+                    }
+                    Defaults.Toggle(key: .agentLimitRing) {
+                        Text("Show the most-used limit as a ring on the closed notch")
+                    }
+                    .settingsSearchAnchor(SearchKey.limitRing)
+                } header: {
+                    Text("Limits")
+                } footer: {
+                    Text("Each provider is off until you switch it on. Notchyard never estimates a limit: when a provider's numbers cannot be read it shows Not available.")
+                }
+
+                Section {
+                    Defaults.Toggle(key: .agentShowOpenCode) {
+                        Text("Show recent OpenCode sessions")
+                    }
+                    .settingsSearchAnchor(SearchKey.openCode)
+                } header: {
+                    Text("Other agents")
+                } footer: {
+                    Text("Reads session titles and folders from OpenCode's local storage (~/.local/share/opencode) and lists them in the Advanced panel. Notchyard does not read Cursor, GitHub Copilot, Antigravity or Grok sessions.")
+                }
             }
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Agents")
         .task(id: enabled) {
             if enabled { await manager.refreshConnectionStates() }
+        }
+    }
+}
+
+private struct AgentLimitProviderRow: View {
+    let provider: AgentLimitProvider
+    @ObservedObject private var data = AgentsDataStore.shared
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(provider.displayName)
+                Text(provider.enabledKey == nil ? "Not available: \(provider.explanation)" : provider.explanation)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            if provider.enabledKey != nil {
+                if provider == .claude, data.statusLineBusy {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Toggle("", isOn: Binding(
+                        get: { provider.isSwitchedOn },
+                        set: { value in Task { await data.setLimitEnabled(provider, value) } }
+                    ))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .settingsSearchAnchor(AgentsSettingsView.SearchKey.limitKey(for: provider))
+                }
+            }
         }
     }
 }
@@ -165,6 +238,12 @@ extension AgentsSettingsView {
         case privacy
         case privacyWhenSharing
         case liveActivity
+        case usage
+        case limitsClaude
+        case limitsCodex
+        case limitsCopilot
+        case limitRing
+        case openCode
 
         static let tab = SettingsTab.agents
 
@@ -184,6 +263,27 @@ extension AgentsSettingsView {
                 .init("Hide them while the screen is shared", section: "Privacy and display", keywords: ["screen sharing"], revealedBy: .enableAgents)
             case .liveActivity:
                 .init("Show agents on the closed notch", section: "Privacy and display", revealedBy: .enableAgents)
+            case .usage:
+                .init("Read token usage from the agents' local logs", section: "Usage", keywords: ["tokens", "cost"], revealedBy: .enableAgents)
+            case .limitsClaude:
+                .init("Claude", section: "Limits", keywords: ["rate limit", "quota"], revealedBy: .enableAgents)
+            case .limitsCodex:
+                .init("Codex", section: "Limits", keywords: ["rate limit", "quota"], revealedBy: .enableAgents)
+            case .limitsCopilot:
+                .init("GitHub Copilot", section: "Limits", keywords: ["rate limit", "quota", "premium requests"], revealedBy: .enableAgents)
+            case .limitRing:
+                .init("Show the most-used limit as a ring on the closed notch", section: "Limits", revealedBy: .enableAgents)
+            case .openCode:
+                .init("Show recent OpenCode sessions", section: "Other agents", revealedBy: .enableAgents)
+            }
+        }
+
+        /// The anchor of a provider's switch (providers without a source have none).
+        static func limitKey(for provider: AgentLimitProvider) -> Self {
+            switch provider {
+            case .claude: .limitsClaude
+            case .codex: .limitsCodex
+            default: .limitsCopilot
             }
         }
     }
