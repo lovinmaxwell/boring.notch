@@ -165,7 +165,7 @@ private struct TodosWidget: View {
     @ObservedObject private var store = TodoStore.shared
 
     var body: some View {
-        let open = store.todos.filter { !$0.completed }
+        let open = store.visible.filter { !$0.completed }
         WidgetTileLayout(symbol: "checklist", title: NotchWidgetKind.todos.title) {
             if let first = open.first {
                 Button {

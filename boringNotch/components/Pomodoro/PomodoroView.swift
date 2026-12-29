@@ -76,6 +76,15 @@ struct PomodoroView: View {
                     .foregroundStyle(pomodoro.phase.tint)
                     .contentTransition(.opacity)
 
+                if let focusTitle = pomodoro.focusTitle {
+                    Text(focusTitle)
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .padding(.top, -6)
+                }
+
                 sessionDots
 
                 HStack(spacing: 10) {

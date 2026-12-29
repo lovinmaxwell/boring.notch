@@ -78,6 +78,8 @@ struct SettingsView: View {
                         GeneralSettings()
                     case .notch:
                         NotchSettingsView()
+                    case .lockScreen:
+                        LockScreenSettingsView()
                     case .appearance:
                         AppearanceSettingsView()
                     case .media:
