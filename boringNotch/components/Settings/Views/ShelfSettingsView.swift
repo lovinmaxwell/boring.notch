@@ -265,6 +265,7 @@ struct ShelfSettingsView: View {
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Shelf")
+        .task { await quickShareService.discoverIfMissing(quickShareProvider) }
     }
 
     private func notifyDragDetectionChanged() {
