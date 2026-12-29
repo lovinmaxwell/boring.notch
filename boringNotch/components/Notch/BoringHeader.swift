@@ -105,6 +105,7 @@ struct BoringHeader: View {
                                 view.matchedGeometryEffect(id: "spectrum", in: albumArtNamespace!)
                             }
                             .frame(width: 24, height: 24, alignment: .center)
+                            .spectrumAccessPrompt()
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                         }
                         if Defaults[.enableScreenRecordingDetection] && Defaults[.showRecordingIndicator] {

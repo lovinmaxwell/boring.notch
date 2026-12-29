@@ -62,7 +62,7 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
 
     // MARK: - Connection Management (Main Actor Isolated)
 
-    private func ensureRemoteService() -> RemoteXPCService<BoringNotchXPCHelperProtocol> {
+    func ensureRemoteService() -> RemoteXPCService<BoringNotchXPCHelperProtocol> {
         // Always reuse a live connection — never tear one down to attach a
         // listener. The exported object below serves *both* callback
         // protocols from the moment the connection is created, so there's
