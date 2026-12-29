@@ -31,6 +31,16 @@ struct CalendarSettings: View {
                     Text("Show events")
                 }
                 .disabled(!showCalendar)
+                Defaults.Toggle(key: .calendarQuickAdd) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Add events from the notch")
+                        Text("Shows a + button in the calendar. Events are saved to the calendar you pick, which needs full access to Calendars.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(!showCalendar)
+                .settingsSearchAnchor(SearchKey.quickAdd)
                 Defaults.Toggle(key: .calendarWeekView) {
                     Text("Weekly view")
                 }
@@ -204,6 +214,7 @@ struct CalendarSettings: View {
 extension CalendarSettings {
     enum SearchKey: String, SettingsSearchKey {
         case showCalendar
+        case quickAdd
         case weeklyView
         case weekStartsOn
         case hideCompletedReminders
@@ -219,6 +230,7 @@ extension CalendarSettings {
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .showCalendar: .init("Show calendar", section: "General")
+            case .quickAdd: .init("Add events from the notch", section: "General", keywords: ["new event", "create"])
             case .weeklyView: .init("Weekly view", section: "General")
             case .weekStartsOn: .init("Week starts on", section: "General", revealedBy: .weeklyView)
             case .hideCompletedReminders: .init("Hide completed reminders", section: "Events")

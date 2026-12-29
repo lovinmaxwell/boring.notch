@@ -9,6 +9,11 @@ import Defaults
 import SwiftUI
 
 struct BatterySettingsView: View {
+    @Default(.showPowerStatusNotifications) private var showPowerStatusNotifications
+    @Default(.batteryLowAlert) private var batteryLowAlert
+    @Default(.batteryGradedColors) private var batteryGradedColors
+    @Default(.batteryLowThreshold) private var batteryLowThreshold
+
     var body: some View {
         Form {
             Section {
@@ -20,6 +25,37 @@ struct BatterySettingsView: View {
                     Text("Show power status notifications")
                 }
                 .settingsSearchAnchor(SearchKey.powerStatusNotifications)
+                Group {
+                    Defaults.Toggle(key: .batteryFullAlert) {
+                        Text("Notify when fully charged")
+                    }
+                    .settingsSearchAnchor(SearchKey.fullAlert)
+                    Defaults.Toggle(key: .batteryLowAlert) {
+                        Text("Notify when the battery is low")
+                    }
+                    .settingsSearchAnchor(SearchKey.lowAlert)
+                }
+                .disabled(!showPowerStatusNotifications)
+                Defaults.Toggle(key: .batteryGradedColors) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Colour the battery by charge")
+                        Text("Yellow from ten points above the low-battery level, red at it.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .settingsSearchAnchor(SearchKey.gradedColors)
+                if batteryLowAlert || batteryGradedColors {
+                    Stepper(value: $batteryLowThreshold, in: BatteryAlertTracker.thresholdRange, step: 5) {
+                        HStack {
+                            Text("Low battery level")
+                            Spacer()
+                            Text(Double(batteryLowThreshold) / 100, format: .percent.precision(.fractionLength(0)))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .settingsSearchAnchor(SearchKey.lowThreshold)
+                }
             } header: {
                 Text("General")
             }
@@ -73,6 +109,10 @@ extension BatterySettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case indicator
         case powerStatusNotifications
+        case fullAlert
+        case lowAlert
+        case gradedColors
+        case lowThreshold
         case percentage
         case powerStatusIcons
         case chargingWattage
@@ -85,6 +125,10 @@ extension BatterySettingsView {
             switch self {
             case .indicator: .init("Show battery indicator", section: "General")
             case .powerStatusNotifications: .init("Show power status notifications", section: "General")
+            case .fullAlert: .init("Notify when fully charged", section: "General")
+            case .lowAlert: .init("Notify when the battery is low", section: "General")
+            case .gradedColors: .init("Colour the battery by charge", section: "General", keywords: ["yellow", "red"])
+            case .lowThreshold: .init("Low battery level", section: "General")
             case .percentage: .init("Show battery percentage", section: "Battery Information")
             case .powerStatusIcons: .init("Show power status icons", section: "Battery Information")
             case .chargingWattage: .init("Show charging wattage", section: "Battery Information")
