@@ -96,6 +96,9 @@ private actor ApplicationIconIndex {
     }
 }
 
+/// Returns the system's sharing services, or nothing when they could not be read in time.
+typealias ShareServiceDiscovery = @MainActor (_ timeout: TimeInterval) async -> [NSSharingService]
+
 final class QuickShareService: ObservableObject {
     static let shared = QuickShareService()
 
@@ -109,11 +112,28 @@ final class QuickShareService: ObservableObject {
     // Hold security-scoped URLs during sharing
     private var sharingAccessingURLs: [URL] = []
     private var lifecycleDelegate: SharingLifecycleDelegate?
+    private let discover: ShareServiceDiscovery
+    private var discoveryTask: Task<Void, Never>?
+    /// False until the system has answered once; until then a missing provider may still exist.
+    private var hasDiscovered = false
 
-    init() {
-        Task {
-            await discoverAvailableProviders()
+    init(
+        discover: @escaping ShareServiceDiscovery = QuickShareService.systemDiscovery,
+        startsDiscovery: Bool = true
+    ) {
+        self.discover = discover
+        if startsDiscovery {
+            Task { await discoverWithRetries() }
         }
+    }
+
+    @MainActor
+    static func systemDiscovery(timeout: TimeInterval) async -> [NSSharingService] {
+        let testItems: [Any] = [
+            URL(string: "http://example.com")!,
+            "Test" as NSString
+        ]
+        return await ShareServiceFinder().findApplicableServices(for: testItems, timeout: timeout)
     }
 
     // MARK: - Icon Retrieval
@@ -183,16 +203,53 @@ final class QuickShareService: ObservableObject {
     }
     // MARK: - Provider Discovery
 
+    /// The system can be too busy to answer right after login, so ask again with more time.
     @MainActor
-    func discoverAvailableProviders() async {
-        let finder = ShareServiceFinder()
+    func discoverWithRetries(delays: [Duration] = [.seconds(3), .seconds(10), .seconds(30)]) async {
+        await discoverAvailableProviders()
+        for delay in delays where !hasDiscovered {
+            try? await Task.sleep(for: delay)
+            await discoverAvailableProviders(timeout: 10)
+        }
+    }
 
-        let testItems: [Any] = [
-            URL(string: "http://example.com")!,
-            "Test" as NSString
-        ]
+    /// Asks again if `providerId` is not in the list, which covers a failed earlier discovery.
+    @MainActor
+    func discoverIfMissing(_ providerId: String) async {
+        guard !availableProviders.contains(where: { $0.id == providerId }) else { return }
+        await discoverAvailableProviders()
+    }
 
-        let services = await finder.findApplicableServices(for: testItems)
+    /// The provider to show and share with for the stored choice. The choice is only replaced by
+    /// the system share menu once the system has confirmed that it does not offer it.
+    func provider(for providerId: String) -> QuickShareProvider {
+        if let provider = availableProviders.first(where: { $0.id == providerId }) {
+            return provider
+        }
+        return hasDiscovered ? .systemShareMenu : QuickShareProvider(id: providerId, supportsRawText: false)
+    }
+
+    @MainActor
+    func discoverAvailableProviders(timeout: TimeInterval = 2.0) async {
+        if let discoveryTask {
+            await discoveryTask.value
+            return
+        }
+        let task = Task { @MainActor in
+            apply(await discover(timeout))
+            discoveryTask = nil
+        }
+        discoveryTask = task
+        await task.value
+    }
+
+    @MainActor
+    private func apply(_ services: [NSSharingService]) {
+        // No answer says nothing about what is installed, so keep what is already known.
+        guard !services.isEmpty else {
+            if availableProviders.isEmpty { availableProviders = [.systemShareMenu] }
+            return
+        }
 
         var providers: [QuickShareProvider] = []
 
@@ -215,6 +272,8 @@ final class QuickShareService: ObservableObject {
             providers.append(.systemShareMenu)
         }
 
+        hasDiscovered = true
+        cachedIcons.removeAll()
         availableProviders = providers
         warmApplicationIconCacheIfNeeded()
     }
@@ -257,6 +316,7 @@ final class QuickShareService: ObservableObject {
     // MARK: - Sharing
     @MainActor
     func shareFilesOrText(_ items: [Any], using provider: QuickShareProvider, from view: NSView?) async {
+        await discoverIfMissing(provider.id)
         let fileURLs = items.compactMap { $0 as? URL }.filter { $0.isFileURL }
         // Stop any previous sharing access
         stopSharingAccessingURLs()
@@ -296,7 +356,7 @@ final class QuickShareService: ObservableObject {
 
 private class SharingServiceDelegate: NSObject {}
 
-    func shareDroppedFiles(_ providers: [NSItemProvider], using shareProvider: QuickShareProvider, from view: NSView?) async {
+    func shareDroppedFiles(_ providers: [NSItemProvider], using chosenProvider: QuickShareProvider, from view: NSView?) async {
         var itemsToShare: [Any] = []
         var foundText: String?
 
@@ -310,6 +370,10 @@ private class SharingServiceDelegate: NSObject {}
                 itemsToShare.append(resolvedURL)
             }
         }
+
+        // Only now is it needed to know what the chosen service accepts.
+        await discoverIfMissing(chosenProvider.id)
+        let shareProvider = provider(for: chosenProvider.id)
 
         // If text was found, prioritize sharing it.
         if let text = foundText {
@@ -341,18 +405,5 @@ private class SharingServiceDelegate: NSObject {}
         }
         Log.shelf.error("❌ Failed to resolve bookmark for shelf item")
         return nil
-    }
-}
-
-// MARK: - App Storage Extension for Provider Selection
-
-extension QuickShareProvider {
-    static var defaultProvider: QuickShareProvider {
-        let svc = QuickShareService.shared
-
-        if let airdrop = svc.availableProviders.first(where: { $0.id == QuickShareProvider.airDropId }) {
-            return airdrop
-        }
-        return svc.availableProviders.first ?? .systemShareMenu
     }
 }
