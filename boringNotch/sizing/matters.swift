@@ -161,6 +161,12 @@ private let physicalNotchOverhang: CGFloat = 1
     return ((safeAreaTop + physicalNotchOverhang) * scale).rounded(.up) / scale
 }
 
+/// Height of the closed, idle notch on a display without a hardware notch: a thin strip
+/// unless the user asked for the height chosen in Sizing.
+func idleNonNotchHeight(closedHeight: CGFloat, usesFullHeight: Bool) -> CGFloat {
+    usesFullHeight ? closedHeight : 11
+}
+
 @MainActor func getRealNotchHeight() -> CGFloat {
     for screen in NSScreen.screens {
         if let height = physicalNotchHeight(of: screen) {

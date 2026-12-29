@@ -49,13 +49,16 @@ extension AppDelegate {
     @MainActor
     func viewModelUnderPointer() -> BoringViewModel {
         let mouse = NSEvent.mouseLocation
-        if Defaults[.displayMode] == .allDisplays,
-           let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }),
+        guard Defaults[.displayMode].isPerDisplay else { return vm }
+        if let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }),
            let uuid = screen.displayUUID,
            let model = viewModels[uuid] {
             return model
         }
-        return vm
+        // The pointer is on a display without a notch: use the main display's, or any.
+        return NSScreen.main?.displayUUID.flatMap { viewModels[$0] }
+            ?? viewModels.values.first
+            ?? vm
     }
 }
 

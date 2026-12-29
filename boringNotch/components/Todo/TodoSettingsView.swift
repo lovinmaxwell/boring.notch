@@ -38,7 +38,7 @@ private enum TodoCheckboxPreset: String, CaseIterable, Identifiable {
 struct TodoSettings: View {
     @Default(.showTodosTab) var showTodosTab: Bool
     @Default(.todosCheckboxColor) var todosCheckboxColor: Color
-    @Default(.todosAutoRemoveDelay) var todosAutoRemoveDelay: Double
+    @Default(.todosArchiveDelay) var todosArchiveDelay: TodoArchiveDelay
 
     var body: some View {
         Form {
@@ -48,16 +48,24 @@ struct TodoSettings: View {
                 }
                 .settingsSearchAnchor(SearchKey.showTodosTab)
 
-                VStack(alignment: .leading) {
-                    Slider(value: $todosAutoRemoveDelay, in: 1...5, step: 0.5) {
-                        Text("Auto-remove delay - \(todosAutoRemoveDelay, specifier: "%.1f")s")
+                Picker("Move checked-off to-dos to the archive", selection: $todosArchiveDelay) {
+                    ForEach(TodoArchiveDelay.allCases) { delay in
+                        Text(delay.title).tag(delay)
                     }
                 }
+                .settingsSearchAnchor(SearchKey.archiveDelay)
+
+                HStack {
+                    Text("To-dos window")
+                    Spacer()
+                    Button("Open") { TodosWindowController.shared.show() }
+                }
+                .settingsSearchAnchor(SearchKey.todosWindow)
             } header: {
                 Text("General")
             } footer: {
                 Text(
-                    "Checking a todo off removes it automatically after this delay. Unchecking it before then cancels the removal."
+                    "Checked-off to-dos stay in the list until the delay passes, then move to the archive, where you can restore or delete them. Pin a to-do with its star to keep it at the top. The to-dos window shows a month calendar of due dates and starts a focus timer for any item."
                 )
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(.secondary)
@@ -117,12 +125,16 @@ struct TodoSettings: View {
 extension TodoSettings {
     enum SearchKey: String, SettingsSearchKey {
         case showTodosTab
+        case archiveDelay
+        case todosWindow
 
         static let tab = SettingsTab.todos
 
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .showTodosTab: .init("Show Todos tab", section: "General")
+            case .archiveDelay: .init("Move checked-off to-dos to the archive", section: "General", keywords: ["archive", "completed", "done"])
+            case .todosWindow: .init("To-dos window", section: "General", keywords: ["calendar", "due date", "focus"])
             }
         }
     }

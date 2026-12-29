@@ -46,6 +46,19 @@ struct TodoRow: View {
 
             Spacer(minLength: 0)
 
+            if let due = todo.dueDate, !isEditing {
+                TodoDueBadge(date: due, overdue: TodoRules.isOverdue(todo, now: Date()))
+            }
+
+            if (isHovering || todo.isFavorite) && !isEditing {
+                Button(action: { store.toggleFavorite(todo) }) {
+                    Image(systemName: todo.isFavorite ? "star.fill" : "star")
+                        .foregroundColor(todo.isFavorite ? .yellow.opacity(0.85) : Color(white: 0.55))
+                }
+                .buttonStyle(PlainButtonStyle())
+                .help(todo.isFavorite ? Text("Unpin from the top") : Text("Pin to the top"))
+            }
+
             if isHovering && !isEditing {
                 Button(action: { store.delete(todo) }) {
                     Image(systemName: "xmark.circle.fill")
@@ -56,6 +69,7 @@ struct TodoRow: View {
         }
         .padding(.vertical, 3)
         .onHover { isHovering = $0 }
+        .contextMenu { TodoContextMenu(todo: todo) }
     }
 
     private func beginEdit() {
@@ -100,5 +114,53 @@ private struct TodoCheckbox: View {
         }
         .buttonStyle(PlainButtonStyle())
         .accessibilityLabel(isOn ? "Mark as incomplete" : "Mark as complete")
+    }
+}
+
+/// A short due-day label ("Today", "Tomorrow", "Mon 3"), red when overdue.
+struct TodoDueBadge: View {
+    let date: Date
+    let overdue: Bool
+
+    var body: some View {
+        Text(Self.label(for: date))
+            .font(.system(size: 10, weight: .medium))
+            .foregroundColor(overdue ? .red.opacity(0.85) : Color.white.opacity(0.5))
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .background(Capsule().fill(Color.white.opacity(0.08)))
+    }
+
+    static func label(for date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return String(localized: "Today", comment: "Due date") }
+        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(date, inSameDayAs: tomorrow) {
+            return String(localized: "Tomorrow", comment: "Due date")
+        }
+        return date.formatted(.dateTime.weekday(.abbreviated).day())
+    }
+}
+
+/// Due date, pin, focus and delete actions for one to-do.
+struct TodoContextMenu: View {
+    let todo: Todo
+    @ObservedObject private var store = TodoStore.shared
+
+    var body: some View {
+        Button(todo.isFavorite ? "Unpin from the top" : "Pin to the top") { store.toggleFavorite(todo) }
+        Menu("Due") {
+            Button("Today") { store.setDueDate(Date(), for: todo) }
+            Button("Tomorrow") { store.setDueDate(Calendar.current.date(byAdding: .day, value: 1, to: Date()), for: todo) }
+            Button("Next week") { store.setDueDate(Calendar.current.date(byAdding: .day, value: 7, to: Date()), for: todo) }
+            Button("Pick a day…") { TodosWindowController.shared.show(selecting: todo.dueDate ?? Date()) }
+            if todo.dueDate != nil {
+                Divider()
+                Button("No due date") { store.setDueDate(nil, for: todo) }
+            }
+        }
+        if !todo.completed && Defaults[.enablePomodoro] {
+            Button("Focus on this") { PomodoroManager.shared.startFocus(on: todo.title) }
+        }
+        Divider()
+        Button("Delete", role: .destructive) { store.delete(todo) }
     }
 }

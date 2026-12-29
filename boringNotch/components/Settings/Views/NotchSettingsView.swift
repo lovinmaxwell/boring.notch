@@ -13,6 +13,7 @@ struct NotchSettingsView: View {
 
     @Default(.gestureSensitivity) var gestureSensitivity
     @Default(.minimumHoverDuration) var minimumHoverDuration
+    @Default(.notchCloseDelay) var notchCloseDelay
     @Default(.nonNotchHeight) var nonNotchHeight
     @Default(.nonNotchWidth) var nonNotchWidth
     @Default(.openNotchWidth) var openNotchWidth
@@ -129,6 +130,10 @@ struct NotchSettingsView: View {
                     )
                 }
             }
+            Defaults.Toggle(key: .fullHeightIdleNotch) {
+                Text("Use this height while idle on non-notch displays")
+            }
+            .settingsSearchAnchor(SearchKey.fullHeightIdleNotch)
             Slider(value: $nonNotchWidth, in: nonNotchWidthRange, step: 5) {
                 Text(
                     "Notch width on non-notch displays - \(nonNotchWidth, format: .number.precision(.fractionLength(0)))",
@@ -234,6 +239,30 @@ struct NotchSettingsView: View {
                 }
                 .settingsSearchAnchor(SearchKey.hoverDelay)
             }
+            Slider(
+                value: Binding(
+                    get: { notchCloseDelay },
+                    // Whole twentieths of a second, without a tick mark for each.
+                    set: { notchCloseDelay = ($0 * 20).rounded() / 20 }
+                ),
+                in: NotchHoverTiming.closeDelayRange
+            ) {
+                HStack {
+                    Text("Close delay")
+                    Spacer()
+                    Text(
+                        Measurement(value: notchCloseDelay, unit: UnitDuration.seconds),
+                        format: .measurement(
+                            width: .narrow,
+                            usage: .asProvided,
+                            numberFormatStyle: .number.precision(.fractionLength(2))
+                        )
+                    )
+                    .foregroundStyle(.secondary)
+                }
+            }
+            .help("How long the notch stays open after the pointer leaves it.")
+            .settingsSearchAnchor(SearchKey.closeDelay)
             Toggle("Notch animation", isOn: $enableOpeningAnimation)
                 .settingsSearchAnchor(SearchKey.animation)
             if enableOpeningAnimation {
@@ -400,11 +429,13 @@ extension NotchSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case notchHeight
         case nonNotchHeight
+        case fullHeightIdleNotch
         case openOnHover
         case haptics
         case rememberLastTab
         case closeOnClickOutside
         case hoverDelay
+        case closeDelay
         case animation
         case animationSpeed
         case compactMode
@@ -430,11 +461,13 @@ extension NotchSettingsView {
             switch self {
             case .notchHeight: .init("Notch height on notch displays", section: "Sizing")
             case .nonNotchHeight: .init("Notch height on non-notch displays", section: "Sizing")
+            case .fullHeightIdleNotch: .init("Use this height while idle on non-notch displays", section: "Sizing")
             case .openOnHover: .init("Open notch on hover", section: "Behavior")
             case .haptics: .init("Enable haptic feedback", section: "Behavior")
             case .rememberLastTab: .init("Remember last tab", section: "Behavior")
             case .closeOnClickOutside: .init("Close notch when clicking outside it", section: "Behavior")
             case .hoverDelay: .init("Hover delay", section: "Behavior", revealedBy: .openOnHover)
+            case .closeDelay: .init("Close delay", section: "Behavior", keywords: ["stay open", "leave"])
             case .animation: .init("Notch animation", section: "Behavior")
             case .animationSpeed: .init("Animation speed", section: "Behavior", revealedBy: .animation)
             case .compactMode: .init("Compact mode", section: "Behavior")

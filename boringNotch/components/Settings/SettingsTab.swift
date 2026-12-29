@@ -8,6 +8,7 @@ import SwiftUI
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general
     case notch
+    case lockScreen
     case appearance
     case media
     case spotify
@@ -51,6 +52,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .notch: "Notch"
+        case .lockScreen: "Lock Screen"
         case .appearance: "Appearance"
         case .media: "Media"
         case .spotify: "Spotify"
@@ -89,6 +91,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: .system("gear")
         case .notch: .custom("notch")
+        case .lockScreen: .system("lock.fill")
         case .appearance: .system("paintbrush")
         case .media: .system("play.rectangle")
         case .spotify: .system("music.note.list")
@@ -130,6 +133,7 @@ extension SettingsTab {
         switch self {
         case .general: GeneralSettings.SearchKey.entries
         case .notch: NotchSettingsView.SearchKey.entries
+        case .lockScreen: LockScreenSettingsView.SearchKey.entries
         case .appearance: AppearanceSettingsView.SearchKey.entries
         case .media: MediaSettingsView.SearchKey.entries
         case .spotify: SpotifySettings.SearchKey.entries
