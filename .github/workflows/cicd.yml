@@ -35,6 +35,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Select Xcode first so the Metal toolchain is installed for the same one
+      # the build uses. Some runner images ship Xcode without it, and the app
+      # compiles a .metal shader.
+      - name: Select Xcode
+        uses: mxcl/xcodebuild@d3ee9b419c1be9a988086c58fe0988f32d99cfc5 # v3.6.0
+        with:
+          xcode: ${{ matrix.xcode }}
+          platform: macOS
+          action: none
+
+      - name: Install Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
       - name: Build
         uses: mxcl/xcodebuild@d3ee9b419c1be9a988086c58fe0988f32d99cfc5 # v3.6.0
         with:

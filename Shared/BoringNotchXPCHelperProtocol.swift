@@ -82,9 +82,15 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
     func startLunarEventStream(with reply: @escaping (Bool) -> Void)
     func stopLunarEventStream()
     func setLunarOSDHidden(_ hide: Bool, with reply: @escaping (Bool) -> Void)
+    // Clipboard history: press ⌘V in the frontmost app (needs Accessibility)
+    func postPasteKeystroke(with reply: @escaping (Bool) -> Void)
     func startNotificationWatching(with reply: @escaping (Bool) -> Void)
     func stopNotificationWatching()
     func setNotificationFilter(_ bundleIDs: [String], allApps: Bool)
+    // Browser tabs via Accessibility (performed by the helper)
+    func activateBrowserTab(_ bundleIdentifier: String, matching title: String, raise: Bool, with reply: @escaping (Bool) -> Void)
+    func listAudioTabs(_ bundleIdentifier: String, with reply: @escaping (Data) -> Void)
+    func toggleBrowserTabPlayback(_ bundleIdentifier: String, matching title: String, with reply: @escaping (Int) -> Void)
 }
 
 @objc protocol BoringNotchXPCHelperDelegate {

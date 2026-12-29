@@ -68,6 +68,8 @@ struct ContentView: View {
     @Default(.notchVisualizerBreathing) var notchBreathing
     @Default(.realtimeAudioWaveform) var realtimeAudioWaveform
     @ObservedObject var audioCapture = AudioCaptureManager.shared
+    @Default(.enableGestures) private var enableGestures
+    @Default(.enableTabSwipeGesture) private var enableTabSwipeGesture
 
     /// Delayed mirror of notchState == .closed so the border's shoulder curves only
     /// appear after the close spring animation has mostly finished.
@@ -1067,6 +1069,8 @@ struct ContentView: View {
                             isHoveringMusicArea = false
                         }
                     } else {
+                        ZStack {
+                        Group {
                         switch coordinator.currentView {
                         case .music:
                             NotchHomeView(
@@ -1112,6 +1116,26 @@ struct ContentView: View {
                             BatteryInfoPageView()
                         case .bibleVerse:
                             BibleVersePanelView()
+                        case .dock:
+                            DockView()
+                        case .notifications:
+                            NotificationHistoryView()
+                        case .camera:
+                            CameraTabView()
+                        }
+                        }
+                        // One identity per tab, so a tab change is a removal plus an insertion
+                        // that picks up the transition (a cross-fade unless tab swipes are on).
+                        .id(coordinator.currentView)
+                        .transition(tabSlideEnabled ? tabSlide : .opacity)
+                    }
+                        .background {
+                            if tabSlideEnabled {
+                                TabSwipeMonitor(
+                                    yieldsToMediaGestures: Defaults[.enableHorizontalMediaGestures]
+                                        && isHorizontalMediaGestureContext
+                                )
+                            }
                         }
                     }
                 }
@@ -1776,6 +1800,20 @@ extension ContentView {
                 }
             }
         }
+    }
+
+    /// Same condition as `BoringViewCoordinator.tabSlideEnabled`, observed so the view updates.
+    private var tabSlideEnabled: Bool {
+        enableGestures && enableTabSwipeGesture
+    }
+
+    /// Tabs slide in from the side you're moving towards (like pages), with a fade.
+    private var tabSlide: AnyTransition {
+        let d = coordinator.tabDirection
+        return .asymmetric(
+            insertion: .offset(x: 60 * d).combined(with: .opacity),
+            removal: .offset(x: -60 * d).combined(with: .opacity)
+        )
     }
 
     private var isHorizontalMediaGestureContext: Bool {

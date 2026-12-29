@@ -7,6 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3939CF53900D587B66E43856 /* PriorityMediaController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */; };
+		50C028EAD37818248FCAFF15 /* MediaChannelPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B33CBAEA2E0716842D35D6F /* MediaChannelPolicy.swift */; };
+		476C14232A7531312550D0FA /* BackgroundAppsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B735B338C8E2512FCE65C74A /* BackgroundAppsManager.swift */; };
+		5138BBBCBA20D4A43C15C62A /* BackgroundAppStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E15309B43ACB512552127B7 /* BackgroundAppStrip.swift */; };
+		6B0EBC280793E67FA980A539 /* DockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 951173180C0470DEAA2CA155 /* DockView.swift */; };
+		8663151356A029B629BF03FD /* DockItemCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F589C8EC16B2C23F629C8E2 /* DockItemCell.swift */; };
+		D4AFEC733B96646207A43B27 /* DockFavicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = E63E139B40D8EC605612E843 /* DockFavicon.swift */; };
+		5D5254580AC17E862499A244 /* LastFMModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26D46A808F4137DF57F4276E /* LastFMModels.swift */; };
+		0189EF46D0490144E2C0F96B /* LastFMManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914BE3BE11D1EB34171235B6 /* LastFMManager.swift */; };
+		5484B18CE955C9005C566114 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 369647EAE524910322473BBE /* KeychainStore.swift */; };
+		0548CAC55C1F4E702146698F /* NotificationHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */; };
 		460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9458F22DF6FA2DFD731D31CC /* WavySlider.swift */; };
 		7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */; };
 		06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */; };
@@ -290,6 +301,17 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriorityMediaController.swift; sourceTree = "<group>"; };
+		5B33CBAEA2E0716842D35D6F /* MediaChannelPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaChannelPolicy.swift; sourceTree = "<group>"; };
+		B735B338C8E2512FCE65C74A /* BackgroundAppsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundAppsManager.swift; sourceTree = "<group>"; };
+		8E15309B43ACB512552127B7 /* BackgroundAppStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundAppStrip.swift; sourceTree = "<group>"; };
+		951173180C0470DEAA2CA155 /* DockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockView.swift; sourceTree = "<group>"; };
+		2F589C8EC16B2C23F629C8E2 /* DockItemCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockItemCell.swift; sourceTree = "<group>"; };
+		E63E139B40D8EC605612E843 /* DockFavicon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFavicon.swift; sourceTree = "<group>"; };
+		26D46A808F4137DF57F4276E /* LastFMModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMModels.swift; sourceTree = "<group>"; };
+		914BE3BE11D1EB34171235B6 /* LastFMManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMManager.swift; sourceTree = "<group>"; };
+		369647EAE524910322473BBE /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHistoryView.swift; sourceTree = "<group>"; };
 		9458F22DF6FA2DFD731D31CC /* WavySlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WavySlider.swift; sourceTree = "<group>"; };
 		6DC508865BBA28F8731818E6 /* ParallaxTiltModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallaxTiltModifier.swift; sourceTree = "<group>"; };
 		80722CAC367C3BC1BB2A6788 /* NotchBarsVisualizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBarsVisualizer.swift; sourceTree = "<group>"; };
@@ -581,6 +603,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		DECAF961105AFE606A2FE13B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				951173180C0470DEAA2CA155 /* DockView.swift */,
+				2F589C8EC16B2C23F629C8E2 /* DockItemCell.swift */,
+				E63E139B40D8EC605612E843 /* DockFavicon.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AB2F3E6C98E86364785A24DD /* Dock */ = {
+			isa = PBXGroup;
+			children = (
+				DECAF961105AFE606A2FE13B /* Views */,
+			);
+			path = Dock;
+			sourceTree = "<group>";
+		};
 		7A8E104A8F676B2CF3A8A23A /* ScreenTime */ = {
 			isa = PBXGroup;
 			children = (
@@ -789,6 +829,8 @@
 		1153BD8E2D986B1F00979FB0 /* MediaControllers */ = {
 			isa = PBXGroup;
 			children = (
+				E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */,
+				5B33CBAEA2E0716842D35D6F /* MediaChannelPolicy.swift */,
 				1132E5232E78D6DA0068732D /* YouTubeMusicController */,
 				1153BD8D2D986B1F00979FB0 /* MediaControllerProtocol.swift */,
 				1153BD922D986E4300979FB0 /* AppleMusicController.swift */,
@@ -873,6 +915,7 @@
 		14288DD92C6E015000B9F80C /* helpers */ = {
 			isa = PBXGroup;
 			children = (
+				369647EAE524910322473BBE /* KeychainStore.swift */,
 				118EBE242E92DCCB00D54B5A /* AssociatedObject.swift */,
 				11A45C782E34E63100CEB175 /* MediaChecker.swift */,
 				033B8885979E4EA1A78E8ADC /* Log.swift */,
@@ -919,6 +962,7 @@
 		1471639B2C5D362F0068B555 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				AB2F3E6C98E86364785A24DD /* Dock */,
 				7A8E104A8F676B2CF3A8A23A /* ScreenTime */,
 				506F46C3EA67AF16F623CFD2 /* Capture */,
 				4CE583EDFB2A9F021911DF18 /* Todo */,
@@ -946,6 +990,8 @@
 		147163B52C5D804B0068B555 /* managers */ = {
 			isa = PBXGroup;
 			children = (
+				B735B338C8E2512FCE65C74A /* BackgroundAppsManager.swift */,
+				914BE3BE11D1EB34171235B6 /* LastFMManager.swift */,
 				15EF5D0B081040A8C3054ABB /* BibleVerseManager.swift */,
 				06BC3DB0C2B01A8F433EFD9C /* EyeBreakReminderManager.swift */,
 				7D89C209296CA30C24E15F76 /* ScreenTimeManager.swift */,
@@ -1113,6 +1159,7 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				26D46A808F4137DF57F4276E /* LastFMModels.swift */,
 				C3A5BDDF9B636A7E4181761E /* Lyricsfile.swift */,
 				87413CA3E71B3AB2424B6801 /* LyricsTimeline.swift */,
 				E747BF38587C112BB6DE9333 /* ScreenTimeModels.swift */,
@@ -1197,6 +1244,8 @@
 		B186542F2C6F455E000B926A /* Notch */ = {
 			isa = PBXGroup;
 			children = (
+				8E15309B43ACB512552127B7 /* BackgroundAppStrip.swift */,
+				D3285A59E567E580D5AC2322 /* NotificationHistoryView.swift */,
 				E35BFC69085305E7AE6FBF5F /* LiveLyricsComponents.swift */,
 				2FBAF8BB70F0A3B9669D3DE0 /* LiveLyricsView.swift */,
 				F45446982C76B7E6E67D8D0D /* NotchNotesView.swift */,
@@ -1414,6 +1463,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3939CF53900D587B66E43856 /* PriorityMediaController.swift in Sources */,
+				50C028EAD37818248FCAFF15 /* MediaChannelPolicy.swift in Sources */,
+				476C14232A7531312550D0FA /* BackgroundAppsManager.swift in Sources */,
+				5138BBBCBA20D4A43C15C62A /* BackgroundAppStrip.swift in Sources */,
+				6B0EBC280793E67FA980A539 /* DockView.swift in Sources */,
+				8663151356A029B629BF03FD /* DockItemCell.swift in Sources */,
+				D4AFEC733B96646207A43B27 /* DockFavicon.swift in Sources */,
+				5D5254580AC17E862499A244 /* LastFMModels.swift in Sources */,
+				0189EF46D0490144E2C0F96B /* LastFMManager.swift in Sources */,
+				5484B18CE955C9005C566114 /* KeychainStore.swift in Sources */,
+				0548CAC55C1F4E702146698F /* NotificationHistoryView.swift in Sources */,
 				460B0DA42813F73B30C38EA1 /* WavySlider.swift in Sources */,
 				7CF731A7D4FE9F818C884676 /* ParallaxTiltModifier.swift in Sources */,
 				06C907D4231066522497B66E /* NotchBarsVisualizer.swift in Sources */,
