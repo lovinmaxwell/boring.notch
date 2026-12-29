@@ -30,6 +30,8 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         var policy = MediaChannelPolicy.allSupported
         policy.volume = supportsVolumeControl ? .supported : .disabled
         policy.favorite = supportsFavorite ? .supported : .disabled
+        // Music and Spotify take repeat over AppleScript, whatever MediaRemote lists.
+        policy.repeatMode = scriptablePlayer != nil || supportsRepeat ? .supported : .disabled
         return policy
     }
 
@@ -42,6 +44,10 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         scriptablePlayer?.supportsFavorite == true
             || nativeFavoriteSnapshot?.supports(NowPlayingFavoriteContext(playbackState)) == true
     }
+
+    /// Cleared when the player's command list has no repeat command, as in browsers. The list
+    /// needs MediaRemote Adapter 0.9.0 or later; without one this stays true.
+    private var supportsRepeat = true
 
     /// Set while the now playing app takes shuffle, repeat and favorite over AppleScript.
     private var scriptablePlayer: ScriptablePlayer? {
@@ -168,6 +174,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     }
 
     func toggleRepeat() async {
+        guard channelPolicy.repeatMode == .supported else { return }
         let player = scriptablePlayer
         let mode = player?.repeatMode(after: playbackState.repeatMode) ?? playbackState.repeatMode.next
         playbackState.repeatMode = mode
@@ -288,6 +295,13 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         )
         newPlaybackState.isShuffled = modes.isShuffled
         newPlaybackState.repeatMode = modes.repeatMode
+
+        if let repeatSupported = payload.repeatCommandSupported {
+            supportsRepeat = repeatSupported
+        } else if !diff {
+            // Adapters without a command list cannot tell; keep the control usable.
+            supportsRepeat = true
+        }
 
         if let artworkDataString = payload.artworkData {
             newPlaybackState.artwork = Data(
