@@ -34,6 +34,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case externalDisplay
     case notifications
     case liveActivities
+    case extensions
     case shortcuts
     case about
 
@@ -74,6 +75,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .externalDisplay: "External Display"
         case .notifications: "Notifications"
         case .liveActivities: "Live Activities"
+        case .extensions: "Extensions"
         case .shortcuts: "Shortcuts"
         case .about: "About"
         }
@@ -109,6 +111,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .externalDisplay: .system("display")
         case .notifications: .system("bell.badge")
         case .liveActivities: .system("sparkles.rectangle.stack")
+        case .extensions: .system("puzzlepiece.extension")
         case .shortcuts: .system("keyboard")
         case .about: .system("info.circle")
         }
@@ -147,6 +150,7 @@ extension SettingsTab {
         case .externalDisplay: ExternalDisplaySettings.SearchKey.entries
         case .notifications: NotificationSettingsView.SearchKey.entries
         case .liveActivities: LiveActivitySettingsView.SearchKey.entries
+        case .extensions: ExtensionsSettingsView.SearchKey.entries
         case .shortcuts: ShortcutsSettingsView.SearchKey.entries
         case .about: []
         }

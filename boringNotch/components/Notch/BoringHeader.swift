@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  BoringHeader.swift
 //  boringNotch
@@ -10,6 +13,8 @@ import SwiftUI
 
 struct BoringHeader: View {
     @ObservedObject private var codex = CodexActivityManager.shared
+    /// Observed so installing or removing an extension tab updates the bar.
+    @ObservedObject private var extensionTabs = ExtensionTabRegistry.shared
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
@@ -18,21 +23,8 @@ struct BoringHeader: View {
 
     @ObservedObject var musicManager = MusicManager.shared
     var albumArtNamespace: Namespace.ID? = nil
-
-    /// The tab bar is pointless with a single tab, so it stays hidden then.
-    /// The shelf still governs its own tab's visibility: an enabled but empty
-    /// shelf keeps the old "only when it has content" behaviour, unless another
-    /// opt-in tab (the Pomodoro timer) needs the bar.
-    private var shouldShowTabSelection: Bool {
-        let enabled = NotchViews.enabledViews
-        guard enabled.count > 1 else { return false }
-        if Defaults[.boringShelf] {
-            // Opt-in tabs (timer, clipboard, stats, ...) need the bar even with an empty shelf.
-            let hasOptInTab = enabled.contains { ![.music, .calendar, .shelf].contains($0) }
-            return !shelfState.isEmpty || coordinator.alwaysShowTabs || hasOptInTab
-        }
-        return true
-    }
+    /// False when the tab switcher floats below the notch instead.
+    var showsTabs: Bool = true
 
     private var caffeineCapsule: some View {
         Capsule()
@@ -58,7 +50,7 @@ struct BoringHeader: View {
         HStack(spacing: 0) {
             // Left: tab selector
             HStack {
-                if shouldShowTabSelection {
+                if showsTabs && coordinator.showsTabSelection {
                     TabSelectionView()
                 }
             }

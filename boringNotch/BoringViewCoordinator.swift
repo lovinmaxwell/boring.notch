@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  BoringViewCoordinator.swift
 //  boringNotch
@@ -50,7 +53,14 @@ final class BoringViewCoordinator: ObservableObject {
     static let shared = BoringViewCoordinator()
 
     @Published var calendarDate = Date()
-    @Published var currentView: NotchViews = Defaults[.defaultNotchView]
+    /// The built-in tab. Any route that picks a built-in tab (tab bar,
+    /// shortcuts, drag-to-shelf) also leaves an open extension tab.
+    @Published var currentView: NotchViews = Defaults[.defaultNotchView] {
+        didSet { if selectedExtensionTabID != nil { selectedExtensionTabID = nil } }
+    }
+    /// An installed extension's tab shown instead of `currentView`, if any.
+    /// Kept apart from `NotchViews`, which is persisted by raw value.
+    @Published private(set) var selectedExtensionTabID: ExtensionTabID?
     @Published var notesLayoutState: NotesLayoutState = .list
     @Published var helloAnimationRunning: Bool = false
     /// Drives the one-shot lock → open morph shown in the notch on unlock.
@@ -87,6 +97,15 @@ final class BoringViewCoordinator: ObservableObject {
     }
 
     /// Animated tab change for the tab bar, the tab shortcuts and swipes.
+    /// Built-in tabs slide (tabSlideEnabled); extension tabs and leaving one switch with a fade.
+    func selectTab(_ selection: NotchTabSelection, animation: Animation? = .smooth) {
+        if case .builtIn(let view) = selection, selectedExtensionTabID == nil {
+            selectTab(view)
+        } else {
+            withAnimation(animation) { tabSelection = selection }
+        }
+    }
+
     func selectTab(_ view: NotchViews) {
         guard view != currentView else { return }
         let order = NotchViews.enabledViews
@@ -164,6 +183,8 @@ final class BoringViewCoordinator: ObservableObject {
     private var osdSourceCancellables: [AnyCancellable] = []
     private var notificationLiveActivityCancellable: AnyCancellable?
     private var uiEventCancellable: AnyCancellable?
+    private var extensionTabsCancellable: AnyCancellable?
+    private var compactModeCancellable: AnyCancellable?
 
     private init() {
         // Perform migration from name-based to UUID-based storage
@@ -186,6 +207,15 @@ final class BoringViewCoordinator: ObservableObject {
         }
 
         selectedScreenUUID = preferredScreenUUID ?? NSScreen.main?.displayUUID ?? ""
+        extensionTabsCancellable = ExtensionTabRegistry.shared.$tabs.sink { [weak self] tabs in
+            // @Published sends before assigning its backing array.
+            self?.reconcileExtensionTab(availableTabs: tabs)
+        }
+        compactModeCancellable = Defaults.publisher(.compactMode).sink { [weak self] change in
+            Task { @MainActor in
+                self?.reconcileExtensionTab(presentation: change.newValue ? .compact : .regular)
+            }
+        }
         // Observe changes to accessibility authorization and react accordingly
         accessibilityObserver = NotificationCenter.default.addObserver(
             forName: Notification.Name.accessibilityAuthorizationChanged,
@@ -268,7 +298,7 @@ final class BoringViewCoordinator: ObservableObject {
                 Task { @MainActor in
                     guard let self = self else { return }
                     if !change.newValue && self.currentView == .shelf {
-                        self.currentView = self.resolveDefaultView()
+                        self.replaceBuiltInView(self.resolveDefaultView())
                     }
                 }
             }
@@ -277,7 +307,7 @@ final class BoringViewCoordinator: ObservableObject {
                 Task { @MainActor in
                     guard let self = self else { return }
                     if !change.newValue && self.currentView == .stats {
-                        self.currentView = self.resolveDefaultView()
+                        self.replaceBuiltInView(self.resolveDefaultView())
                     }
                 }
             }
@@ -289,7 +319,7 @@ final class BoringViewCoordinator: ObservableObject {
                 Task { @MainActor in
                     guard let self = self else { return }
                     if !change.newValue && self.currentView == .calendar {
-                        self.currentView = self.resolveDefaultView()
+                        self.replaceBuiltInView(self.resolveDefaultView())
                     }
                 }
             }
@@ -480,7 +510,8 @@ final class BoringViewCoordinator: ObservableObject {
 
     /// Whether the Home/Shelf tab bar is shown in the open notch header.
     var tabsVisible: Bool {
-        (Defaults[.boringShelf] && (!ShelfStateViewModel.shared.isEmpty || alwaysShowTabs))
+        !ExtensionTabRegistry.shared.tabs(for: extensionTabPresentation).isEmpty
+            || (Defaults[.boringShelf] && (!ShelfStateViewModel.shared.isEmpty || alwaysShowTabs))
             || NotchViews.enabledViews.contains { ![.music, .calendar, .shelf].contains($0) }
     }
 
@@ -580,6 +611,75 @@ final class BoringViewCoordinator: ObservableObject {
     /// Falls back to Home when the selected tab's feature has been turned off, so disabling a
     /// feature while its tab is showing cannot strand the notch on a view with no tab button.
     func normalizeCurrentViewIfNeeded() {
-        if !currentView.isEnabled { currentView = .music }
+        if !currentView.isEnabled { replaceBuiltInView(.music) }
+    }
+
+    // MARK: - Tab selection (built-in and extension tabs)
+
+    /// Moves the built-in selection without leaving an open extension tab, for
+    /// fallbacks when the feature behind a built-in tab is switched off.
+    private func replaceBuiltInView(_ view: NotchViews) {
+        let extensionTab = selectedExtensionTabID
+        currentView = view
+        selectedExtensionTabID = extensionTab
+    }
+
+    var extensionTabPresentation: ExtensionTabPresentation {
+        Defaults[.compactMode] ? .compact : .regular
+    }
+
+    /// The selected tab, built-in or extension. Assigning an extension tab
+    /// that is not installed for the current presentation is ignored.
+    var tabSelection: NotchTabSelection {
+        get {
+            if let id = selectedExtensionTabID { return .extensionTab(id) }
+            // The compact workspace shows the player for every built-in tab but the shelf.
+            if extensionTabPresentation == .compact, currentView != .shelf { return .builtIn(.music) }
+            return .builtIn(currentView)
+        }
+        set {
+            switch newValue {
+            case .builtIn(let view):
+                currentView = view
+            case .extensionTab(let id):
+                guard ExtensionTabRegistry.shared.tab(for: id, presentation: extensionTabPresentation) != nil else { return }
+                selectedExtensionTabID = id
+            }
+        }
+    }
+
+    /// Every tab the switcher offers, in order: enabled built-in tabs, then
+    /// installed extension tabs. Compact mode only has room for the player,
+    /// the shelf and extension tabs that support the compact presentation.
+    var availableTabs: [NotchTabSelection] {
+        let presentation = extensionTabPresentation
+        let builtIn = presentation == .compact
+            ? NotchViews.enabledViews.filter { $0 == .music || $0 == .shelf }
+            : NotchViews.enabledViews
+        return builtIn.map(NotchTabSelection.builtIn)
+            + ExtensionTabRegistry.shared.tabs(for: presentation).map { .extensionTab($0.id) }
+    }
+
+    /// The tab bar is pointless with a single tab, so it stays hidden then.
+    /// In the standard layout the shelf still governs its own tab's visibility:
+    /// an enabled but empty shelf keeps the old "only when it has content"
+    /// behaviour, unless "always show tabs", another opt-in tab (the Pomodoro
+    /// timer, ...) or an installed extension tab needs the bar.
+    var showsTabSelection: Bool {
+        let tabs = availableTabs
+        guard tabs.count > 1 else { return false }
+        if extensionTabPresentation == .compact { return true }
+        if tabs.contains(where: { if case .extensionTab = $0 { true } else { false } }) { return true }
+        guard Defaults[.boringShelf] else { return true }
+        let hasOptInTab = NotchViews.enabledViews.contains { ![.music, .calendar, .shelf].contains($0) }
+        return !ShelfStateViewModel.shared.isEmpty || alwaysShowTabs || hasOptInTab
+    }
+
+    private func reconcileExtensionTab(presentation: ExtensionTabPresentation? = nil, availableTabs: [ExtensionTab]? = nil) {
+        guard let id = selectedExtensionTabID else { return }
+        let mode = presentation ?? extensionTabPresentation
+        let available = availableTabs.map { tabs in tabs.contains { $0.id == id && $0.supports(mode) } }
+            ?? (ExtensionTabRegistry.shared.tab(for: id, presentation: mode) != nil)
+        if !available { selectedExtensionTabID = nil }
     }
 }

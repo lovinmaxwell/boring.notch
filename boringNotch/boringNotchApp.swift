@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  boringNotchApp.swift
 //  boringNotchApp
@@ -204,6 +207,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         workspaceObservers.removeAll()
         notchRecoveryTask?.cancel()
         MainActor.assumeIsolated {
+            ExtensionManager.shared.stop()
+            BuiltinLiveActivitySource.shared.stop()
             MusicManager.shared.destroy()
             NotchAvoidanceController.shared.stop()
             windowManager.cleanup()
@@ -231,6 +236,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func onScreenLocked() {
+        ExtensionManager.shared.setScreenLocked(true)
         // Don't record anything while the login window is up.
         ClipboardMonitor.shared.stop()
         windowManager.screenLocked()
@@ -239,6 +245,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func onScreenUnlocked() {
+        ExtensionManager.shared.setScreenLocked(false)
         ClipboardMonitor.shared.startIfEnabled()
         windowManager.screenUnlocked()
         LockScreenWidgetCoordinator.shared.screenDidUnlock()
@@ -290,6 +297,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Starts listening for accessory connections when enabled in Settings.
         _ = BluetoothAccessoryManager.shared
         SettingsWindowController.shared.setCamera(camera)
+        // Built-in activities feed the shared renderer; ExtensionManager only
+        // loads extensions the user installed and enabled (no network).
+        BuiltinLiveActivitySource.shared.start()
+        ExtensionManager.shared.start()
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()
 
@@ -609,16 +620,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Selects the tab at `index`, falling back to the last tab when `index` is past the end.
     private func selectTab(at index: Int) {
-        let tabs = NotchViews.enabledViews
+        let tabs = coordinator.availableTabs
         guard coordinator.tabsVisible, !tabs.isEmpty else { return }
         coordinator.selectTab(tabs[min(index, tabs.count - 1)])
     }
 
     /// Steps through `tabs` by `offset`, wrapping around at either end.
     private func cycleTab(by offset: Int) {
-        let tabs = NotchViews.enabledViews
+        let tabs = coordinator.availableTabs
         guard coordinator.tabsVisible,
-              let current = tabs.firstIndex(of: coordinator.currentView)
+              let current = tabs.firstIndex(of: coordinator.tabSelection)
         else { return }
         let next = (current + offset + tabs.count) % tabs.count
         selectTab(at: next)

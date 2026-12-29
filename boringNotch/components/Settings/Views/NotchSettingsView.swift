@@ -255,12 +255,17 @@ struct NotchSettingsView: View {
             }
             .settingsSearchAnchor(SearchKey.compactMode)
             if !compactMode {
+                Defaults.Toggle(key: .floatingTabsInStandardMode) {
+                    Text("Floating tabs in standard mode")
+                }
+                .help("Place standard-mode tabs below the notch. Compact mode always uses floating tabs.")
+                .settingsSearchAnchor(SearchKey.floatingTabs)
                 defaultTabPicker
             }
         } header: {
             Text("Behavior")
         } footer: {
-            Text("Shows a smaller opened notch with just the music player — no tabs, calendar or mirror.")
+            Text("Compact mode shows a smaller opened notch with the music player, the shelf and extensions with compact layouts, switched from tabs below the notch. Floating tabs sit below the opened notch in either mode.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -403,6 +408,7 @@ extension NotchSettingsView {
         case animation
         case animationSpeed
         case compactMode
+        case floatingTabs
         case gestures
         case horizontalMediaGestures
         case closeGesture
@@ -432,6 +438,7 @@ extension NotchSettingsView {
             case .animation: .init("Notch animation", section: "Behavior")
             case .animationSpeed: .init("Animation speed", section: "Behavior", revealedBy: .animation)
             case .compactMode: .init("Compact mode", section: "Behavior")
+            case .floatingTabs: .init("Floating tabs in standard mode", section: "Behavior")
             case .gestures: .init("Enable gestures", section: "Gestures")
             case .horizontalMediaGestures:
                 .init("Change media with horizontal gestures", section: "Gestures", revealedBy: .gestures)

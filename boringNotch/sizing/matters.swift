@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Harsh Vardhan Goswami (@theboringhumane).
+// Attribution applies to the extension platform contributions.
+
 //
 //  matters.swift
 //  boringNotch
@@ -47,6 +50,15 @@ private var usesDayStackCalendar: Bool {
 
 /// Open size for a tab: the configured size, taller for the stacked-days calendar, and the
 /// notes layout's own size for Apple Notes (PR 1500). The window grows to fit (NotchWindowManager).
+/// Extension tabs use the configured size; their content adapts to it.
+@MainActor
+func notchOpenSize(for selection: NotchTabSelection) -> CGSize {
+    switch selection {
+    case .builtIn(let view): return notchOpenSize(for: view)
+    case .extensionTab: return openNotchSize
+    }
+}
+
 @MainActor
 func notchOpenSize(for view: NotchViews) -> CGSize {
     switch view {
@@ -65,7 +77,13 @@ func notchOpenSize(for view: NotchViews) -> CGSize {
 
 var windowSize: CGSize {
     let tallest = usesDayStackCalendar ? max(openNotchSize.height, calendarDayStackHeight) : openNotchSize.height
-    return .init(width: openNotchSize.width, height: tallest + shadowPadding)
+    return .init(width: openNotchSize.width, height: tallest + floatingTabStripReservation + shadowPadding)
+}
+
+/// The detached tab strip and its hoverable gap stay inside the notch window,
+/// so the window reserves room for them only while tabs float below the notch.
+var floatingTabStripReservation: CGFloat {
+    Defaults[.compactMode] || Defaults[.floatingTabsInStandardMode] ? NotchTabStripMetrics.floatingReservation : 0
 }
 
 extension Comparable {
@@ -81,6 +99,9 @@ let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: 
 /// square; the rounder corners are what make it look like a pill rather
 /// than a shrunken panel.
 let compactCornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 35, bottom: 35), closed: cornerRadiusInsets.closed)
+
+/// Keep activity content clear of the physical camera bezel.
+let liveActivityEdgeMargin: CGFloat = 8
 
 /// Splits the empty space on each side of the closed notch's music live activity.
 /// The lower bound keeps the content clear of the rounded corners and the hardware bezel.
