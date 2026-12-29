@@ -13,6 +13,8 @@ import Foundation
 enum FullscreenActivityKind: String, CaseIterable, Identifiable, Defaults.Serializable {
     case music
     case timer
+    /// The countdown timers of the Timers workspace.
+    case countdowns
     case meetings
     case notifications
     case eyeBreak
@@ -32,6 +34,7 @@ enum FullscreenActivityKind: String, CaseIterable, Identifiable, Defaults.Serial
         switch self {
         case .music: String(localized: "Now Playing")
         case .timer: String(localized: "Focus timer")
+        case .countdowns: String(localized: "Timers")
         case .meetings: String(localized: "Meetings")
         case .notifications: String(localized: "Notifications")
         case .eyeBreak: String(localized: "Eye breaks")
@@ -57,6 +60,7 @@ enum FullscreenActivityKind: String, CaseIterable, Identifiable, Defaults.Serial
         case .microphone: self = .microphone
         case .music: self = .music
         case .pomodoro: self = .timer
+        case .countdown: self = .countdowns
         case .keepAwake: self = .keepAwake
         case .agents: self = .agents
         case .extensionActivity: self = .extensions

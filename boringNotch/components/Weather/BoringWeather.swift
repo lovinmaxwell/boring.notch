@@ -26,7 +26,7 @@ struct WeatherView: View {
         }
         .frame(height: 120)
         .onAppear {
-            weatherManager.checkLocationAuthorization()
+            weatherManager.refresh()
         }
         .onChange(of: vm.notchState) { _, _ in
             if vm.notchState == .open {
@@ -80,7 +80,7 @@ struct WeatherView: View {
             Text("No weather data")
                 .font(.subheadline)
                 .foregroundColor(.white)
-            Text("Enable location access")
+            Text("Turn on weather and choose a location in Settings")
                 .font(.caption)
                 .foregroundColor(Color(white: 0.65))
         }
@@ -122,6 +122,11 @@ struct WeatherView: View {
                     Text("Feels \(String(format: "%.0f°", weather.feelsLike))")
                         .font(.caption2)
                         .foregroundColor(Color(white: 0.5))
+
+                    Text("H \(String(format: "%.0f°", weather.high))  L \(String(format: "%.0f°", weather.low))")
+                        .font(.caption2)
+                        .monospacedDigit()
+                        .foregroundColor(Color(white: 0.65))
                 }
             }
             .padding(.horizontal, 10)

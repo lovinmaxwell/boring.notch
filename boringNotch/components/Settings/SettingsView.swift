@@ -100,6 +100,8 @@ struct SettingsView: View {
                         DailyPlanningSettingsView()
                     case .notes:
                         NotesSettings()
+                    case .quickNotes:
+                        QuickNotesSettingsView()
                     case .keepAwake:
                         KeepAwake()
                     case .wellness:
@@ -128,6 +130,12 @@ struct SettingsView: View {
                         ClipboardSettings()
                     case .timer:
                         PomodoroSettingsView()
+                    case .timers:
+                        TimersSettingsView()
+                    case .scripts:
+                        ScriptsSettingsView()
+                    case .cueReader:
+                        CueReaderSettingsView()
                     case .screenTime:
                         ScreenTimeSettings()
                     case .mirror:

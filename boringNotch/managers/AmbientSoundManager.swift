@@ -4,7 +4,8 @@
 //
 //  Focus soundscapes for the Timer tab. Noise colors, rain, ocean and
 //  binaural beats are synthesized in real time with AVAudioEngine, so they
-//  need no bundled audio and no network access.
+//  need no bundled audio and no network access. The user's own audio files
+//  can play instead (UserFocusSounds).
 //
 
 import AVFoundation
@@ -175,6 +176,7 @@ final class AmbientSoundManager: ObservableObject {
         didSet {
             Defaults[.pomodoroAmbientVolume] = volume
             applyVolume()
+            UserFocusSounds.shared.setVolume(volume)
         }
     }
 
@@ -209,6 +211,7 @@ final class AmbientSoundManager: ObservableObject {
     }
 
     func play(_ sound: Sound) {
+        UserFocusSounds.shared.stop()
         configureEngineIfNeeded()
         generator.mode = sound.noiseMode
         if let b = sound.binaural {
@@ -231,6 +234,20 @@ final class AmbientSoundManager: ObservableObject {
     func stop() {
         if engine.isRunning { engine.pause() }
         current = nil
+        UserFocusSounds.shared.stop()
+    }
+
+    /// Plays the user's own files (asking for them the first time), or stops them.
+    func toggleOwnFiles() {
+        let own = UserFocusSounds.shared
+        if own.isPlaying {
+            own.stop()
+            return
+        }
+        if engine.isRunning { engine.pause() }
+        current = nil
+        guard own.hasFiles || own.chooseFiles() else { return }
+        own.play(volume: volume)
     }
 
     // MARK: - Synthesis
