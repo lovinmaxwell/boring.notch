@@ -28,6 +28,24 @@ final class TemporaryFileStorageService: Sendable {
         }
     }
 
+    /// Copies a file another app owns into a new temporary folder, keeping its name.
+    func copyToTemporaryFile(_ url: URL) -> URL? {
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        let folder = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let copy = folder.appendingPathComponent(url.lastPathComponent)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: url, to: copy)
+            return copy
+        } catch {
+            Log.shelf.error("Failed to copy a dropped file: \(error.localizedDescription)")
+            try? FileManager.default.removeItem(at: folder)
+            return nil
+        }
+    }
+
     func removeTemporaryFileIfNeeded(at url: URL) {
         guard let rootDirectory = managedTemporaryRoot(for: url) else {
             Log.shelf.debug("Attempted to remove temporary file outside temp directory: \(url.path)")
