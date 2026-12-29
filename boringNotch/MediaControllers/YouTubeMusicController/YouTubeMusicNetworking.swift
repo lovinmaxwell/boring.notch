@@ -46,7 +46,7 @@ final class YouTubeMusicHTTPClient: Sendable {
 
     // MARK: - Authentication
     func authenticate() async throws -> String {
-        guard let url = URL(string: "\(baseURL)/auth/boringNotch") else {
+        guard let url = URL(string: "\(baseURL)/auth/Notchyard") else {
             throw YouTubeMusicError.invalidURL
         }
 

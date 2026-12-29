@@ -2226,7 +2226,7 @@
       }
     },
     "Always follow active display" : {
-      "comment" : "A toggle that allows the user to have Boring Notch follow the active display.",
+      "comment" : "A toggle that allows the user to have Notchyard follow the active display.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17406,7 +17406,7 @@
       }
     },
     "Keep Notchyard Updated" : {
-      "comment" : "A title for a view that allows users to configure Boring Notch's update preferences.",
+      "comment" : "A title for a view that allows users to configure Notchyard's update preferences.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
