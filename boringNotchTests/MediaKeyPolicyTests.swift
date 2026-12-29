@@ -39,9 +39,25 @@ final class MediaKeyPolicyTests: XCTestCase {
             let modifiers: MediaKeyModifiers = item.shift ? .shift : []
             XCTAssertEqual(
                 MediaKeyPolicy.shouldPlayVolumeFeedback(
-                    preferenceEnabled: item.preference, modifiers: modifiers),
+                    preferenceEnabled: item.preference, modifiers: modifiers, isRepeat: false),
                 item.expected)
         }
+    }
+
+    func testAutoRepeatKeyDownsPlayNoFeedback() {
+        XCTAssertFalse(
+            MediaKeyPolicy.shouldPlayVolumeFeedback(
+                preferenceEnabled: true, modifiers: [], isRepeat: true))
+        XCTAssertFalse(
+            MediaKeyPolicy.shouldPlayVolumeFeedback(
+                preferenceEnabled: false, modifiers: .shift, isRepeat: true))
+    }
+
+    func testStepSizeFollowsConfiguredStepCount() {
+        XCTAssertEqual(MediaKeyPolicy.stepSize(stepCount: 16, modifiers: []), 1.0 / 16)
+        XCTAssertEqual(MediaKeyPolicy.stepSize(stepCount: 32, modifiers: []), 1.0 / 32)
+        XCTAssertEqual(MediaKeyPolicy.stepSize(stepCount: 32, modifiers: [.option, .shift]), 1.0 / 128)
+        XCTAssertEqual(MediaKeyPolicy.stepSize(stepCount: 0, modifiers: []), 1)
     }
 
     func testNormalAndFineStepModifiersRemainDistinct() {
