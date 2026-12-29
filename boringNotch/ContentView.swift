@@ -272,7 +272,7 @@ struct ContentView: View {
             items.append(.eyeBreak(eyeBreak))
         }
 
-        if codexActivityManager.isEnabled && codexActivityManager.activeActivityCount > 0 {
+        if codexActivityManager.showsLiveActivity {
             items.append(.codex)
         }
 
@@ -930,6 +930,9 @@ struct ContentView: View {
         }
         .onChange(of: codexActivityManager.activeActivityCount) { _, count in
             if count > 0 { activityIndex = 0 }
+        }
+        .onChange(of: codexActivityManager.taskNotice) { _, notice in
+            if notice != nil { activityIndex = 0 }
         }
         .onChange(of: dropInteraction.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()

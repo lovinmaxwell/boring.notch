@@ -66,6 +66,8 @@ final class CodexActivityManager: ObservableObject {
 
     private static let folderBookmarkKey = "codexActivityFolderBookmark"
     private static let enabledKey = "codexActivityEnabled"
+    private static let taskNotificationsKey = "codexTaskNotificationsEnabled"
+    private static let taskNoticeDuration: Duration = .seconds(8)
 
     @Published private(set) var quota: CodexQuota?
     private var lastQuotaRefresh = Date.distantPast
@@ -76,6 +78,13 @@ final class CodexActivityManager: ObservableObject {
     @Published private(set) var isEnabled: Bool
     @Published private(set) var errorMessage: String?
     @Published var isShowingDetails = false
+    /// Off by default: briefly show a finished task in the closed notch.
+    @Published private(set) var taskNotificationsEnabled: Bool
+    /// The most recent task that stopped running, shown until it times out or is opened.
+    @Published private(set) var taskNotice: CodexActivity?
+
+    private var lastStatuses: [String: CodexTaskStatus] = [:]
+    private var taskNoticeDismissal: Task<Void, Never>?
 
     private var codexFolderURL: URL?
     private var isAccessingSecurityScopedResource = false
@@ -83,6 +92,7 @@ final class CodexActivityManager: ObservableObject {
 
     private init() {
         isEnabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
+        taskNotificationsEnabled = UserDefaults.standard.bool(forKey: Self.taskNotificationsKey)
         if isEnabled {
             restoreFolderBookmark()
         }
@@ -135,6 +145,40 @@ final class CodexActivityManager: ObservableObject {
         return activeActivityCount == 1
             ? "1 Codex task is running."
             : "\(activeActivityCount) Codex tasks are running."
+    }
+
+    var showsLiveActivity: Bool {
+        isEnabled && (activeActivityCount > 0 || taskNotice != nil)
+    }
+
+    func setTaskNotificationsEnabled(_ enabled: Bool) {
+        taskNotificationsEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.taskNotificationsKey)
+        if !enabled { dismissTaskNotice() }
+    }
+
+    func dismissTaskNotice() {
+        taskNoticeDismissal?.cancel()
+        taskNoticeDismissal = nil
+        taskNotice = nil
+    }
+
+    /// Tasks seen running on the previous scan that have since stopped. The first scan after
+    /// connecting has no history, so existing finished tasks never notify.
+    nonisolated static func finishedTasks(
+        previous: [String: CodexTaskStatus], current: [CodexActivity]
+    ) -> [CodexActivity] {
+        current.filter { previous[$0.id] == .running && $0.status != .running && $0.status != .idle }
+    }
+
+    private func showTaskNotice(_ activity: CodexActivity) {
+        taskNotice = activity
+        taskNoticeDismissal?.cancel()
+        taskNoticeDismissal = Task { [weak self] in
+            try? await Task.sleep(for: Self.taskNoticeDuration)
+            guard !Task.isCancelled else { return }
+            self?.taskNotice = nil
+        }
     }
 
     var hasSavedFolder: Bool {
@@ -255,6 +299,8 @@ final class CodexActivityManager: ObservableObject {
     func refresh() {
         guard isEnabled, let codexFolderURL, isAccessingSecurityScopedResource else {
             setPolling(false)
+            lastStatuses = [:]
+            dismissTaskNotice()
             recentActivities = []
             activeActivities = []
             activeActivityCount = 0
@@ -274,6 +320,11 @@ final class CodexActivityManager: ObservableObject {
             }
         }
         let snapshot = CodexActivityScanner.scan(in: codexFolderURL)
+        if taskNotificationsEnabled,
+           let finished = Self.finishedTasks(previous: lastStatuses, current: snapshot.activities).first {
+            showTaskNotice(finished)
+        }
+        lastStatuses = Dictionary(snapshot.activities.map { ($0.id, $0.status) }, uniquingKeysWith: { first, _ in first })
         recentActivities = snapshot.activities
         activeActivities = snapshot.activities.filter { $0.status == .running }
         activeActivityCount = snapshot.totalCount
@@ -565,25 +616,32 @@ struct CodexLiveActivityView: View {
     @ObservedObject private var manager = CodexActivityManager.shared
 
     var body: some View {
+        let notice = manager.activeActivityCount == 0 ? manager.taskNotice : nil
         Button {
-            manager.activeActivities.first?.openConversation()
+            if let notice {
+                notice.openConversation()
+                manager.dismissTaskNotice()
+            } else {
+                manager.activeActivities.first?.openConversation()
+            }
         } label: {
             GeometryReader { geometry in
                 let gap = min(viewModel.closedNotchSize.width, geometry.size.width * 0.45)
                 let side = max(0, (geometry.size.width - gap - 24) / 2)
                 HStack(spacing: 0) {
                     HStack(spacing: 8) {
-                        Image(systemName: "terminal.fill")
+                        Image(systemName: notice.map { $0.status == .completed ? "checkmark.circle.fill" : "exclamationmark.circle.fill" } ?? "terminal.fill")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(width: 34, height: 34)
                             .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 9))
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(manager.primaryActivityTitle)
+                            Text(notice?.title ?? manager.primaryActivityTitle)
                                 .font(.headline).foregroundStyle(.white)
                                 .lineLimit(1).truncationMode(.tail)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(manager.activeActivityCount == 1 ? "Codex is working" : "\(manager.activeActivityCount) tasks running")
+                            Text(notice.map { "Codex task \($0.status.label.lowercased())" }
+                                 ?? (manager.activeActivityCount == 1 ? "Codex is working" : "\(manager.activeActivityCount) tasks running"))
                                 .font(.subheadline).foregroundStyle(.gray).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -738,6 +796,16 @@ struct CodexActivitySettingsView: View {
                 )
                 .settingsSearchAnchor(SearchKey.showCodexActivity)
 
+                Toggle(
+                    "Notify when a Codex task finishes",
+                    isOn: Binding(
+                        get: { manager.taskNotificationsEnabled },
+                        set: { manager.setTaskNotificationsEnabled($0) }
+                    )
+                )
+                .disabled(!manager.isEnabled)
+                .settingsSearchAnchor(SearchKey.taskNotifications)
+
                 Button(manager.hasSavedFolder ? "Change Codex data folder…" : "Choose ~/.codex folder…") {
                     manager.chooseCodexFolder()
                 }
@@ -771,12 +839,14 @@ struct CodexActivitySettingsView: View {
 extension CodexActivitySettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case showCodexActivity
+        case taskNotifications
 
         static let tab = SettingsTab.codex
 
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .showCodexActivity: .init("Show Codex activity in the notch")
+            case .taskNotifications: .init("Notify when a Codex task finishes")
             }
         }
     }

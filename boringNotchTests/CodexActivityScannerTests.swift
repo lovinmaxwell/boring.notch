@@ -5,6 +5,17 @@ import XCTest
 @testable import boringNotch
 
 final class CodexActivityScannerTests: XCTestCase {
+    func testFinishedTasksOnlyReportsTransitionsFromRunning() {
+        func activity(_ id: String, _ status: CodexTaskStatus) -> CodexActivity {
+            CodexActivity(id: id, title: id, startedAt: .distantPast, updatedAt: .distantPast, status: status)
+        }
+        let current = [activity("a", .completed), activity("b", .running), activity("c", .failed), activity("d", .completed)]
+        let finished = CodexActivityManager.finishedTasks(
+            previous: ["a": .running, "b": .running, "c": .running, "d": .completed], current: current)
+        XCTAssertEqual(finished.map(\.id), ["a", "c"])
+        XCTAssertTrue(CodexActivityManager.finishedTasks(previous: [:], current: current).isEmpty,
+                      "The first scan has no history and must not notify")
+    }
     func testRuntimeIDsResolveToConversationNamesAndPersistLocally() async throws {
         try await MainActor.run {
             let fixture = try Fixture()
