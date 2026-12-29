@@ -56,7 +56,7 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
     }
 }
 
-@objc protocol BoringNotchXPCHelperProtocol: BoringNotchXPCAgentsProtocol {
+@objc protocol BoringNotchXPCHelperProtocol: BoringNotchXPCAgentsProtocol, BoringNotchXPCMusicQueueProtocol {
     func readMenuBar(on display: CGRect, menuOwner: Int32, with reply: @escaping (_ items: [NSNumber]?, _ overflow: [NSNumber]?, _ menus: [NSNumber]) -> Void)
     func systemMetrics(_ requestedMetrics: Int, with reply: @escaping (Data) -> Void)
     func isAccessibilityAuthorized(with reply: @escaping (Bool) -> Void)

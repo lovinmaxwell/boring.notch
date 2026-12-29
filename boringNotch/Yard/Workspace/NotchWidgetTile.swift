@@ -42,6 +42,7 @@ struct NotchWidgetTile: View {
         case .clipboard: ClipboardWidget()
         case .shelf: ShelfWidget()
         case .battery: BatteryWidget()
+        case .appVolume: AppVolumeWidget()
         }
     }
 }
