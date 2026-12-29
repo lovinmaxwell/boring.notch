@@ -85,7 +85,7 @@ struct MediaSettingsView: View {
                 } header: {
                     Text("Pear connection")
                 } footer: {
-                    Text("In Pear, enable Plugins → API Server. Enter the same port shown there (default: 26538), then approve Boring Notch’s access request in Pear. The connection stays on this Mac.")
+                    Text("This source talks only to the Pear desktop client (formerly th-ch/youtube-music). In Pear, enable Plugins → API Server. Enter the same port shown there (default: 26538), then approve Boring Notch’s access request in Pear. The connection stays on this Mac. For YouTube Music in a browser, choose Now Playing.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
