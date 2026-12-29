@@ -114,6 +114,9 @@ struct ShelfSettingsView: View {
             }
             .disabled(!boringShelf)
 
+            VideoDownloadsSettingsSection()
+                .disabled(!boringShelf)
+
             Section {
                 Defaults.Toggle(key: .floatingDropTarget) {
                     Text("Enable floating holders")
@@ -285,6 +288,7 @@ extension ShelfSettingsView {
         case linkedFolder
         case quickShareService
         case convertTarget
+        case videoDownloads
 
         static let tab = SettingsTab.shelf
 
@@ -304,6 +308,7 @@ extension ShelfSettingsView {
             )
             case .linkedFolder: .init("Linked folder", section: "Linked Folder")
             case .quickShareService: .init("Quick Share Service", section: "Quick Share")
+            case .videoDownloads: .init("Download videos from copied links", section: "Video links", keywords: ["video", "YouTube", "yt-dlp", "download"])
             case .convertTarget: .init("Show Convert target", section: "Convert", keywords: ["convert", "MP4", "GIF", "PDF", "WAV"])
             }
         }
