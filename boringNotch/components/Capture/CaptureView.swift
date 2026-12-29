@@ -25,15 +25,16 @@ struct CaptureView: View {
     @ObservedObject private var coordinator = CaptureCoordinator.shared
     @ObservedObject private var recorder = GIFRecorder.shared
     @Default(.captureDestination) private var destination
+    @Default(.colourReaderEnabled) private var colourReaderEnabled
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
-    private let readColumns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 2)
+    private let readColumns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
 
     var body: some View {
         VStack(spacing: 5) {
             HStack(alignment: .top, spacing: 8) {
                 captureGroup
-                readGroup.frame(width: 168)
+                readGroup.frame(width: 240)
             }
             statusLine
         }
@@ -130,6 +131,22 @@ struct CaptureView: View {
                 swatch: coordinator.lastColor
             ) {
                 coordinator.pickColor()
+            }
+
+            if colourReaderEnabled {
+                CaptureTile(
+                    title: String(localized: "Read Colour", comment: "Capture tile: read the colour of something held to the screen, camera off"),
+                    systemImage: "light.max"
+                ) {
+                    ColourReaderController.shared.open()
+                }
+            }
+
+            CaptureTile(
+                title: String(localized: "Your Colours", comment: "Capture tile: open the list of saved colours"),
+                systemImage: "swatchpalette"
+            ) {
+                YourColoursWindow.show()
             }
 
             CaptureTile(

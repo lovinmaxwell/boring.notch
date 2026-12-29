@@ -105,6 +105,8 @@ struct AboutView: View {
                     Link(destination: URL(string: "https://github.com/TheBoredTeam/boring.notch")!) {
                         Text("Based on Boring Notch by TheBoredTeam")
                     }
+                    Text("The colour reader adapts code by Cody Collier, under the MIT licence.")
+                        .foregroundStyle(.secondary)
                 } header: {
                     Text("Credits")
                 }
