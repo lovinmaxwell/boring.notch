@@ -25,7 +25,7 @@ struct ContentView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
-    @ObservedObject var codexActivityManager = CodexActivityManager.shared
+    @ObservedObject var agentsManager = AgentsManager.shared
     @ObservedObject var pdfSummaryState = AppleIntelligencePDFSummaryState.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var networkModel = NetworkStatusViewModel.shared
@@ -293,8 +293,8 @@ struct ContentView: View {
             items.append(.eyeBreak(eyeBreak))
         }
 
-        if codexActivityManager.showsLiveActivity {
-            items.append(.codex)
+        if agentsManager.showsLiveActivity {
+            items.append(.agents)
         }
 
         if let meeting = meetingManager.alert {
@@ -487,7 +487,7 @@ struct ContentView: View {
             && meetingManager.alert == nil
             && eyeBreakReminder.banner == nil
             && finishedDownloadCard == nil
-            && (!Defaults[.compactMode] || codexActivityManager.isShowingDetails)
+            && !Defaults[.compactMode]
     }
 
     /// Downloads that just finished, offered with open / reveal / shelf buttons. Not over the
@@ -571,7 +571,7 @@ struct ContentView: View {
             // notification is still in the stack leaves the chin at the
             // notification's width.
             switch activity {
-            case .notification, .codex:
+            case .notification, .agents:
                 chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
             case .meeting, .eyeBreak:
                 // Glyph on one wing, "in 2 min" (or the break countdown) on
@@ -1011,15 +1011,6 @@ struct ContentView: View {
                 SystemStatsManager.shared.endObserving()
             }
         }
-        .onChange(of: codexActivityManager.canShowDetails) { _, available in
-            if !available { codexActivityManager.isShowingDetails = false }
-        }
-        .onChange(of: codexActivityManager.isShowingDetails) { _, _ in
-            // Tab changes are handled by BoringViewModel; this covers the Codex toggle.
-            if vm.notchState == .open {
-                vm.notchSize = notchOpenSize(for: coordinator.tabSelection)
-            }
-        }
         .onChange(of: pdfSummaryState.isPresented) { _, _ in
             // The PDF summary replaces the shelf at a taller size.
             if vm.notchState == .open {
@@ -1028,11 +1019,9 @@ struct ContentView: View {
                 }
             }
         }
-        .onChange(of: codexActivityManager.activeActivityCount) { _, count in
-            if count > 0 { activityIndex = 0 }
-        }
-        .onChange(of: codexActivityManager.taskNotice) { _, notice in
-            if notice != nil { activityIndex = 0 }
+        .onChange(of: agentsManager.requests.count) { old, new in
+            // A new question or permission request comes to the front of the stack.
+            if new > old { activityIndex = 0 }
         }
         .onChange(of: dropInteraction.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
@@ -1142,8 +1131,8 @@ struct ContentView: View {
                                   EyeBreakLiveActivity(banner: eyeBreak)
                               case .microphone:
                                   MicrophoneLiveActivity()
-                              case .codex:
-                                  CodexLiveActivityView()
+                              case .agents:
+                                  AgentsLiveActivity()
                               case .music:
                                   MusicLiveActivity()
                                       .frame(alignment: .center)
@@ -1256,8 +1245,6 @@ struct ContentView: View {
                         ExtensionTabContent(id: id, displayID: activityContext.displayID, presentation: tabPresentation)
                             .frame(width: workspaceLayout.contentWidth, height: workspaceLayout.contentHeight)
                             .clipped()
-                    } else if codexActivityManager.isShowingDetails && coordinator.currentView == .music {
-                        CodexActivityDetailsView()
                     } else if pdfSummaryState.isPresented && coordinator.currentView == .shelf {
                         AppleIntelligencePDFSummaryOverlay()
                             .padding(.horizontal, 8)
@@ -1349,6 +1336,8 @@ struct ContentView: View {
                             NotchDateView()
                         case .widgets:
                             WidgetGridView()
+                        case .agents:
+                            AgentsWorkspaceView()
                         case .terminal:
                             TerminalWorkspaceView()
                         case .shortcuts:
