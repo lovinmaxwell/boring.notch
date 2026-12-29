@@ -142,7 +142,7 @@ struct AgentsSettingsView: View {
                 } header: {
                     Text("Usage")
                 } footer: {
-                    Text("Notchyard's helper reads Claude Code's logs in ~/.claude/projects, Codex's in ~/.codex/sessions and OpenCode's local storage, and passes on only token counts per day and model; the text of prompts and replies stays in the helper and is not kept. Costs are estimates at public API list prices.")
+                    Text("Notchyard's helper reads Claude Code's logs in ~/.claude/projects, Codex's in ~/.codex/sessions and OpenCode's local storage, and passes on only token counts per day and model; the text of prompts and replies stays in the helper and is not kept. So later reads only need what was added, the counts per response are kept in Notchyard's Caches folder until you switch this off. Costs are estimates at public API list prices.")
                 }
 
                 Section {

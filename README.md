@@ -54,7 +54,7 @@ xcodebuild -project boringNotch.xcodeproj -scheme boringNotch -configuration Deb
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-Notchyard has its own bundle identifier, so it installs beside Boring Notch. Automatic updates are turned off; to update, pull and build again.
+Notchyard has its own bundle identifier, so it installs beside Boring Notch. Builds from source never check for updates; to update one, pull and build again. Published releases update themselves with Sparkle; how releases are made and signed is in [RELEASING.md](RELEASING.md).
 
 ## Security note
 

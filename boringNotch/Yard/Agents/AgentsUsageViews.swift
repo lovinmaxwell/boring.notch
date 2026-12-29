@@ -58,6 +58,16 @@ struct AgentUsageReportView: View {
                     }
                 }
             }
+            if !report.complete {
+                HStack(spacing: 6) {
+                    ProgressView(value: Double(report.filesRead), total: Double(max(1, report.filesTotal)))
+                        .progressViewStyle(.linear)
+                        .frame(width: 80)
+                    Text("Reading local logs, \(report.filesRead) of \(report.filesTotal) files. Totals so far.")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
+            }
             if period != .day, totals.daily.count > 1 {
                 AgentUsageBars(daily: totals.daily)
                     .frame(height: 36)
@@ -113,15 +123,10 @@ struct AgentsLimitsView: View {
     @ObservedObject private var data = AgentsDataStore.shared
 
     var body: some View {
-        let providers = data.enabledLimitProviders
-        if providers.isEmpty {
-            AgentsPanelMessage(text: "Choose providers under Limits in Settings > Agents. Each one is off until you switch it on.")
-        } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(providers) { provider in
-                        AgentLimitRow(provider: provider, report: data.limits[provider])
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(data.limitRows, id: \.provider) { row in
+                    AgentLimitRow(provider: row.provider, report: row.report)
                 }
             }
         }
@@ -148,11 +153,21 @@ struct AgentLimitRow: View {
                 ForEach(report.windows) { window in
                     AgentLimitBar(window: window)
                 }
+            } else if let report {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text((report.unavailableKind ?? .failed).title)
+                        .font(.system(size: 10, weight: .medium))
+                    if let reason = report.unavailableReason, !reason.isEmpty {
+                        Text(reason)
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             } else {
-                Text(report?.unavailableReason.map { "Not available: \($0)" } ?? "Checking…")
+                Text("Checking…")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .foregroundStyle(.white)
