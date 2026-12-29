@@ -51,6 +51,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case date
     /// A grid of small widgets, edited in place.
     case widgets
+    /// Coding agent sessions, permission requests and usage.
+    case agents
     /// A shell run by the helper.
     case terminal
     /// Favourite Shortcuts to run.
@@ -108,6 +110,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .date
         case "widgets":
             self = .widgets
+        case "agents":
+            self = .agents
         case "terminal":
             self = .terminal
         case "shortcuts":
@@ -161,6 +165,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Date"
         case .widgets:
             "Widgets"
+        case .agents:
+            "Agents"
         case .terminal:
             "Terminal"
         case .shortcuts:
@@ -212,6 +218,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "calendar.day.timeline.left"
         case .widgets:
             "square.grid.2x2.fill"
+        case .agents:
+            "terminal.fill"
         case .terminal:
             "apple.terminal.fill"
         case .shortcuts:
@@ -266,6 +274,8 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.showDateTab]
         case .widgets:
             return Defaults[.showWidgetsTab]
+        case .agents:
+            return Defaults[.agentsEnabled]
         case .terminal:
             return Defaults[.showTerminalTab]
         case .shortcuts:

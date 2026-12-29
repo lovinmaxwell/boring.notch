@@ -136,3 +136,32 @@ final class ShortcutsCommandTests: XCTestCase {
         XCTAssertEqual(refreshed, [ShortcutEntry(id: first, name: "New name"), b], "a favourite missing from the list keeps its entry")
     }
 }
+
+@MainActor
+final class TerminalFocusHoldTests: XCTestCase {
+    func testHoldBeginsAndEndsOncePerFocus() {
+        var begins = 0
+        var ends = 0
+        let hold = TerminalFocusHold(begin: { begins += 1 }, end: { ends += 1 })
+        hold.update(focused: false)
+        XCTAssertEqual(begins, 0)
+        XCTAssertEqual(ends, 0, "releasing without focus must not end someone else's hold")
+        hold.update(focused: true)
+        hold.update(focused: true)
+        XCTAssertTrue(hold.isHolding)
+        XCTAssertEqual(begins, 1)
+        hold.update(focused: false)
+        hold.update(focused: false)
+        XCTAssertFalse(hold.isHolding)
+        XCTAssertEqual(ends, 1)
+        hold.update(focused: true)
+        XCTAssertEqual(begins, 2)
+    }
+
+    func testEscapeReleasesFocusOnlyAtThePromptWithoutModifiers() {
+        XCTAssertTrue(TerminalEscapeRule.releasesFocus(alternateScreen: false, modifiers: []))
+        XCTAssertFalse(TerminalEscapeRule.releasesFocus(alternateScreen: true, modifiers: []), "vim and less need Escape")
+        XCTAssertFalse(TerminalEscapeRule.releasesFocus(alternateScreen: false, modifiers: [.option]))
+        XCTAssertFalse(TerminalEscapeRule.releasesFocus(alternateScreen: false, modifiers: [.control]))
+    }
+}
