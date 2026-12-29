@@ -266,6 +266,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // loads extensions the user installed and enabled (no network).
         BuiltinLiveActivitySource.shared.start()
         ExtensionManager.shared.start()
+        // Watches the Downloads folder only while the user has the downloads activity on.
+        DownloadsMonitor.shared.activate()
         migrateDisplayModeIfNeeded()
         NSApp.applyDockIconPreference()
 

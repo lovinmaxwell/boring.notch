@@ -100,6 +100,21 @@ struct ShelfSettingsView: View {
             }
 
             Section {
+                Defaults.Toggle(key: .shelfConvertTarget) {
+                    Text("Show Convert target")
+                }
+                .settingsSearchAnchor(SearchKey.convertTarget)
+            } header: {
+                Text("Convert")
+            } footer: {
+                Text("Drop files on Convert and pick a format: videos to MP4, MOV, GIF or sound only (M4A, WAV, AIFF), audio between M4A, WAV and AIFF, images to other image formats or PDF, and documents to TXT or PDF. Converted files appear on the shelf. Everything runs on your Mac.")
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+            }
+            .disabled(!boringShelf)
+
+            Section {
                 Defaults.Toggle(key: .floatingDropTarget) {
                     Text("Enable drop target")
                 }
@@ -269,6 +284,7 @@ extension ShelfSettingsView {
         case appleIntelligencePDFSummary
         case linkedFolder
         case quickShareService
+        case convertTarget
 
         static let tab = SettingsTab.shelf
 
@@ -288,6 +304,7 @@ extension ShelfSettingsView {
             )
             case .linkedFolder: .init("Linked folder", section: "Linked Folder")
             case .quickShareService: .init("Quick Share Service", section: "Quick Share")
+            case .convertTarget: .init("Show Convert target", section: "Convert", keywords: ["convert", "MP4", "GIF", "PDF", "WAV"])
             }
         }
     }

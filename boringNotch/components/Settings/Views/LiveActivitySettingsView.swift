@@ -24,6 +24,19 @@ struct LiveActivitySettingsView: View {
     var body: some View {
         Form {
             Section {
+                Defaults.Toggle(key: .downloadsActivity) {
+                    Text("Show browser downloads in the notch")
+                }
+                .settingsSearchAnchor(SearchKey.downloads)
+            } header: {
+                Text("Downloads")
+            } footer: {
+                Text("Off by default. When on, the app watches your Downloads folder for files that Safari, Chrome-based browsers and Firefox are still downloading, and shows their progress. It reads only file names, sizes and the progress the browser reports, never the files' contents. When a download finishes you can open it, show it in Finder or add it to the Shelf.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Defaults.Toggle(key: .meetingLiveActivity) {
                     Text("Show meetings in the notch")
                 }
@@ -126,12 +139,14 @@ struct LiveActivitySettingsView: View {
 extension LiveActivitySettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case meetings
+        case downloads
 
         static let tab = SettingsTab.liveActivities
 
         var definition: SettingsSearchDefinition<Self> {
             switch self {
             case .meetings: .init("Show meetings in the notch", section: "Meetings")
+            case .downloads: .init("Show browser downloads in the notch", section: "Downloads", keywords: ["download", "progress", "Safari", "Chrome", "Firefox"])
             }
         }
     }
