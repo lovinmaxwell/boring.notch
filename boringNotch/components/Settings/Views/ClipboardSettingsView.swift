@@ -7,6 +7,7 @@
 //
 
 import Defaults
+import KeyboardShortcuts
 import SwiftUI
 
 struct ClipboardSettings: View {
@@ -17,6 +18,7 @@ struct ClipboardSettings: View {
     @ObservedObject private var store = ClipboardStore.shared
 
     @State private var blobBytes: Int = 0
+    @State private var newCategoryName = ""
 
     private var storageDescription: String {
         let formatter = ByteCountFormatter()
@@ -54,6 +56,7 @@ struct ClipboardSettings: View {
                     }
                     Spacer()
                     Button("Clear History", role: .destructive) {
+                        // Everything, pinned items included; the notch's Clear keeps pins.
                         ClipboardActionService.clearAll()
                         refreshStorageSize()
                     }
@@ -124,10 +127,42 @@ struct ClipboardSettings: View {
                     Text("Paste")
                 }
             } footer: {
-                Text("Clicking an item copies it. With this on, the notch also closes and presses ⌘V in the app you were using, which needs \(AccessibilityPermission.displayName).")
+                Text("Clicking an item copies it. With this on, the notch or the bottom strip also closes and presses ⌘V in the app you were using, which needs \(AccessibilityPermission.displayName). Nothing is pasted while this is off.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
+
+            Section {
+                KeyboardShortcuts.Recorder("Open the bottom strip:", name: .openClipboardShelf)
+                    .settingsSearchAnchor(SearchKey.bottomStrip)
+                    .disabled(!historyEnabled)
+            } header: {
+                Text("Bottom Strip")
+            } footer: {
+                Text("Shows the history in a strip along the bottom of the screen. Use ← and → to choose an item, Return to paste it (or copy it, with pasting off), ⌘1 to ⌘9 for the first nine items, and Esc or a click elsewhere to close. The notch's own shortcut is under Shortcuts.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+
+            Section {
+                ForEach(store.categories) { category in
+                    ClipboardCategoryRow(category: category, store: store)
+                }
+                HStack {
+                    TextField("New category", text: $newCategoryName)
+                        .onSubmit(addCategory)
+                    Button("Add", action: addCategory)
+                        .disabled(ClipboardCategory.cleanedName(newCategoryName) == nil)
+                }
+                .settingsSearchAnchor(SearchKey.categories)
+            } header: {
+                Text("Categories")
+            } footer: {
+                Text("Put items in categories from their right-click menu, then filter by category in the notch or the bottom strip. Deleting a category keeps its items. Pinned items are listed first and are not removed by the item limit or by Clear in the notch.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            .disabled(!historyEnabled)
 
             Section {
                 Defaults.Toggle(key: .clipboardIgnoreConcealed) {
@@ -163,6 +198,11 @@ struct ClipboardSettings: View {
         }
     }
 
+    private func addCategory() {
+        guard store.createCategory(named: newCategoryName) != nil else { return }
+        newCategoryName = ""
+    }
+
     private func refreshStorageSize() {
         Task {
             // Detached so the directory scan does not run on main; the closure captures nothing
@@ -181,6 +221,8 @@ extension ClipboardSettings {
         case capture
         case ignoreSensitive
         case pasteOnClick
+        case bottomStrip
+        case categories
 
         static let tab = SettingsTab.clipboard
 
@@ -191,7 +233,39 @@ extension ClipboardSettings {
             case .capture: .init("Capture text, links, images and files", section: "Capture")
             case .ignoreSensitive: .init("Ignore sensitive content", section: "Privacy")
             case .pasteOnClick: .init("Paste into the active app on click", section: "Paste")
+            case .bottomStrip: .init("Open the bottom strip", section: "Bottom Strip")
+            case .categories: .init("Categories", section: "Categories")
             }
         }
+    }
+}
+
+/// One category in Settings: rename in place, or delete (its items stay in the history).
+private struct ClipboardCategoryRow: View {
+    let category: ClipboardCategory
+    @ObservedObject var store: ClipboardStore
+    @State private var name = ""
+
+    var body: some View {
+        HStack {
+            Image(systemName: "folder")
+                .foregroundStyle(.secondary)
+            TextField("Name", text: $name)
+                .labelsHidden()
+                .onSubmit { store.renameCategory(category.id, to: name) }
+            Text("\(store.items.filter { $0.categoryIDs.contains(category.id) }.count) items")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button(role: .destructive) {
+                store.deleteCategory(category.id)
+            } label: {
+                Image(systemName: "trash")
+            }
+            .buttonStyle(.borderless)
+            .help("Delete category")
+        }
+        .onAppear { name = category.name }
+        .onChange(of: category.name) { _, newName in name = newName }
+        .onDisappear { store.renameCategory(category.id, to: name) }
     }
 }

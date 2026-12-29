@@ -129,6 +129,10 @@ struct NotchSettingsView: View {
                     )
                 }
             }
+            Defaults.Toggle(key: .fullHeightIdleNotch) {
+                Text("Use this height while idle on non-notch displays")
+            }
+            .settingsSearchAnchor(SearchKey.fullHeightIdleNotch)
             Slider(value: $nonNotchWidth, in: nonNotchWidthRange, step: 5) {
                 Text(
                     "Notch width on non-notch displays - \(nonNotchWidth, format: .number.precision(.fractionLength(0)))",
@@ -400,6 +404,7 @@ extension NotchSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case notchHeight
         case nonNotchHeight
+        case fullHeightIdleNotch
         case openOnHover
         case haptics
         case rememberLastTab
@@ -430,6 +435,7 @@ extension NotchSettingsView {
             switch self {
             case .notchHeight: .init("Notch height on notch displays", section: "Sizing")
             case .nonNotchHeight: .init("Notch height on non-notch displays", section: "Sizing")
+            case .fullHeightIdleNotch: .init("Use this height while idle on non-notch displays", section: "Sizing")
             case .openOnHover: .init("Open notch on hover", section: "Behavior")
             case .haptics: .init("Enable haptic feedback", section: "Behavior")
             case .rememberLastTab: .init("Remember last tab", section: "Behavior")

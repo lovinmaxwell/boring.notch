@@ -47,6 +47,7 @@ final class ClipboardPersistenceService: @unchecked Sendable {
     private static let debounceInterval: TimeInterval = 0.75
 
     private let fileURL: URL
+    private let categoriesURL: URL
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     private let queue = DispatchQueue(
@@ -58,6 +59,7 @@ final class ClipboardPersistenceService: @unchecked Sendable {
 
     private init() {
         fileURL = ClipboardStorage.directory.appendingPathComponent("history.json")
+        categoriesURL = ClipboardStorage.directory.appendingPathComponent("categories.json")
         // Not .prettyPrinted: nothing reads this by hand, and it roughly doubles size and encode cost.
         encoder.outputFormatting = []
         encoder.dateEncodingStrategy = .iso8601
@@ -68,12 +70,17 @@ final class ClipboardPersistenceService: @unchecked Sendable {
 
     func load() -> [ClipboardItem] {
         guard let data = try? Data(contentsOf: fileURL) else { return [] }
+        return Self.decodeHistory(data, using: decoder)
+    }
 
+    /// Decodes `history.json`. Files from before pins and categories existed load unchanged
+    /// (see `ClipboardItem.init(from:)`). If the whole-array decode fails, whatever individual
+    /// entries still parse are salvaged.
+    static func decodeHistory(_ data: Data, using decoder: JSONDecoder = historyDecoder()) -> [ClipboardItem] {
         if let items = try? decoder.decode([ClipboardItem].self, from: data) {
             return items
         }
 
-        // Whole-array decode failed — salvage whatever individual entries still parse.
         do {
             guard let jsonArray = try JSONSerialization.jsonObject(with: data) as? [Any] else {
                 print("⚠️ Clipboard history file is not a valid JSON array")
@@ -104,6 +111,29 @@ final class ClipboardPersistenceService: @unchecked Sendable {
         }
     }
 
+    static func historyDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }
+
+    /// Categories live in `categories.json` beside the history, so the history file keeps the
+    /// plain array format older builds read.
+    func loadCategories() -> [ClipboardCategory] {
+        guard let data = try? Data(contentsOf: categoriesURL) else { return [] }
+        return (try? decoder.decode([ClipboardCategory].self, from: data)) ?? []
+    }
+
+    func saveCategories(_ categories: [ClipboardCategory]) {
+        queue.async { [self] in
+            do {
+                try encoder.encode(categories).write(to: categoriesURL, options: .atomic)
+            } catch {
+                print("❌ Failed to save clipboard categories: \(error.localizedDescription)")
+            }
+        }
+    }
+
     // MARK: Saving
 
     /// Coalescing, debounced save. Safe to call on every mutation.
@@ -130,8 +160,9 @@ final class ClipboardPersistenceService: @unchecked Sendable {
         pendingItems = nil
         lock.unlock()
 
-        guard let items else { return }
-        write(items)
+        if let items { write(items) }
+        // Drain category writes still queued.
+        queue.sync {}
     }
 
     private func writePending() {

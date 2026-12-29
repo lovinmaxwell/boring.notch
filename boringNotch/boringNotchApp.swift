@@ -522,6 +522,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
+        // Shows clipboard history in the strip along the bottom of the screen.
+        ClipboardShelfController.shared.installShortcut()
 
         // Sync notch height with real value on app launch if mode is matchRealNotchSize
         syncNotchHeightIfNeeded()
