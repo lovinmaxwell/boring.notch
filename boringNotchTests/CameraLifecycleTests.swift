@@ -68,6 +68,24 @@ final class CameraLifecycleTests: XCTestCase {
         AVCaptureSession()
     }
 
+    func testAuthorizedRefreshDoesNotScheduleAnotherRefresh() {
+        let engine = CameraEngineStub()
+        let camera = CameraModel(engine: engine, authorizationStatus: .authorized)
+        let initialRefreshCount = engine.refreshCount
+
+        // A real refresh reports authorization followed by devices. Handling
+        // that response must not start a new discovery/authorization cycle.
+        for _ in 0..<10 {
+            engine.send(.authorization(.authorized))
+            engine.send(.devices(cameras))
+        }
+
+        XCTAssertEqual(engine.refreshCount, initialRefreshCount)
+        XCTAssertEqual(camera.availableCameras, cameras)
+        XCTAssertEqual(camera.state, .stopped)
+        XCTAssertTrue(engine.startSelections.isEmpty)
+    }
+
     // MARK: - Automatic selection semantics
 
     func testAutomaticSelectionStaysAutomatic() {

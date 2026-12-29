@@ -27,6 +27,14 @@ struct AccessoryBattery: Equatable {
     }
 }
 
+/// A connected accessory as listed on the battery page.
+struct ConnectedAccessory: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let icon: String
+    let battery: AccessoryBattery
+}
+
 struct AccessoryEvent: Equatable {
     let address: String
     var name: String
@@ -128,6 +136,30 @@ final class BluetoothAccessoryManager: NSObject, ObservableObject {
     }
 
     // MARK: - Device details
+
+    /// Connected paired devices that report a battery level, earbuds (left/right/case) first.
+    static func connectedAccessories() -> [ConnectedAccessory] {
+        let devices = (IOBluetoothDevice.pairedDevices() ?? []).compactMap { $0 as? IOBluetoothDevice }
+        return devices
+            .filter { $0.isConnected() }
+            .compactMap { device -> ConnectedAccessory? in
+                guard let address = device.addressString else { return nil }
+                let battery = battery(for: device)
+                guard !battery.isEmpty || battery.caseLevel != nil else { return nil }
+                return ConnectedAccessory(
+                    id: address,
+                    name: device.name ?? String(localized: "Bluetooth device"),
+                    icon: icon(for: device),
+                    battery: battery
+                )
+            }
+            .sorted { lhs, rhs in
+                let lhsEarbuds = lhs.battery.left != nil || lhs.battery.right != nil
+                let rhsEarbuds = rhs.battery.left != nil || rhs.battery.right != nil
+                if lhsEarbuds != rhsEarbuds { return lhsEarbuds }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+    }
 
     private static func icon(for device: IOBluetoothDevice) -> String {
         let name = (device.name ?? "").lowercased()

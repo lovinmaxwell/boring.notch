@@ -251,6 +251,14 @@ struct BoringBatteryView: View {
 
     var body: some View {
         Button(action: {
+            // With the battery page on, the indicator opens that tab instead of the popover.
+            if Defaults[.showBatteryPage] && !isForNotification {
+                withAnimation(.smooth) {
+                    let coordinator = BoringViewCoordinator.shared
+                    coordinator.currentView = coordinator.currentView == .battery ? coordinator.resolveDefaultView() : .battery
+                }
+                return
+            }
             withAnimation {
                 showPopupMenu.toggle()
             }

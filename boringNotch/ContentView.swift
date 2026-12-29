@@ -60,6 +60,20 @@ struct ContentView: View {
     @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.hapticStrength) var hapticStrength
     @Default(.menuBarCollisionBehavior) var menuBarCollisionBehavior
+    @Default(.useCustomBorderColor) var useCustomBorderColor
+    @Default(.customBorderColorData) var customBorderColorData
+    @Default(.notchBorderWidth) var notchBorderWidth
+    @Default(.cornerRadiusScaling) var cornerRadiusScaling
+    @Default(.showNotchVisualizer) var showNotchVisualizer
+    @Default(.notchVisualizerBreathing) var notchBreathing
+    @Default(.realtimeAudioWaveform) var realtimeAudioWaveform
+    @ObservedObject var audioCapture = AudioCaptureManager.shared
+    @Default(.enableGestures) private var enableGestures
+    @Default(.enableTabSwipeGesture) private var enableTabSwipeGesture
+
+    /// Delayed mirror of notchState == .closed so the border's shoulder curves only
+    /// appear after the close spring animation has mostly finished.
+    @State private var notchVisuallyClosedForCurves: Bool = true
 
     private var isMenuBarCollisionActive: Bool {
         vm.notchState == .closed
@@ -134,6 +148,16 @@ struct ContentView: View {
             return displayClosedNotchHeight > 0 ? baseClosedTop : 0
         }
         return max(0, baseClosedTop * scaleFactor)
+    }
+
+    /// Bars show only for the small notch, while real-time audio capture is running.
+    private var showBarsVisualizer: Bool {
+        showNotchVisualizer && realtimeAudioWaveform && audioCapture.isCapturing
+            && vm.notchState == .closed && !isHovering && musicManager.isPlaying && !vm.hideOnClosed
+    }
+
+    private var barsHorizontalInset: CGFloat {
+        topCornerRadius + cornerRadiusInsets.closed.bottom * (cornerRadiusScaleFactor ?? 1)
     }
 
     private var topCornerRadius: CGFloat {
@@ -558,6 +582,36 @@ struct ContentView: View {
                             MuteIndicatorEdges(isNotchClosed: vm.notchState == .closed, shape: currentNotchShape)
                         }
                     }
+                    .overlay {
+                        if useCustomBorderColor {
+                            let borderStyle = StrokeStyle(
+                                lineWidth: CGFloat(notchBorderWidth),
+                                lineCap: .round,
+                                lineJoin: .round
+                            )
+                            // Non-notch displays (external monitors) have no physical camera cutout,
+                            // so the upper shoulder curves should never appear regardless of state.
+                            let screenHasNotch = vm.screenUUID
+                                .flatMap { NSScreen.screen(withUUID: $0) }
+                                .map { $0.safeAreaInsets.top > 0 } ?? false
+                            let showUpperCurves = cornerRadiusScaling || (screenHasNotch && notchVisuallyClosedForCurves)
+                            ZStack {
+                                NotchBorderShape(
+                                    topCornerRadius: topCornerRadius,
+                                    bottomCornerRadius: currentBottomCornerRadius,
+                                    topInset: showUpperCurves ? topCornerRadius : 0
+                                )
+                                .stroke(Color.effectiveBorder, style: borderStyle)
+
+                                if showUpperCurves {
+                                    NotchUpperCurvesShape(topCornerRadius: topCornerRadius)
+                                        .stroke(Color.effectiveBorder, style: borderStyle)
+                                }
+                            }
+                            // Offset the border 0.6pt outside the notch on every side.
+                            .padding(-0.6)
+                        }
+                    }
                     .shadow(
                         color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
                             ? .black.opacity(0.7) : .clear, radius: 6
@@ -604,6 +658,19 @@ struct ContentView: View {
                             // open/close springs below keep precedence.
                             .animation(.smooth(duration: 0.3), value: closedNotchContent)
                     }
+                    .overlay(alignment: .bottom) {
+                        if showBarsVisualizer {
+                            NotchBarsVisualizer()
+                                // Stay within the flat bottom edge, not the rounded corners.
+                                .padding(.horizontal, barsHorizontalInset)
+                                // Top of the frame sits 1pt above the notch's bottom edge.
+                                .offset(y: NotchBarsVisualizer.totalHeight - 1)
+                                .allowsHitTesting(false)
+                                .transition(.opacity)
+                        }
+                    }
+                    .animation(.easeInOut(duration: 0.25), value: showBarsVisualizer)
+                    .modifier(NotchBreathing(active: showBarsVisualizer && notchBreathing, shape: currentNotchShape))
                     .contentShape(revealing(Rectangle()))
                     .allowsHitTesting(!shouldMakeNowPlayingTransparentForMenuBar)
                     .onHover { hovering in
@@ -648,6 +715,13 @@ struct ContentView: View {
                     .onChange(of: vm.notchState) { _, state in
                         if state == .open {
                             FloatingDropTargetController.shared.notchDidOpen()
+                            notchVisuallyClosedForCurves = false
+                        } else {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                                if vm.notchState == .closed {
+                                    notchVisuallyClosedForCurves = true
+                                }
+                            }
                         }
                     }
                     // A new notification always takes the front of the stack,
@@ -757,12 +831,7 @@ struct ContentView: View {
             anyDropDebounceTask?.cancel()
 
             if isTargeted {
-                if Defaults[.boringShelf] && vm.notchState == .closed {
-                    if doOpen() {
-                        coordinator.currentView = .shelf
-                        vm.shelfOpenedByDrag = true
-                    }
-                }
+                showShelfForDrag()
                 return
             }
 
@@ -995,6 +1064,8 @@ struct ContentView: View {
                             isHoveringMusicArea = false
                         }
                     } else {
+                        ZStack {
+                        Group {
                         switch coordinator.currentView {
                         case .music:
                             NotchHomeView(
@@ -1036,6 +1107,30 @@ struct ContentView: View {
                             }
                         case .capture:
                             CaptureView()
+                        case .battery:
+                            BatteryInfoPageView()
+                        case .bibleVerse:
+                            BibleVersePanelView()
+                        case .dock:
+                            DockView()
+                        case .notifications:
+                            NotificationHistoryView()
+                        case .camera:
+                            CameraTabView()
+                        }
+                        }
+                        // One identity per tab, so a tab change is a removal plus an insertion
+                        // that picks up the transition (a cross-fade unless tab swipes are on).
+                        .id(coordinator.currentView)
+                        .transition(tabSlideEnabled ? tabSlide : .opacity)
+                    }
+                        .background {
+                            if tabSlideEnabled {
+                                TabSwipeMonitor(
+                                    yieldsToMediaGestures: Defaults[.enableHorizontalMediaGestures]
+                                        && isHorizontalMediaGestureContext
+                                )
+                            }
                         }
                     }
                 }
@@ -1052,7 +1147,14 @@ struct ContentView: View {
                 .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
             }
         }
-        .onDrop(of: ShelfDropService.supportedContentTypes, delegate: GeneralDropTargetDelegate(isTargeted: $dropInteraction.generalDropTargeting))
+        .onDrop(
+            of: ShelfDropService.supportedContentTypes,
+            delegate: GeneralDropTargetDelegate(
+                isTargeted: $dropInteraction.generalDropTargeting,
+                acceptsDrop: dropLandsOnShelf,
+                onDrop: loadIntoShelf
+            )
+        )
     }
 
     private func nowPlayingFallbackNotice(_ notice: NowPlayingFallbackNotice) -> some View {
@@ -1399,8 +1501,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         .onDrop(of: ShelfDropService.supportedContentTypes, isTargeted: $dropInteraction.dragDetectorTargeting) { providers in
-            dropInteraction.dropEvent = true
-            ShelfStateViewModel.shared.load(providers)
+            loadIntoShelf(providers)
             return true
         }
         } else {
@@ -1420,6 +1521,43 @@ extension ContentView {
             didOpen = vm.open()
         }
         return didOpen
+    }
+
+    /// A drag over the notch brings up the Shelf, opening the notch if it is closed. An open
+    /// notch on another tab, or compact mode's player, has no drop target of its own, so a
+    /// drag from another app switches it to the Shelf too. A drag that started inside the
+    /// notch (text out of a note, say) leaves the tab alone.
+    private func showShelfForDrag() {
+        guard Defaults[.boringShelf] else { return }
+        if vm.notchState == .closed {
+            guard doOpen() else { return }
+        } else {
+            guard DragSession.shared.isContentDragging else { return }
+        }
+        coordinator.currentView = .shelf
+        vm.shelfOpenedByDrag = true
+    }
+
+    /// Whether a drop on the notch outside the Shelf's own tiles (the header, the gaps
+    /// between tiles) lands on the Shelf. The notch is usually just opening under the pointer
+    /// when the drop happens there. A closed notch opens on the Shelf; an open one has to be
+    /// showing it (the open-content branches in NotchLayout).
+    private var dropLandsOnShelf: Bool {
+        guard Defaults[.boringShelf], !coordinator.screenLocked else { return false }
+        guard vm.notchState == .open else { return !shouldDisplayNowPlayingFallbackNotice }
+        return coordinator.currentView == .shelf
+            && !dailyPlanningManager.isPresenting
+            && !dailyPlanningManager.isFinishingSession
+            && notificationManager.activeNotification == nil
+            && meetingManager.alert == nil
+            && eyeBreakReminder.banner == nil
+            && !pdfSummaryState.isPresented
+            && (!Defaults[.compactMode] || vm.shelfOpenedByDrag)
+    }
+
+    private func loadIntoShelf(_ providers: [NSItemProvider]) {
+        vm.dropInteraction.dropEvent = true
+        ShelfStateViewModel.shared.load(providers)
     }
 
     /// With notificationAutoExpand on, a new notification opens a closed notch
@@ -1612,6 +1750,7 @@ extension ContentView {
               coordinator.currentView != .dailyPlanning,
               !vm.isHoveringCalendar,
               !vm.isHoveringTodos,
+              !vm.isHoveringLyrics,
               !vm.isScrollGestureActive else { return }
 
         withAnimation(animationSpring) {
@@ -1657,7 +1796,8 @@ extension ContentView {
         feedback: CGFloat,
         action: () -> Void
     ) {
-        guard isHorizontalMediaGestureContext else {
+        // Scrolling the lyrics strip must not skip the track.
+        guard isHorizontalMediaGestureContext, !vm.isHoveringLyrics else {
             resetHorizontalMediaGesture()
             return
         }
@@ -1698,6 +1838,20 @@ extension ContentView {
                 }
             }
         }
+    }
+
+    /// Same condition as `BoringViewCoordinator.tabSlideEnabled`, observed so the view updates.
+    private var tabSlideEnabled: Bool {
+        enableGestures && enableTabSwipeGesture
+    }
+
+    /// Tabs slide in from the side you're moving towards (like pages), with a fade.
+    private var tabSlide: AnyTransition {
+        let d = coordinator.tabDirection
+        return .asymmetric(
+            insertion: .offset(x: 60 * d).combined(with: .opacity),
+            removal: .offset(x: -60 * d).combined(with: .opacity)
+        )
     }
 
     private var isHorizontalMediaGestureContext: Bool {
@@ -1743,8 +1897,17 @@ struct FullScreenDropDelegate: DropDelegate {
     }
 }
 
+/// Covers the whole notch. It keeps the notch open while a drag is anywhere over it, and
+/// takes the drop for the Shelf when `acceptsDrop` says the drop lands there.
 struct GeneralDropTargetDelegate: DropDelegate {
     @Binding var isTargeted: Bool
+    let acceptsDrop: Bool
+    let onDrop: ([NSItemProvider]) -> Void
+
+    /// A Shelf item dragged back onto the notch is already on the Shelf.
+    private var landsOnShelf: Bool {
+        acceptsDrop && !ShelfSelectionModel.shared.isDragging
+    }
 
     func dropEntered(info: DropInfo) {
         isTargeted = true
@@ -1755,11 +1918,15 @@ struct GeneralDropTargetDelegate: DropDelegate {
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        return DropProposal(operation: .cancel)
+        DropProposal(operation: landsOnShelf ? .copy : .cancel)
     }
 
     func performDrop(info: DropInfo) -> Bool {
-        return false
+        // SwiftUI sends no dropExited after a drop; left set, the flag would hold the notch open.
+        isTargeted = false
+        guard landsOnShelf else { return false }
+        onDrop(info.itemProviders(for: ShelfDropService.supportedContentTypes))
+        return true
     }
 }
 

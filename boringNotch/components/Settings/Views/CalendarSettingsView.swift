@@ -95,6 +95,17 @@ struct CalendarSettings: View {
                 }
             }
 
+            Section {
+                Defaults.Toggle(key: .showBibleVerse) {
+                    Text("Show Bible verse of the day")
+                }
+                .settingsSearchAnchor(SearchKey.bibleVerse)
+            } header: {
+                Text("Verse of the day")
+            } footer: {
+                Text("Adds a Verse tab to the notch. While it is open, a verse is fetched once a day from bible-api.com.")
+            }
+
             Section(header: Text("Calendars")) {
                 if calendarManager.calendarAuthorizationStatus != .fullAccess {
                     PermissionDeniedNotice(
@@ -197,6 +208,7 @@ extension CalendarSettings {
         case autoScrollToNextEvent
         case fullEventTitles
         case joinMeetingOnTap
+        case bibleVerse
 
         static let tab = SettingsTab.calendar
 
@@ -210,6 +222,7 @@ extension CalendarSettings {
             case .autoScrollToNextEvent: .init("Auto-scroll to next event", section: "Events")
             case .fullEventTitles: .init("Always show full event titles", section: "Events")
             case .joinMeetingOnTap: .init("Join meeting when tapping an event", section: "Events")
+            case .bibleVerse: .init("Show Bible verse of the day", section: "Verse of the day")
             }
         }
     }
@@ -317,13 +330,13 @@ struct CalendarLayoutSettings: View {
                 }
                 .settingsSearchAnchor(SearchKey.layout)
             } footer: {
-                Text("Timeline shows a scrollable, time-scaled day with a month switcher. Stacked days shows several day timelines in a taller notch.")
+                Text("Vertical day dial lists the days top to bottom beside the events (the weekly view applies only to the horizontal dial). Timeline shows a scrollable, time-scaled day with a month switcher. Stacked days shows several day timelines in a taller notch.")
             }
             .onChange(of: layout) {
                 NotificationCenter.default.post(name: Notification.Name.notchHeightChanged, object: nil)
             }
             switch layout {
-            case .dial:
+            case .dial, .verticalDial:
                 EmptyView()
             case .timeline:
                 scaleSection("Home timeline", scale: $homeScale)

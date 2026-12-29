@@ -361,7 +361,8 @@ final class NotchWindowManager {
             window?.visibleNotchFrame = frame
         }
 
-        // Keep the open notch above other menu bar extras' expanded panels
+        // Keep the open notch above other menu bar extras' expanded panels, and below a
+        // full-screen app's menu bar tracking window
         window.observeNotchState(of: viewModel)
 
         // Taller tabs (Apple Notes, stacked-days calendar) grow the window to fit the notch.
@@ -484,22 +485,7 @@ final class NotchWindowManager {
                 }
             }
         } else {
-            let displayMode = Defaults[.displayMode]
-            let selectedScreen: NSScreen?
-
-            switch displayMode {
-            case .preferredDisplay:
-                selectedScreen = NSScreen.screen(withUUID: coordinator.preferredScreenUUID ?? "")
-            case .fallbackIfPreferredUnavailable:
-                selectedScreen = NSScreen.screen(withUUID: coordinator.preferredScreenUUID ?? "")
-                    ?? NSScreen.main
-            case .activeDisplay:
-                selectedScreen = NSScreen.main
-            case .allDisplays:
-                return
-            }
-
-            guard let selectedScreen, let selectedUUID = selectedScreen.displayUUID else {
+            guard let selectedScreen = singleNotchScreen(), let selectedUUID = selectedScreen.displayUUID else {
                 if let window = primaryWindow {
                     window.alphaValue = 0
                 }
@@ -533,6 +519,21 @@ final class NotchWindowManager {
         coordinator.applyOSDSources()
     }
 
+    /// The display the single notch belongs on, in every mode but `.allDisplays`.
+    private func singleNotchScreen() -> NSScreen? {
+        let preferredUUID = BoringViewCoordinator.shared.preferredScreenUUID ?? ""
+        switch Defaults[.displayMode] {
+        case .preferredDisplay:
+            return NSScreen.screen(withUUID: preferredUUID)
+        case .fallbackIfPreferredUnavailable:
+            return NSScreen.screen(withUUID: preferredUUID) ?? NSScreen.main
+        case .activeDisplay:
+            return NSScreen.main
+        case .allDisplays:
+            return nil
+        }
+    }
+
     func screenConfigurationDidChange() {
         let currentScreens = NSScreen.screens
 
@@ -558,6 +559,53 @@ final class NotchWindowManager {
 
     func noteInitialScreens() {
         previousScreens = NSScreen.screens
+    }
+
+    // MARK: - Wake recovery
+
+    /// Rebuilds the notch windows when one is missing, hidden or off its display.
+    ///
+    /// Windows are otherwise (re)built only on edge events: a screen-parameter change that
+    /// differs from the last one seen, or an unlock. Across a long sleep those fire while the
+    /// display list is still settling (a placeholder display, a UUID that does not resolve yet),
+    /// so the notch was torn down against a transient configuration and no later event rebuilt
+    /// it; only relaunching the app brought it back.
+    /// - Parameter force: rebuild even when every window looks fine.
+    func ensureNotchWindowsVisible(force: Bool = false) {
+        // While locked the windows are torn down on purpose or parked over the lock screen;
+        // the unlock restores them.
+        guard !isScreenLocked, force || !notchWindowsAreShowing() else { return }
+        syncNotchHeightIfNeeded()
+        cleanupWindows()
+        adjustWindowPosition(changeAlpha: true)
+        setupDragDetectors()
+        previousScreens = NSScreen.screens
+    }
+
+    private func notchWindowsAreShowing() -> Bool {
+        if Defaults[.displayMode] == .allDisplays {
+            let screens = NSScreen.screens.compactMap { screen in screen.displayUUID.map { ($0, screen) } }
+            guard Set(contexts.keys) == Set(screens.map(\.0)) else { return false }
+            return screens.allSatisfy { uuid, screen in isShowing(contexts[uuid]?.window, on: screen) }
+        }
+        // No display for the notch right now (preferred display unplugged): nothing to repair.
+        guard let screen = singleNotchScreen(), screen.displayUUID != nil else { return true }
+        return isShowing(primaryWindow, on: screen)
+    }
+
+    /// Ordered in, not transparent, top-centred on `screen`, and drawn by the window server.
+    /// AppKit keeps reporting a window visible when the window server stops drawing it, e.g.
+    /// one left only in a hidden space; the window list then omits it or drops its on-screen
+    /// flag (it still lists windows hidden from screen recording).
+    private func isShowing(_ window: NSWindow?, on screen: NSScreen) -> Bool {
+        guard let window, window.isVisible, window.alphaValue > 0,
+              window.screen?.displayUUID == screen.displayUUID,
+              abs(window.frame.maxY - screen.frame.maxY) <= 1,
+              abs(window.frame.midX - screen.frame.midX) <= 1
+        else { return false }
+        let entry = (CGWindowListCopyWindowInfo(.optionIncludingWindow, CGWindowID(window.windowNumber))
+            as? [[String: Any]])?.first
+        return entry?[kCGWindowIsOnscreen as String] as? Bool ?? false
     }
 
     // MARK: - Drag detection

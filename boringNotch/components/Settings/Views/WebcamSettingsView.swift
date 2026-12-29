@@ -54,6 +54,19 @@ struct WebcamSettingsView: View {
             } header: {
                 Text("General")
             }
+            Section {
+                Defaults.Toggle(key: .showCameraTab) {
+                    Text("Show Camera tab")
+                }
+                .disabled(!camera.cameraAvailable)
+                .settingsSearchAnchor(SearchKey.cameraTab)
+            } header: {
+                Text("Camera tab")
+            } footer: {
+                Text("Adds a tab with a larger camera preview to the open notch. The camera only runs while that tab is showing.")
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+            }
         }
         .formStyle(.grouped)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -71,6 +84,7 @@ extension WebcamSettingsView {
         case flipVideo
         case camera
         case frameShape
+        case cameraTab
 
         static let tab = SettingsTab.mirror
 
@@ -80,6 +94,7 @@ extension WebcamSettingsView {
             case .flipVideo: .init("Flip video", section: "General")
             case .camera: .init("Camera", section: "General")
             case .frameShape: .init("Frame shape", section: "General")
+            case .cameraTab: .init("Show Camera tab", section: "Camera tab")
             }
         }
     }
