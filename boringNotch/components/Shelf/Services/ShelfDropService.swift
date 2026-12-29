@@ -121,21 +121,33 @@ struct ShelfDropService {
 /// Tells apart files staged somewhere their owner may delete them at any moment (temporary and
 /// cache folders) from the user's own files, which the shelf only points at.
 struct VolatileDropPolicy: Sendable {
-    /// Folders this app fills and cleans up itself; files there need no further copy.
+    /// Folders this app cleans up itself; files there need no further copy.
     var ownDirectories: [URL]
+    /// The app's temporary folder. Only the entries the app created in it are its own: the
+    /// system and frameworks stage files there too, and delete them when they like.
+    var temporaryDirectory: URL?
 
     static var standard: VolatileDropPolicy {
-        var own = [URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)]
+        var own: [URL] = []
         if let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
             own.append(caches.appendingPathComponent("TemporaryDrop", isDirectory: true))
         }
-        return VolatileDropPolicy(ownDirectories: own)
+        return VolatileDropPolicy(
+            ownDirectories: own,
+            temporaryDirectory: URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true))
     }
 
     func isVolatile(_ url: URL) -> Bool {
         guard url.isFileURL else { return false }
         let path = Self.components(url)
         if ownDirectories.contains(where: { path.starts(with: Self.components($0)) }) { return false }
+        if let temporaryDirectory {
+            let root = Self.components(temporaryDirectory)
+            if path.count > root.count, path.starts(with: root),
+               TemporaryFileStorageService.isManagedTemporaryEntryName(path[root.count]) {
+                return false
+            }
+        }
         if path.first == "tmp" || path.starts(with: ["var", "folders"]) { return true }
         if path.contains("TemporaryItems") { return true }
 

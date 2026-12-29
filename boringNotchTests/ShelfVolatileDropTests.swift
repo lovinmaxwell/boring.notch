@@ -22,7 +22,7 @@ final class ShelfVolatileDropTests: XCTestCase {
 
     /// Outlook and similar apps hand over a file URL into a staging folder they empty later.
     func testFileThatVanishesAfterTheDropStaysOnTheShelf() async throws {
-        let item = try await dropStagedFile(policy: VolatileDropPolicy(ownDirectories: []))
+        let item = try await dropStagedFile(policy: .standard)
         try fileManager.removeItem(at: source)
 
         let resolved = await MainActor.run { item.fileURL }
@@ -43,6 +43,17 @@ final class ShelfVolatileDropTests: XCTestCase {
             source.appendingPathComponent("Invoice.pdf").resolvingSymlinksInPath().path)
         let isTemporary = await MainActor.run { item.isTemporary }
         XCTAssertFalse(isTemporary)
+    }
+
+    /// Only what the app created there is left to its own cleanup.
+    func testOnlyTheAppsOwnEntriesInItsTemporaryFolderAreExempt() {
+        let temporary = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+        for name in [UUID().uuidString, "zip_\(UUID().uuidString)"] {
+            let file = temporary.appendingPathComponent(name).appendingPathComponent("a.pdf")
+            XCTAssertFalse(VolatileDropPolicy.standard.isVolatile(file), name)
+        }
+        let staged = temporary.appendingPathComponent("TemporaryItems/NSIRD_x/a.pdf")
+        XCTAssertTrue(VolatileDropPolicy.standard.isVolatile(staged))
     }
 
     func testStagingLocationsAreVolatile() {
