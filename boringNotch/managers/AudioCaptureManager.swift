@@ -89,9 +89,9 @@ final class AudioCaptureManager: ObservableObject {
     private var detailPinkDB: [Float] = []
     private var detailBuf: [Float]
 
-    private let fftQueue = DispatchQueue(label: "com.boringnotch.audiocapture.fft", qos: .userInitiated)
-    private let ioQueue = DispatchQueue(label: "com.boringnotch.audiocapture.io", qos: .userInteractive)
-    private let lifecycleQueue = DispatchQueue(label: "com.boringnotch.audiocapture.lifecycle", qos: .userInitiated)
+    private let fftQueue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.audiocapture.fft", qos: .userInitiated)
+    private let ioQueue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.audiocapture.io", qos: .userInteractive)
+    private let lifecycleQueue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.audiocapture.lifecycle", qos: .userInitiated)
     private var fftTimer: DispatchSourceTimer?
 
     private init() {
@@ -454,7 +454,7 @@ final class AudioCaptureManager: ObservableObject {
         }
         computeBandRanges(sampleRate: sampleRate)
 
-        let aggregateUID = "com.boringnotch.audiotap.\(UUID().uuidString)"
+        let aggregateUID = "dev.lovinmaxwell.notchyard.audiotap.\(UUID().uuidString)"
         let aggregateDescription: [String: Any] = [
             kAudioAggregateDeviceNameKey: "boringNotchTapAggregate",
             kAudioAggregateDeviceUIDKey: aggregateUID,
@@ -548,7 +548,7 @@ final class AudioCaptureManager: ObservableObject {
             return false
         }
 
-        let aggregateUID = "com.boringnotch.permissionprobe.\(UUID().uuidString)"
+        let aggregateUID = "dev.lovinmaxwell.notchyard.permissionprobe.\(UUID().uuidString)"
         let aggregateDescription: [String: Any] = [
             kAudioAggregateDeviceNameKey: "Boring Notch Audio Permission Probe",
             kAudioAggregateDeviceUIDKey: aggregateUID,

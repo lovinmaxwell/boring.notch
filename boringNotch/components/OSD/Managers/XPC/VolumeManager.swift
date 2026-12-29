@@ -503,7 +503,7 @@ final class VolumeManager: NSObject, ObservableObject {
         self.init(
             io: CoreAudioVolumeIO(),
             audioQueue: DispatchQueue(
-                label: "com.boringnotch.osd.volume", qos: .userInitiated),
+                label: "dev.lovinmaxwell.notchyard.osd.volume", qos: .userInitiated),
             writeFlushInterval: 1.0 / 15.0,
             mainDelivery: { action in DispatchQueue.main.async(execute: action) },
             startAutomatically: true)

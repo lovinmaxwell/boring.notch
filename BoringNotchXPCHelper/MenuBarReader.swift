@@ -21,7 +21,7 @@ enum MenuBarReader {
     }
 
     /// Reading takes about 50 ms, and must not hold up the service's other work.
-    static let queue = DispatchQueue(label: "theboringteam.boringnotch.MenuBarReader", qos: .userInitiated)
+    static let queue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.MenuBarReader", qos: .userInitiated)
 
     /// The identifiers of the control for folded items, for either of its states.
     private static let overflowIdentifiers: Set = ["menu-bar-overflow-indicator", "menu-bar-overflow-indicator-expanded"]

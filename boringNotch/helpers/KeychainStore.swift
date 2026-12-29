@@ -15,7 +15,7 @@ struct KeychainStore: Sendable {
     let service: String
 
     init(feature: String) {
-        service = "\(Bundle.main.bundleIdentifier ?? "theboringteam.boringnotch").\(feature)"
+        service = "\(Bundle.main.bundleIdentifier ?? "dev.lovinmaxwell.notchyard").\(feature)"
     }
 
     struct Failure: Error, LocalizedError {

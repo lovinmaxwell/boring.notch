@@ -52,8 +52,8 @@ actor BrowserBridgeServer {
     private var pending: [Client] = []
     private static let maxPendingConnections = 8
 
-    private let queue = DispatchQueue(label: "boringnotch.browserbridge", qos: .userInitiated)
-    private static let logger = Logger(subsystem: "theboringteam.boringnotch", category: "BrowserBridge")
+    private let queue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.browserbridge", qos: .userInitiated)
+    private static let logger = Logger(subsystem: "dev.lovinmaxwell.notchyard", category: "BrowserBridge")
 
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()

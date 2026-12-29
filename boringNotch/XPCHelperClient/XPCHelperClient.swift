@@ -41,7 +41,7 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         super.init()
     }
 
-    private let serviceName = "theboringteam.boringnotch.BoringNotchXPCHelper"
+    private let serviceName = "dev.lovinmaxwell.notchyard.XPCHelper"
 
     /// Coarse, UI-friendly view of helper connectivity. Flips to false from
     /// the connection's interruption/invalidation handlers so a crashed

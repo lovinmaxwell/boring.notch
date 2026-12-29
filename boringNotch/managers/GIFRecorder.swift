@@ -45,7 +45,7 @@ final class GIFRecorder: NSObject, ObservableObject {
     private var destination: CGImageDestination?
     private var outputURL: URL?
     private var continuation: CheckedContinuation<URL, Error>?
-    private let frameQueue = DispatchQueue(label: "theboringteam.boringnotch.gif-recorder")
+    private let frameQueue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.gif-recorder")
 
     override private init() { super.init() }
 

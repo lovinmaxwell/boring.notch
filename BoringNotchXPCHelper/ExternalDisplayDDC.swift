@@ -137,7 +137,7 @@ enum ExternalDisplays {
 final class ExternalDisplayBrightness: @unchecked Sendable {
     static let shared = ExternalDisplayBrightness()
 
-    private let queue = DispatchQueue(label: "theboringteam.boringnotch.ddc", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.ddc", qos: .userInitiated)
     private var channels: [CGDirectDisplayID: DDCChannel] = [:]
 
     func read(_ id: CGDirectDisplayID, reply: @escaping (Float?) -> Void) {

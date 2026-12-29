@@ -23,7 +23,7 @@ final class NetworkActivityManager {
     static let shared = NetworkActivityManager()
 
     private let monitor = NWPathMonitor(requiredInterfaceType: .wifi)
-    private let monitorQueue = DispatchQueue(label: "com.boringnotch.network-activity")
+    private let monitorQueue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.network-activity")
     private var observers: [Int: (NetworkEvent) -> Void] = [:]
     private var nextObserverId = 0
     private var latestState: NetworkState?

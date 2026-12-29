@@ -50,7 +50,7 @@ final class ClipboardPersistenceService: @unchecked Sendable {
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     private let queue = DispatchQueue(
-        label: "theboringteam.boringnotch.clipboard.persistence", qos: .utility)
+        label: "dev.lovinmaxwell.notchyard.clipboard.persistence", qos: .utility)
 
     private let lock = NSLock()
     private var pendingWrite: DispatchWorkItem?

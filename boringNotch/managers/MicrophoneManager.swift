@@ -26,7 +26,7 @@ final class MicrophoneManager: ObservableObject, @unchecked Sendable {
 
     /// All CoreAudio IPC runs on this serial queue, and every listener is
     /// delivered on it too.
-    private let audioQueue = DispatchQueue(label: "com.boringnotch.microphone", qos: .userInitiated)
+    private let audioQueue = DispatchQueue(label: "dev.lovinmaxwell.notchyard.microphone", qos: .userInitiated)
 
     /// What the default input device supports, probed once per device.
     private struct DeviceSnapshot {

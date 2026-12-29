@@ -44,7 +44,7 @@ final class ImageService: ImageServiceProtocol {
             let root = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask,
                                                   appropriateFor: nil, create: true)
             let directory = root
-                .appendingPathComponent(Bundle.main.bundleIdentifier ?? "theboringteam.boringnotch", isDirectory: true)
+                .appendingPathComponent(Bundle.main.bundleIdentifier ?? "dev.lovinmaxwell.notchyard", isDirectory: true)
                 .appendingPathComponent("artwork_cache", isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             return URLCache(memoryCapacity: memoryCapacity, diskCapacity: 100 * 1024 * 1024,
