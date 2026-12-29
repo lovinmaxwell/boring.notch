@@ -27,12 +27,14 @@ struct ShelfDropService {
         }
     }
 
-    static func items(from providers: [NSItemProvider]) async -> [ShelfItem] {
+    static func items(
+        from providers: [NSItemProvider], volatility: VolatileDropPolicy = .standard
+    ) async -> [ShelfItem] {
         // Process providers concurrently for better performance with large drops
         await withTaskGroup(of: ShelfItem?.self) { group in
             for provider in providers {
                 group.addTask {
-                    await processProvider(provider)
+                    await processProvider(provider, volatility)
                 }
             }
 
@@ -49,9 +51,11 @@ struct ShelfDropService {
         }
     }
 
-    private static func processProvider(_ provider: NSItemProvider) async -> ShelfItem? {
+    private static func processProvider(
+        _ provider: NSItemProvider, _ volatility: VolatileDropPolicy
+    ) async -> ShelfItem? {
         if let actualFileURL = await provider.extractFileURL() {
-            if let item = await fileItem(for: actualFileURL) { return item }
+            if let item = await fileItem(for: actualFileURL, volatility) { return item }
             // The advertised file cannot be opened (e.g. a mail attachment that is not on disk
             // yet). Ask for the bytes; the generic fallbacks would only save the URL itself.
             return provider.hasPromisedContentType ? await promisedItem(for: provider) : nil
@@ -59,7 +63,7 @@ struct ShelfDropService {
 
         if let url = await provider.extractURL() {
             if url.isFileURL {
-                return await fileItem(for: url)
+                return await fileItem(for: url, volatility)
             } else {
                 return await ShelfItem(kind: .link(url: url), isTemporary: false)
             }
@@ -84,7 +88,7 @@ struct ShelfDropService {
         }
 
         if let fileURL = await provider.extractItem() {
-            return await fileItem(for: fileURL)
+            return await fileItem(for: fileURL, volatility)
         }
 
         return nil
@@ -96,7 +100,14 @@ struct ShelfDropService {
         return await ShelfItem(kind: .file(bookmark: bookmark), isTemporary: true)
     }
 
-    private static func fileItem(for url: URL) async -> ShelfItem? {
+    private static func fileItem(for url: URL, _ volatility: VolatileDropPolicy) async -> ShelfItem? {
+        // A bookmark only points at the file. One staged by the dragging app (e.g. a mail
+        // attachment) can be deleted right after the drop, so the shelf keeps its own copy.
+        if volatility.isVolatile(url),
+           let copy = TemporaryFileStorageService.shared.copyToTemporaryFile(url),
+           let bookmark = createBookmark(for: copy) {
+            return await ShelfItem(kind: .file(bookmark: bookmark), isTemporary: true)
+        }
         guard let bookmark = createBookmark(for: url) else { return nil }
         let isTemporary = TemporaryFileStorageService.shared.isTemporaryDropURL(url)
         return await ShelfItem(kind: .file(bookmark: bookmark), isTemporary: isTemporary)
@@ -104,5 +115,50 @@ struct ShelfDropService {
 
     private static func createBookmark(for url: URL) -> Data? {
         return (try? Bookmark(url: url))?.data
+    }
+}
+
+/// Tells apart files staged somewhere their owner may delete them at any moment (temporary and
+/// cache folders) from the user's own files, which the shelf only points at.
+struct VolatileDropPolicy: Sendable {
+    /// Folders this app fills and cleans up itself; files there need no further copy.
+    var ownDirectories: [URL]
+
+    static var standard: VolatileDropPolicy {
+        var own = [URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)]
+        if let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            own.append(caches.appendingPathComponent("TemporaryDrop", isDirectory: true))
+        }
+        return VolatileDropPolicy(ownDirectories: own)
+    }
+
+    func isVolatile(_ url: URL) -> Bool {
+        guard url.isFileURL else { return false }
+        let path = Self.components(url)
+        if ownDirectories.contains(where: { path.starts(with: Self.components($0)) }) { return false }
+        if path.first == "tmp" || path.starts(with: ["var", "folders"]) { return true }
+        if path.contains("TemporaryItems") { return true }
+
+        // ~/Library/Caches, and the temporary and cache folders inside other apps' containers.
+        // iCloud Drive and other cloud folders also live in ~/Library and must not match.
+        guard path.count > 3, path[0] == "Users", path[2] == "Library" else { return false }
+        let inLibrary = path.dropFirst(3)
+        switch inLibrary.first {
+        case "Caches":
+            return true
+        case "Containers", "Group Containers":
+            // Skip the container's own name, and the file's.
+            let folders = inLibrary.dropFirst(2).dropLast()
+            return folders.contains("tmp") || folders.contains("Caches")
+        default:
+            return false
+        }
+    }
+
+    /// Path components without the root, with `/private/tmp` and `/tmp` spelled alike.
+    private static func components(_ url: URL) -> [String] {
+        var components = Array(url.resolvingSymlinksInPath().standardizedFileURL.pathComponents.dropFirst())
+        if components.first == "private" { components.removeFirst() }
+        return components
     }
 }
