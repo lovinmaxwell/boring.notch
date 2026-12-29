@@ -25,6 +25,7 @@ Everything from Boring Notch, plus the merged community work. Many additions are
 - **Look and feel:** tabs you can show or hide, adjustable notch size, Liquid Glass finishes, compact mode, tab swipes.
 - **Live activities:** an optional bubble beside the closed notch shows the next activity when several run at once.
 - **Workspaces:** a Widgets workspace (a grid of small widgets you add, remove and reorder from the notch's right-click menu), workspace names and a Shelf file count in the switcher, an option to hide the switcher, and a recordable shortcut for each workspace.
+- **Lock screen:** the notch can stay on the lock screen with a padlock that opens when you unlock, an optional unlock sound (a macOS sound or your own short file), and optional lock-screen widgets: a music card with play, pause and skip, and a row with the time, battery and your next event. Song titles, artwork and event names stay hidden while locked unless you allow them.
 - **Security:** the helper that runs outside the App Sandbox only accepts its own app, and the app only talks to a helper signed like itself.
 - **Extensions:** the upstream extension platform for live activities and tabs (library validation stays on, so only extensions signed by the same team load).
 
