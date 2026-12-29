@@ -63,6 +63,9 @@ struct AgentSession: Sendable, Equatable, Identifiable {
     var permissionMode: String?
     var transcriptPath: String?
     var contextWindowSize: Int?
+    /// From Claude Code's status line, when its forwarder is on.
+    var contextUsedPercent: Double?
+    var costUSD: Double?
     var host = AgentHost()
 
     var status: AgentSessionStatus = .idle

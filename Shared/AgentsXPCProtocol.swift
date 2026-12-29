@@ -30,4 +30,21 @@ enum AgentHookStatusCode: Int, Sendable {
     /// Types `text` followed by Return into the Terminal or iTerm tab whose device is `tty`
     /// (Apple Events; macOS asks for Automation consent the first time).
     func deliverAgentReply(_ text: String, toTTY tty: String, inApp bundleIdentifier: String, with reply: @escaping (Bool, String?) -> Void)
+    /// Token counts from the agents' local logs, as JSON-encoded `AgentUsageReport`
+    /// (numbers, model names and days only; no prompt or reply text leaves the helper).
+    /// `sources` are `AgentUsageSource` raw values.
+    func agentUsage(_ sources: [String], with reply: @escaping (Data) -> Void)
+    /// Model, token and timing summary of one session transcript, as JSON-encoded
+    /// `AgentTranscriptSummary`. `path` must be a `.jsonl` file inside the agent's own log folder.
+    func agentTranscriptSummary(_ agent: String, path: String, with reply: @escaping (Data) -> Void)
+    /// Usage limits of one provider (`AgentLimitProvider` raw value), as JSON-encoded `AgentLimitReport`.
+    func agentLimits(_ provider: String, with reply: @escaping (Data) -> Void)
+    /// Routes Claude Code's status line through Notchyard's forwarder (which then runs the
+    /// user's own status line command unchanged), or puts the original setting back.
+    func setClaudeStatusLineForwarding(_ enabled: Bool, port: Int, token: String, with reply: @escaping (Bool, String?) -> Void)
+    /// Whether the status line forwarder is installed.
+    func claudeStatusLineForwarding(with reply: @escaping (Bool) -> Void)
+    /// Recent sessions of an agent without hooks whose local state is readable (OpenCode),
+    /// as JSON-encoded `[AgentDiscoveredSession]`.
+    func discoverAgentSessions(_ provider: String, with reply: @escaping (Data) -> Void)
 }
