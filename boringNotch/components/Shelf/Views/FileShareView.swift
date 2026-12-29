@@ -24,7 +24,7 @@ struct FileShareView: View {
     @State private var isProcessing = false
 
     private var selectedProvider: QuickShareProvider {
-        quickShare.availableProviders.first(where: { $0.id == quickShareProvider }) ?? .systemShareMenu
+        quickShare.provider(for: quickShareProvider)
     }
 
     var body: some View {
@@ -32,6 +32,7 @@ struct FileShareView: View {
 
         dropArea
             .background(NSViewHost(view: $hostView))
+            .task(id: quickShareProvider) { await quickShare.discoverIfMissing(quickShareProvider) }
             .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data, .image], isTargeted: $interaction.dropZoneTargeting) { providers in
                 interactionNonce = .init()
                 interaction.dropEvent = true

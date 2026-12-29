@@ -31,6 +31,23 @@ import Foundation
     /// Downloads `link` into the job folder. Replies a JSON `VideoDownloadReply` when done.
     func startVideoDownload(_ jobID: String, link: String, quality: Int, trimStart: Double, trimEnd: Double, with reply: @escaping (Data) -> Void)
     func cancelVideoDownload(_ jobID: String, with reply: @escaping (Bool) -> Void)
+    /// Tries the confinement and cancelling on fixed system programs. Replies a JSON `VideoToolsCheckReply`.
+    func checkVideoTools(with reply: @escaping (Data) -> Void)
+}
+
+/// What the helper's self-check saw. Each flag is true only when that behaviour was observed.
+struct VideoToolsCheckReply: Codable, Equatable, Sendable {
+    /// A confined program can read a file in its job folder.
+    var readsJobFolder = false
+    /// A confined program cannot read a file elsewhere in the home folder.
+    var blocksRestOfHome = false
+    /// A program outside the tools folder cannot be started.
+    var blocksOtherPrograms = false
+    /// Cancelling stops the program and everything it started.
+    var cancelStopsEverything = false
+    var error: String?
+
+    var confinementHolds: Bool { error == nil && readsJobFolder && blocksRestOfHome && blocksOtherPrograms }
 }
 
 /// Helper → app: progress of a running download.

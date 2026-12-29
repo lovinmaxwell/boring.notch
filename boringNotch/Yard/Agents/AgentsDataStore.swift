@@ -26,6 +26,11 @@ final class AgentsDataStore: ObservableObject {
 
     private var advancedTimer: Timer?
     private var limitsTimer: Timer?
+    /// The read in progress; cancelled when the Advanced panel closes.
+    private var usageTask: Task<Void, Never>?
+    private var usageGeneration = 0
+    /// Work per helper call while usage is read; the panel updates after each.
+    private static let usageSliceMilliseconds = 1500
     private var advancedTicks = 0
     private var lastCopilotFetch = Date.distantPast
 
@@ -64,6 +69,10 @@ final class AgentsDataStore: ObservableObject {
     func setAdvancedVisible(_ visible: Bool) {
         advancedTimer?.invalidate()
         advancedTimer = nil
+        if !visible {
+            usageTask?.cancel()
+            usageTask = nil
+        }
         guard visible, AgentsManager.shared.isEnabled else { return }
         advancedTicks = 0
         refreshAdvanced(includeUsage: true)
@@ -78,7 +87,7 @@ final class AgentsDataStore: ObservableObject {
 
     private func refreshAdvanced(includeUsage: Bool) {
         Task { await refreshSummaries() }
-        if includeUsage { Task { await refreshUsage() } }
+        if includeUsage { refreshUsage() }
         if Defaults[.agentShowOpenCode] { Task { await refreshDiscovered() } }
     }
 
@@ -104,18 +113,38 @@ final class AgentsDataStore: ObservableObject {
 
     func setUsageEnabled(_ enabled: Bool) {
         Defaults[.agentUsageEnabled] = enabled
+        usageTask?.cancel()
+        usageTask = nil
         usage = nil
         usageError = nil
-        if enabled { Task { await refreshUsage() } }
+        if enabled {
+            refreshUsage()
+        } else {
+            // What was read stays only while Usage is on.
+            Task { await XPCHelperClient.shared.forgetAgentUsage() }
+        }
     }
 
-    func refreshUsage() async {
-        guard Defaults[.agentUsageEnabled] else { return }
-        if let report = await XPCHelperClient.shared.agentUsage(AgentUsageSource.allCases) {
-            usage = report
-            usageError = nil
-        } else if usage == nil {
-            usageError = "The agents' local logs could not be read."
+    /// Reads usage in slices, publishing each partial report, until the helper has read every
+    /// log file or the task is cancelled (the panel closed). A read already running is kept.
+    func refreshUsage() {
+        guard Defaults[.agentUsageEnabled], usageTask == nil else { return }
+        usageGeneration += 1
+        let generation = usageGeneration
+        usageTask = Task { [weak self] in
+            defer { if self?.usageGeneration == generation { self?.usageTask = nil } }
+            while !Task.isCancelled {
+                guard let report = await XPCHelperClient.shared.agentUsage(
+                    AgentUsageSource.allCases, budgetMilliseconds: Self.usageSliceMilliseconds
+                ) else {
+                    if self?.usage == nil { self?.usageError = "The agents' local logs could not be read." }
+                    return
+                }
+                guard !Task.isCancelled, let self, Defaults[.agentUsageEnabled] else { return }
+                self.usage = report
+                self.usageError = nil
+                if report.complete { return }
+            }
         }
     }
 
@@ -134,6 +163,17 @@ final class AgentsDataStore: ObservableObject {
 
     var enabledLimitProviders: [AgentLimitProvider] {
         AgentLimitProvider.allCases.filter(\.isSwitchedOn)
+    }
+
+    /// Every provider with its numbers, or why there are none: switched-on ones first.
+    var limitRows: [(provider: AgentLimitProvider, report: AgentLimitReport?)] {
+        let on = enabledLimitProviders.map { (provider: $0, report: limits[$0]) }
+        let off = AgentLimitProvider.allCases.filter { !$0.isSwitchedOn }.map { provider in
+            (provider: provider, report: Optional(provider.enabledKey == nil
+                ? AgentLimitReport.unavailable(provider, .noSource, provider.unsupportedReason ?? "")
+                : AgentLimitReport.unavailable(provider, .switchedOff, String(localized: "Switch it on under Limits in Settings > Agents."))))
+        }
+        return on + off
     }
 
     func setLimitEnabled(_ provider: AgentLimitProvider, _ enabled: Bool) async {
@@ -160,22 +200,27 @@ final class AgentsDataStore: ObservableObject {
             switch provider {
             case .claude:
                 if limits[.claude] == nil {
-                    limits[.claude] = .unavailable(.claude, "Waiting for Claude Code's status line. Claude Code reports limits on Pro and Max plans, after a session's first reply.")
+                    limits[.claude] = .unavailable(.claude, .noRecords, "Waiting for Claude Code's status line. Claude Code reports limits on Pro and Max plans, after a session's first reply.")
                 }
             case .copilot:
                 guard force || limits[.copilot] == nil || Date().timeIntervalSince(lastCopilotFetch) >= 300 else { continue }
                 lastCopilotFetch = Date()
-                if let report = await XPCHelperClient.shared.agentLimits(provider) { limits[provider] = report }
+                limits[provider] = await Self.helperLimits(provider)
             default:
-                if let report = await XPCHelperClient.shared.agentLimits(provider) { limits[provider] = report }
+                limits[provider] = await Self.helperLimits(provider)
             }
         }
+    }
+
+    private static func helperLimits(_ provider: AgentLimitProvider) async -> AgentLimitReport {
+        await XPCHelperClient.shared.agentLimits(provider)
+            ?? .unavailable(provider, .failed, String(localized: "Notchyard's helper did not answer."))
     }
 
     func handleStatusLine(_ payload: AgentStatusLinePayload) {
         guard Defaults[.agentLimitsClaude], let windows = payload.windows else { return }
         let report = windows.isEmpty
-            ? AgentLimitReport.unavailable(.claude, "Claude Code reported no current limit windows.")
+            ? AgentLimitReport.unavailable(.claude, .noRecords, "Claude Code reported no current limit windows.")
             : AgentLimitReport(provider: AgentLimitProvider.claude.rawValue, windows: windows, observedAt: Date(), source: .statusLine, unavailableReason: nil)
         // The status line runs often; publish only real changes.
         if limits[.claude]?.windows != report.windows || limits[.claude]?.unavailableReason != report.unavailableReason

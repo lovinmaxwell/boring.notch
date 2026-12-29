@@ -32,15 +32,95 @@ struct AgentLimitReport: Codable, Sendable, Equatable {
         case none
     }
 
+    /// Why a provider shows no numbers.
+    enum Unavailable: String, Codable, Sendable {
+        /// Switched off in Settings.
+        case switchedOff
+        /// No sign-in was found where Notchyard looks.
+        case noSignIn
+        /// The provider did not accept the sign-in.
+        case refused
+        /// The source is there but holds no limits yet.
+        case noRecords
+        /// The provider has no source Notchyard can read.
+        case noSource
+        /// The read failed: no answer from the helper or the provider, or an answer Notchyard
+        /// does not understand.
+        case failed
+
+        var title: String {
+            switch self {
+            case .switchedOff: String(localized: "Switched off")
+            case .noSignIn: String(localized: "No sign-in found")
+            case .refused: String(localized: "Sign-in not accepted")
+            case .noRecords: String(localized: "No limits recorded yet")
+            case .noSource: String(localized: "No readable source")
+            case .failed: String(localized: "Could not read")
+            }
+        }
+    }
+
     var provider: String
     var windows: [AgentLimitWindow]
     var observedAt: Date?
     var source: Source
     /// Why there are no numbers; nil when `windows` is not empty.
     var unavailableReason: String?
+    var unavailableKind: Unavailable?
 
-    static func unavailable(_ provider: AgentLimitProvider, _ reason: String) -> AgentLimitReport {
-        AgentLimitReport(provider: provider.rawValue, windows: [], observedAt: nil, source: .none, unavailableReason: reason)
+    static func unavailable(_ provider: AgentLimitProvider, _ kind: Unavailable, _ reason: String) -> AgentLimitReport {
+        AgentLimitReport(
+            provider: provider.rawValue, windows: [], observedAt: nil, source: .none,
+            unavailableReason: reason, unavailableKind: kind
+        )
+    }
+}
+
+/// GitHub Copilot's account endpoint, read with the sign-in GitHub's editor plugins keep in
+/// `~/.config/github-copilot`. The token is sent only to api.github.com and never kept.
+/// (The helper does the request; what it means is worked out here.)
+enum AgentCopilotLimits {
+    static let endpoint = URL(string: "https://api.github.com/copilot_internal/user")!
+
+    static let noSignIn = AgentLimitReport.unavailable(
+        .copilot, .noSignIn,
+        "No Copilot sign-in in ~/.config/github-copilot, where Copilot's JetBrains and Vim/Neovim plugins keep it. VS Code keeps its sign-in in the Keychain, which Notchyard does not read."
+    )
+
+    static func token(home: String) -> String? {
+        let folder = (home as NSString).appendingPathComponent(".config/github-copilot")
+        for name in ["apps.json", "hosts.json"] {
+            guard let data = FileManager.default.contents(atPath: (folder as NSString).appendingPathComponent(name)),
+                  let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { continue }
+            for (key, value) in object where key.hasPrefix("github.com") {
+                if let token = (value as? [String: Any])?["oauth_token"] as? String, !token.isEmpty { return token }
+            }
+        }
+        return nil
+    }
+
+    /// What GitHub's answer means. `status` is nil when no answer came.
+    static func report(status: Int?, body: Data?, now: Date = Date()) -> AgentLimitReport {
+        guard let status else {
+            return .unavailable(.copilot, .failed, "GitHub did not answer. Check the network connection.")
+        }
+        if status == 401 || status == 403 {
+            return .unavailable(.copilot, .refused, "GitHub did not accept the stored Copilot sign-in (HTTP \(status)). Sign in to Copilot again in your editor.")
+        }
+        guard status == 200 else {
+            return .unavailable(.copilot, .failed, "GitHub answered with HTTP \(status).")
+        }
+        guard let body, let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
+              let windows = AgentLimitParser.copilotWindows(object) else {
+            return .unavailable(.copilot, .failed, "GitHub's answer has no Copilot quotas Notchyard understands.")
+        }
+        guard !windows.isEmpty else {
+            return .unavailable(.copilot, .noRecords, "Your Copilot plan reports no limited quotas.")
+        }
+        return AgentLimitReport(
+            provider: AgentLimitProvider.copilot.rawValue, windows: windows, observedAt: now,
+            source: .undocumentedEndpoint, unavailableReason: nil
+        )
     }
 }
 

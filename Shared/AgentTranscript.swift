@@ -77,31 +77,75 @@ struct AgentTranscriptReader {
 }
 
 /// Splits a growing file into complete lines, remembering where it stopped.
-struct AgentLineCursor {
+struct AgentLineCursor: Codable, Equatable, Sendable {
+    /// Bytes read at a time, so a large log never sits in memory whole.
+    static let chunkSize = 4 << 20
+
+    enum Outcome: Equatable {
+        case unreadable
+        /// Every complete line up to the end was read.
+        case reachedEnd
+        /// `maxBytes` were read; more follows.
+        case stoppedEarly
+    }
+
     private(set) var offset: UInt64 = 0
 
     /// Reads what was appended since the last call and hands each complete line to `body`.
     /// A file that got shorter is read again from the start (`reset` is called first).
     mutating func readNewLines(at url: URL, reset: () -> Void, _ body: (Data) -> Void) -> Bool {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+        readNewLineBytes(at: url, reset: reset) { body(Data($0)) } != .unreadable
+    }
+
+    /// Like `readNewLines`, without copying: each line's bytes are only valid during `body`.
+    /// The file is read in chunks of `chunkSize` and lines are found with `memchr`, so
+    /// lines that `body` skips cost little more than reading them. A line that is still
+    /// being written (no newline yet) is left for the next call. Stops at a line end once
+    /// `maxBytes` were read, so a large file can be read over several calls.
+    @discardableResult
+    mutating func readNewLineBytes(
+        at url: URL, chunkSize: Int = Self.chunkSize, maxBytes: UInt64 = .max,
+        reset: () -> Void, _ body: (UnsafeRawBufferPointer) -> Void
+    ) -> Outcome {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return .unreadable }
         defer { try? handle.close() }
-        guard let size = try? handle.seekToEnd() else { return false }
+        guard let size = try? handle.seekToEnd() else { return .unreadable }
         if size < offset {
             offset = 0
             reset()
         }
-        guard size > offset else { return true }
-        try? handle.seek(toOffset: offset)
-        guard let data = try? handle.read(upToCount: Int(size - offset)) else { return false }
-        var start = data.startIndex
-        var consumed = 0
-        while let newline = data[start...].firstIndex(of: 0x0A) {
-            let line = data[start..<newline]
-            if !line.isEmpty { autoreleasepool { body(Data(line)) } }
-            start = data.index(after: newline)
-            consumed = start - data.startIndex
+        guard size > offset else { return .reachedEnd }
+        do { try handle.seek(toOffset: offset) } catch { return .unreadable }
+        let start = offset
+        var remaining = size - offset
+        // Bytes after the last newline, carried into the next chunk.
+        var pending = Data()
+        while remaining > 0 {
+            if offset - start >= maxBytes { return .stoppedEarly }
+            let chunk: Data
+            do {
+                chunk = try autoreleasepool { try handle.read(upToCount: Int(min(UInt64(max(1, chunkSize)), remaining))) } ?? Data()
+            } catch {
+                return .unreadable
+            }
+            guard !chunk.isEmpty else { break }
+            remaining -= UInt64(chunk.count)
+            if pending.isEmpty { pending = chunk } else { pending.append(chunk) }
+            let consumed = pending.withUnsafeBytes { raw -> Int in
+                guard let base = raw.baseAddress else { return 0 }
+                var start = 0
+                while start < raw.count, let newline = memchr(base + start, 0x0A, raw.count - start) {
+                    let end = base.distance(to: UnsafeRawPointer(newline))
+                    if end > start {
+                        autoreleasepool { body(UnsafeRawBufferPointer(start: base + start, count: end - start)) }
+                    }
+                    start = end + 1
+                }
+                return start
+            }
+            offset += UInt64(consumed)
+            pending = consumed == pending.count ? Data() : pending.subdata(in: pending.startIndex + consumed..<pending.endIndex)
         }
-        offset += UInt64(consumed)
-        return true
+        return .reachedEnd
     }
 }

@@ -77,6 +77,19 @@ extension XPCHelperClient {
             service.cancelVideoDownload(jobID) { continuation.resume(returning: $0) }
         }
     }
+
+    /// The helper's own check that the tools' confinement holds and cancelling stops them.
+    func checkVideoTools() async -> VideoToolsCheckReply {
+        do {
+            let service = ensureRemoteService()
+            let data: Data = try await service.withContinuation { service, continuation in
+                service.checkVideoTools { continuation.resume(returning: $0) }
+            }
+            return VideoToolsClient.decode(data) ?? VideoToolsCheckReply(error: String(localized: "The helper did not answer."))
+        } catch {
+            return VideoToolsCheckReply(error: String(localized: "The helper is not available."))
+        }
+    }
 }
 
 extension NotificationXPCDelegate {

@@ -62,7 +62,7 @@ enum AgentCodexLimits {
         let files = AgentUsageSource.codex.logFiles(home: home, modifiedSince: now.addingTimeInterval(-8 * 86_400))
             .sorted { modified($0) > modified($1) }
         guard !files.isEmpty else {
-            return .unavailable(.codex, "No recent Codex sessions were found in ~/.codex/sessions.")
+            return .unavailable(.codex, .noRecords, "Codex has written no sessions on this Mac in the last 8 days (~/.codex/sessions). Limits appear after a reply in Codex.")
         }
         var latest: (date: Date, windows: [AgentLimitWindow])?
         for url in files.prefix(20) {
@@ -85,7 +85,7 @@ enum AgentCodexLimits {
             }
         }
         guard let latest else {
-            return .unavailable(.codex, "Recent Codex sessions hold no limit records yet (they appear after a reply with a ChatGPT sign-in).")
+            return .unavailable(.codex, .noRecords, "Recent Codex sessions hold no limit records yet (they appear after a reply with a ChatGPT sign-in).")
         }
         return AgentLimitReport(provider: AgentLimitProvider.codex.rawValue, windows: latest.windows, observedAt: latest.date, source: .localRecords, unavailableReason: nil)
     }

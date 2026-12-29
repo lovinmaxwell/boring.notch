@@ -32,8 +32,12 @@ enum AgentHookStatusCode: Int, Sendable {
     func deliverAgentReply(_ text: String, toTTY tty: String, inApp bundleIdentifier: String, with reply: @escaping (Bool, String?) -> Void)
     /// Token counts from the agents' local logs, as JSON-encoded `AgentUsageReport`
     /// (numbers, model names and days only; no prompt or reply text leaves the helper).
-    /// `sources` are `AgentUsageSource` raw values.
-    func agentUsage(_ sources: [String], with reply: @escaping (Data) -> Void)
+    /// `sources` are `AgentUsageSource` raw values. Reads for about `budgetMilliseconds`
+    /// and replies with what it has; while the report is not `complete`, call again to
+    /// continue. What was read is kept in the app's Caches folder.
+    func agentUsage(_ sources: [String], budgetMilliseconds: Int, with reply: @escaping (Data) -> Void)
+    /// Forgets the usage read so far and deletes it from the Caches folder.
+    func forgetAgentUsage(with reply: @escaping (Bool) -> Void)
     /// Model, token and timing summary of one session transcript, as JSON-encoded
     /// `AgentTranscriptSummary`. `path` must be a `.jsonl` file inside the agent's own log folder.
     func agentTranscriptSummary(_ agent: String, path: String, with reply: @escaping (Data) -> Void)

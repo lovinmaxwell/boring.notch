@@ -59,6 +59,8 @@ final class VideoToolsService: @unchecked Sendable {
     private let lock = NSLock()
     private var running: [String: Process] = [:]
     private var installing = false
+    /// Set once the confinement check has passed in this helper process.
+    private var confinementChecked = false
 
     static func encode<T: Encodable>(_ value: T) -> Data {
         let encoder = JSONEncoder()
@@ -70,17 +72,9 @@ final class VideoToolsService: @unchecked Sendable {
 
     /// The app's Application Support (inside its container when it has one) and its bundle id.
     static func layout() -> VideoToolsLayout? {
-        let appURL = Bundle.main.bundleURL      // …/Notchyard.app/Contents/XPCServices/Helper.xpc
-            .deletingLastPathComponent()        // XPCServices
-            .deletingLastPathComponent()        // Contents
-            .deletingLastPathComponent()        // Notchyard.app
-        let bundleID = Bundle(url: appURL)?.bundleIdentifier ?? XPCPeerRequirement.appIdentifier
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let container = home.appendingPathComponent("Library/Containers/\(bundleID)/Data", isDirectory: true)
-        let base = FileManager.default.fileExists(atPath: container.path) ? container : home
-        return VideoToolsLayout(
-            applicationSupport: base.appendingPathComponent("Library/Application Support", isDirectory: true),
-            bundleIdentifier: bundleID
+        VideoToolsLayout(
+            applicationSupport: HelperAppData.library("Application Support"),
+            bundleIdentifier: HelperAppData.appBundleIdentifier
         )
     }
 
@@ -193,16 +187,12 @@ final class VideoToolsService: @unchecked Sendable {
         guard let profile = VideoToolsSandboxProfile.make(home: fileManager.homeDirectoryForCurrentUser, tools: layout.toolsDirectory, job: job) else {
             throw VideoToolsError.confinement
         }
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/sandbox-exec")
-        process.arguments = ["-p", profile, layout.ytDlp.path] + arguments
-        process.environment = VideoToolsSandboxProfile.environment(job: job)
-        process.currentDirectoryURL = job
+        try ensureConfinementHolds()
+        let process = VideoToolsSelfCheck.confinedProcess(executable: layout.ytDlp, arguments: arguments, profile: profile, job: job)
         let stdout = Pipe()
         let stderr = Pipe()
         process.standardOutput = stdout
         process.standardError = stderr
-        process.standardInput = FileHandle.nullDevice
 
         let collector = LineCollector(onLine: onLine)
         let errors = LineCollector(onLine: { _ in })
@@ -240,6 +230,14 @@ final class VideoToolsService: @unchecked Sendable {
             status: process.terminationStatus, lines: collector.lines, errorMessage: errorLine,
             cancelled: process.terminationReason == .uncaughtSignal
         )
+    }
+
+    /// The tools never run unconfined: before the first run in this helper process the
+    /// profile is tried on fixed system programs, and a failure stops every run.
+    private func ensureConfinementHolds() throws {
+        if lock.withLock({ confinementChecked }) { return }
+        guard VideoToolsSelfCheck.run(includeCancel: false).confinementHolds else { throw VideoToolsError.confinement }
+        lock.withLock { confinementChecked = true }
     }
 
     static func describe(_ error: Error) -> String {

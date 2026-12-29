@@ -20,7 +20,7 @@ struct FloatingHolderView: View {
     @State private var anchorView: NSView?
 
     private var shareProvider: QuickShareProvider {
-        quickShare.availableProviders.first { $0.id == QuickShareProvider.airDropId } ?? .systemShareMenu
+        quickShare.provider(for: QuickShareProvider.airDropId)
     }
 
     var body: some View {

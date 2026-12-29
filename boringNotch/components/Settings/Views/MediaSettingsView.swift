@@ -150,6 +150,10 @@ struct MediaSettingsView: View {
                     }
                 }
                 .settingsSearchAnchor(SearchKey.sneakPeekStyle)
+                Defaults.Toggle(key: .sneakPeekInMenuBarWithoutNotch) {
+                    Text("Keep sneak peek in the menu bar on displays without a notch")
+                }
+                .settingsSearchAnchor(SearchKey.sneakPeekInMenuBar)
                 Toggle(isOn: $sneakPeekAlwaysVisible.animation()) {
                     Text("Always show sneak peek", comment: "Toggle keeping the song title visible next to the closed notch while music plays.")
                 }
@@ -505,6 +509,7 @@ extension MediaSettingsView {
         case musicLiveActivity
         case sneakPeek
         case sneakPeekStyle
+        case sneakPeekInMenuBar
         case inactivityTimeout
         case fullScreenBehavior
         case fullscreenActivities
@@ -540,6 +545,7 @@ extension MediaSettingsView {
             case .sneakPeek:
                 .init("Show sneak peek on playback changes", section: "Media playback live activity")
             case .sneakPeekStyle: .init("Sneak Peek Style", section: "Media playback live activity")
+            case .sneakPeekInMenuBar: .init("Keep sneak peek in the menu bar on displays without a notch", section: "Media playback live activity")
             case .inactivityTimeout:
                 .init("Media inactivity timeout", section: "Media playback live activity")
             case .fullScreenBehavior: .init("Full screen behavior", section: "Media playback live activity")

@@ -10,11 +10,18 @@ import AsyncXPCConnection
 import Foundation
 
 extension XPCHelperClient {
-    func agentUsage(_ sources: [AgentUsageSource]) async -> AgentUsageReport? {
+    /// One slice of reading: about `budgetMilliseconds` of work, then what is known so far.
+    func agentUsage(_ sources: [AgentUsageSource], budgetMilliseconds: Int) async -> AgentUsageReport? {
         let data: Data? = await agentCall { service, done in
-            service.agentUsage(sources.map(\.rawValue)) { done($0) }
+            service.agentUsage(sources.map(\.rawValue), budgetMilliseconds: budgetMilliseconds) { done($0) }
         }
         return data.flatMap { try? JSONDecoder().decode(AgentUsageReport.self, from: $0) }
+    }
+
+    func forgetAgentUsage() async {
+        _ = await agentCall { service, done in
+            service.forgetAgentUsage { done($0) }
+        }
     }
 
     func agentTranscriptSummary(_ agent: AgentHookAgent, path: String) async -> AgentTranscriptSummary? {

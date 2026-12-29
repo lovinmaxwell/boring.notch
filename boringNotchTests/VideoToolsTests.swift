@@ -269,59 +269,21 @@ final class VideoToolsTests: XCTestCase {
         XCTAssertNil(VideoToolsSandboxProfile.environment(job: ok)["DYLD_INSERT_LIBRARIES"])
     }
 
-    /// Runs /bin/cat under the profile with /bin as the tools folder (a copied system binary is
-    /// not allowed to start): it may read the job folder and nothing else in the stand-in home
-    /// folder, and nothing outside the tools folder may be started.
-    func testConfinedToolCanReadOnlyItsJobFolder() throws {
-        let home = FileManager.default.temporaryDirectory.appendingPathComponent("vt-home-\(UUID().uuidString)", isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: home) }
-        let tools = URL(fileURLWithPath: "/bin", isDirectory: true)
-        let job = home.appendingPathComponent("job", isDirectory: true)
-        try FileManager.default.createDirectory(at: job, withIntermediateDirectories: true)
-        let cat = tools.appendingPathComponent("cat")
-        let secret = home.appendingPathComponent("secret.txt")
-        try Data("secret".utf8).write(to: secret)
-        let allowed = job.appendingPathComponent("ok.txt")
-        try Data("fine".utf8).write(to: allowed)
-        let profile = try XCTUnwrap(VideoToolsSandboxProfile.make(home: home, tools: tools, job: job))
-
-        func run(_ executable: URL, _ arguments: [String]) throws -> (Int32, String) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/sandbox-exec")
-            process.arguments = ["-p", profile, executable.path] + arguments
-            let pipe = Pipe()
-            process.standardOutput = pipe
-            process.standardError = FileHandle.nullDevice
-            try process.run()
-            process.waitUntilExit()
-            return (process.terminationStatus, String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self))
-        }
-        XCTAssertEqual(try run(cat, [allowed.path]).1, "fine")
-        let denied = try run(cat, [secret.path])
-        XCTAssertNotEqual(denied.0, 0)
-        XCTAssertEqual(denied.1, "")
-        // Only the tools folder may be executed.
-        XCTAssertNotEqual(try run(URL(fileURLWithPath: "/usr/bin/head"), [allowed.path]).0, 0)
-    }
-
-    func testCancelStopsTheProcessAndWhatItStarted() throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", "/bin/sleep 30 & /bin/sleep 30 & wait"]
-        try process.run()
-        var children: [pid_t] = []
-        for _ in 0..<50 where children.count < 2 {
-            Thread.sleep(forTimeInterval: 0.05)
-            children = ProcessTree.descendants(of: process.processIdentifier)
-        }
-        XCTAssertEqual(children.count, 2)
-        ProcessTree.terminate(process.processIdentifier)
-        process.waitUntilExit()
-        XCTAssertEqual(process.terminationReason, .uncaughtSignal)
-        Thread.sleep(forTimeInterval: 0.2)
-        for child in children {
-            XCTAssertNotEqual(kill(child, 0), 0, "child \(child) still running")
-        }
+    /// The tools only run in the helper, outside the App Sandbox, so confinement and cancelling
+    /// are checked there, through the embedded helper this test host talks to: a confined
+    /// program reads its job folder and nothing else in the real home folder, nothing outside
+    /// the tools folder starts, and cancelling stops the program and what it started. A
+    /// sandboxed test host could not check this itself (it cannot start sandbox-exec or list
+    /// another process's children), and an unsandboxed one would not be checking the helper.
+    @MainActor
+    func testHelperConfinesToolsAndCancelStopsEverything() async {
+        let reply = await XPCHelperClient.shared.checkVideoTools()
+        XCTAssertNil(reply.error)
+        XCTAssertTrue(reply.readsJobFolder, "a confined program could not read its job folder")
+        XCTAssertTrue(reply.blocksRestOfHome, "a confined program read a file outside its folders")
+        XCTAssertTrue(reply.blocksOtherPrograms, "a program outside the tools folder started")
+        XCTAssertTrue(reply.cancelStopsEverything, "cancelling left a process running")
+        XCTAssertTrue(reply.confinementHolds)
     }
 
     // MARK: Offering a link

@@ -63,10 +63,15 @@ struct AgentUsageReport: Codable, Sendable, Equatable {
     var generatedAt: Date
     /// Log files that could not be read (permissions, partial writes).
     var unreadableFiles: Int
+    /// False while log files are still waiting to be read; `records` then covers only the
+    /// files read so far (the most recently changed first).
+    var complete = true
+    var filesRead = 0
+    var filesTotal = 0
 }
 
 /// One model response's token counts, as read from a log line.
-struct AgentUsageEntry: Sendable, Equatable {
+struct AgentUsageEntry: Codable, Sendable, Equatable {
     var date: Date
     var model: String
     var input: Int
@@ -93,14 +98,68 @@ enum AgentUsageParser {
 
     static func date(_ text: String?) -> Date? {
         guard let text else { return nil }
-        return timestampFormatter.date(from: text) ?? plainTimestampFormatter.date(from: text)
+        return utcDate(text) ?? timestampFormatter.date(from: text) ?? plainTimestampFormatter.date(from: text)
+    }
+
+    /// `2026-12-29T10:00:00Z` or `2026-12-29T10:00:00.123Z`, the form the agents write, read
+    /// without a date formatter (formatters are slow when called for every log line).
+    /// Nil for anything else.
+    static func utcDate(_ text: String) -> Date? {
+        let bytes = Array(text.utf8)
+        guard bytes.count >= 20, bytes.count <= 30, bytes[4] == UInt8(ascii: "-"), bytes[7] == UInt8(ascii: "-"),
+              bytes[10] == UInt8(ascii: "T"), bytes[13] == UInt8(ascii: ":"), bytes[16] == UInt8(ascii: ":"),
+              bytes[bytes.count - 1] == UInt8(ascii: "Z") else { return nil }
+        func number(_ range: Range<Int>) -> Int? {
+            var value = 0
+            for index in range {
+                let digit = Int(bytes[index]) - 48
+                guard (0...9).contains(digit) else { return nil }
+                value = value * 10 + digit
+            }
+            return value
+        }
+        guard let year = number(0..<4), let month = number(5..<7), let day = number(8..<10),
+              let hour = number(11..<13), let minute = number(14..<16), let second = number(17..<19),
+              (1...12).contains(month), (1...31).contains(day), hour < 24, minute < 60, second < 60 else { return nil }
+        var fraction = 0.0
+        if bytes.count > 20 {
+            guard bytes[19] == UInt8(ascii: "."), bytes.count > 21, let digits = number(20..<(bytes.count - 1)) else { return nil }
+            fraction = Double(digits) / pow(10, Double(bytes.count - 21))
+        }
+        // Days since 1970-01-01 in the proleptic Gregorian calendar.
+        let shiftedYear = month <= 2 ? year - 1 : year
+        let era = shiftedYear / 400
+        let yearOfEra = shiftedYear - era * 400
+        let dayOfYear = (153 * ((month + 9) % 12) + 2) / 5 + day - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        let days = era * 146_097 + dayOfEra - 719_468
+        return Date(timeIntervalSince1970: Double(days * 86_400 + hour * 3_600 + minute * 60 + second) + fraction)
     }
 
     private static func int(_ value: Any?) -> Int { (value as? NSNumber)?.intValue ?? 0 }
 
+    private static let usageKey = Array("\"usage\"".utf8)
+    private static let assistantKey = Array("\"assistant\"".utf8)
+    private static let tokenCountKey = Array("\"token_count\"".utf8)
+    private static let turnContextKey = Array("\"turn_context\"".utf8)
+
+    private static func contains(_ line: UnsafeRawBufferPointer, _ needle: [UInt8]) -> Bool {
+        guard let base = line.baseAddress else { return false }
+        return needle.withUnsafeBytes { memmem(base, line.count, $0.baseAddress, $0.count) != nil }
+    }
+
     /// Cheap byte check before a line is parsed as JSON.
+    static func mayHoldClaudeUsage(_ line: UnsafeRawBufferPointer) -> Bool {
+        contains(line, usageKey) && contains(line, assistantKey)
+    }
+
     static func mayHoldClaudeUsage(_ line: Data) -> Bool {
-        line.range(of: Data("\"usage\"".utf8)) != nil && line.range(of: Data("\"assistant\"".utf8)) != nil
+        line.withUnsafeBytes { mayHoldClaudeUsage($0) }
+    }
+
+    /// Cheap byte check for the Codex lines `CodexReader` uses.
+    static func mayHoldCodexUsage(_ line: UnsafeRawBufferPointer) -> Bool {
+        contains(line, tokenCountKey) || contains(line, turnContextKey)
     }
 
     /// A Claude Code transcript line (`~/.claude/projects/*/*.jsonl`) with an assistant
@@ -128,11 +187,20 @@ enum AgentUsageParser {
     /// increase is one response. The model comes from the latest `turn_context`.
     struct CodexReader {
         private(set) var model = "codex"
-        private var lastTotals: [Int]?
+        /// The running totals seen last; with `model`, what a reader needs to continue a file.
+        private(set) var lastTotals: [Int]?
         private(set) var entries: [AgentUsageEntry] = []
         private(set) var rateLimits: (date: Date, windows: [AgentLimitWindow])?
         private(set) var lastContextTokens: Int?
         private(set) var contextWindow: Int?
+
+        init() {}
+
+        /// Continues a file whose earlier lines were read before.
+        init(model: String?, lastTotals: [Int]?) {
+            if let model { self.model = model }
+            self.lastTotals = lastTotals
+        }
 
         mutating func read(_ object: [String: Any]) {
             guard let payload = object["payload"] as? [String: Any] else { return }
@@ -201,11 +269,22 @@ enum AgentUsageAggregator {
     ) -> [AgentUsageRecord] {
         var seen = Set<String>()
         var records: [String: AgentUsageRecord] = [:]
+        // Every time zone is a whole number of quarter hours from UTC, so all instants in one
+        // UTC quarter hour fall on the same local day; looking the day up once per quarter
+        // hour saves a calendar call per entry.
+        var days: [Int: String] = [:]
         for batch in batches {
             for entry in batch.entries {
                 if let since, entry.date < since { continue }
                 if let key = entry.dedupeKey, !seen.insert("\(batch.agent):\(key)").inserted { continue }
-                let day = dayKey(entry.date, calendar: calendar)
+                let quarter = Int((entry.date.timeIntervalSince1970 / 900).rounded(.down))
+                let day: String
+                if let known = days[quarter] {
+                    day = known
+                } else {
+                    day = dayKey(entry.date, calendar: calendar)
+                    days[quarter] = day
+                }
                 let id = "\(day)|\(batch.agent)|\(entry.model)"
                 records[id, default: AgentUsageRecord(day: day, agent: batch.agent, model: entry.model)].add(entry)
             }
