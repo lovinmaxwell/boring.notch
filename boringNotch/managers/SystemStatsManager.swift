@@ -4,6 +4,9 @@
 //
 //  Samples CPU and memory usage with public Mach APIs. Sampling only runs
 //  while the notch is open, so the feature costs nothing while it is closed.
+//  The optional GPU and CPU temperature gauges are read-only readings that
+//  the sandboxed app cannot take itself, so they come from the XPC helper,
+//  less often, and only when turned on in Settings.
 //
 
 import Combine
@@ -18,23 +21,45 @@ final class SystemStatsManager: ObservableObject {
     /// nil until the first full interval has been measured.
     @Published private(set) var cpuUsage: Double?
     @Published private(set) var memory: MemoryUsage?
+    /// GPU utilization from 0 to 1, when that gauge is on and the Mac reports it.
+    @Published private(set) var gpuUsage: Double?
+    /// Average CPU die temperature in °C, when that gauge is on and the SMC reports it.
+    @Published private(set) var cpuTemperature: Double?
 
     /// How often to refresh while the notch is open.
     static let sampleInterval: Duration = .milliseconds(500)
+    /// Helper readings are refreshed every this many samples (2 s).
+    static let hardwareSampleStride = 4
 
     private var subscriberCount = 0
     private var samplingTask: Task<Void, Never>?
     private var previousTicks: CPUTicks?
-    private var enabledCancellable: AnyCancellable?
+    private var sampleCount = 0
+    private var hardwareRequestInFlight = false
+    private var cancellables: Set<AnyCancellable> = []
 
     private init() {
-        enabledCancellable = Defaults.publisher(.systemStatsEnabled)
+        Defaults.publisher(.systemStatsEnabled)
             .sink { [weak self] change in
                 Task { @MainActor in
                     guard let self else { return }
                     if change.newValue { self.startIfNeeded() } else { self.stop() }
                 }
             }
+            .store(in: &cancellables)
+        Defaults.publisher(keys: .systemStatsShowGPU, .systemStatsShowCPUTemperature, options: [])
+            .sink { [weak self] in
+                Task { @MainActor in self?.requestHardwareMetrics() }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// The helper readings the Settings toggles ask for.
+    static var hardwareSelection: BNSystemMetricSelection {
+        var selection: BNSystemMetricSelection = []
+        if Defaults[.systemStatsShowGPU] { selection.insert(.gpu) }
+        if Defaults[.systemStatsShowCPUTemperature] { selection.insert(.cpuTemperature) }
+        return selection
     }
 
     // MARK: - Subscription
@@ -57,6 +82,7 @@ final class SystemStatsManager: ObservableObject {
         // first new reading replaces it.
         previousTicks = Self.readCPUTicks()
         if let memory = Self.readMemory(), self.memory == nil { self.memory = memory }
+        sampleCount = 0
 
         samplingTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -65,6 +91,7 @@ final class SystemStatsManager: ObservableObject {
                 self.sample()
             }
         }
+        requestHardwareMetrics()
     }
 
     private func stop() {
@@ -87,6 +114,32 @@ final class SystemStatsManager: ObservableObject {
             let step: UInt64 = 100_000_000
             let shown = MemoryUsage(used: (memory.used + step / 2) / step * step, total: memory.total)
             if shown != self.memory { self.memory = shown }
+        }
+        sampleCount += 1
+        if sampleCount % Self.hardwareSampleStride == 0 { requestHardwareMetrics() }
+    }
+
+    private func requestHardwareMetrics() {
+        let selection = Self.hardwareSelection
+        if !selection.contains(.gpu) { gpuUsage = nil }
+        if !selection.contains(.cpuTemperature) { cpuTemperature = nil }
+        guard samplingTask != nil, !selection.isEmpty, !hardwareRequestInFlight else { return }
+
+        hardwareRequestInFlight = true
+        Task { [weak self] in
+            let payload = await XPCHelperClient.shared.systemMetrics(requesting: selection)
+            guard let self else { return }
+            self.hardwareRequestInFlight = false
+            // A toggle may have been turned off while the request was out.
+            let current = Self.hardwareSelection
+            if current.contains(.gpu) {
+                let shown = payload?.gpuUsagePercent.map { $0.rounded() / 100 }
+                if shown != self.gpuUsage { self.gpuUsage = shown }
+            }
+            if current.contains(.cpuTemperature) {
+                let shown = payload?.cpuTemperatureCelsius.map { $0.rounded() }
+                if shown != self.cpuTemperature { self.cpuTemperature = shown }
+            }
         }
     }
 

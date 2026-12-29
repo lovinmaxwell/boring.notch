@@ -24,12 +24,21 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         $playbackState.eraseToAnyPublisher()
     }
 
-    var supportsVolumeControl: Bool {
+    /// Transport, seek, shuffle and repeat go through MediaRemote and stay interactive. Volume and
+    /// favorite use per-app paths (AppleScript / native feedback), so they are gated on the player.
+    var channelPolicy: MediaChannelPolicy {
+        var policy = MediaChannelPolicy.allSupported
+        policy.volume = supportsVolumeControl ? .supported : .disabled
+        policy.favorite = supportsFavorite ? .supported : .disabled
+        return policy
+    }
+
+    private var supportsVolumeControl: Bool {
         let bundleID = playbackState.bundleIdentifier
         return bundleID == MediaAppBundleID.appleMusic || bundleID == MediaAppBundleID.spotify
     }
 
-    var supportsFavorite: Bool {
+    private var supportsFavorite: Bool {
         let bundleID = playbackState.bundleIdentifier
         return bundleID == MediaAppBundleID.appleMusic
             || nativeFavoriteSnapshot?.supports(NowPlayingFavoriteContext(playbackState)) == true

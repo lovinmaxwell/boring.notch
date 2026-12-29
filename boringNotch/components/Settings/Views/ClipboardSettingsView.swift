@@ -12,6 +12,8 @@ import SwiftUI
 struct ClipboardSettings: View {
     @Default(.clipboardHistoryEnabled) var historyEnabled: Bool
     @Default(.clipboardHistoryLimit) var historyLimit: Int
+    @Default(.clipboardPasteOnClick) var pasteOnClick: Bool
+    @State private var isAccessibilityAuthorized = true
     @ObservedObject private var store = ClipboardStore.shared
 
     @State private var blobBytes: Int = 0
@@ -90,6 +92,44 @@ struct ClipboardSettings: View {
             .disabled(!historyEnabled)
 
             Section {
+                Defaults.Toggle(key: .clipboardPasteOnClick) {
+                    Text("Paste into the active app on click")
+                }
+                .settingsSearchAnchor(SearchKey.pasteOnClick)
+                .disabled(!historyEnabled)
+                .onChange(of: pasteOnClick) { _, enabled in
+                    guard enabled else { return }
+                    Task {
+                        isAccessibilityAuthorized = await XPCHelperClient.shared
+                            .ensureAccessibilityAuthorization(promptIfNeeded: true)
+                    }
+                }
+
+                if pasteOnClick && !isAccessibilityAuthorized {
+                    HStack {
+                        Text("\(AccessibilityPermission.displayName) Required")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Grant Access") {
+                            Task {
+                                isAccessibilityAuthorized = await XPCHelperClient.shared
+                                    .ensureAccessibilityAuthorization(promptIfNeeded: true)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                HStack {
+                    Text("Paste")
+                }
+            } footer: {
+                Text("Clicking an item copies it. With this on, the notch also closes and presses ⌘V in the app you were using, which needs \(AccessibilityPermission.displayName).")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+
+            Section {
                 Defaults.Toggle(key: .clipboardIgnoreConcealed) {
                     Text("Ignore sensitive content")
                 }
@@ -112,6 +152,15 @@ struct ClipboardSettings: View {
         .navigationTitle("Clipboard")
         .onAppear { refreshStorageSize() }
         .onChange(of: store.items.count) { refreshStorageSize() }
+        .task {
+            guard pasteOnClick else { return }
+            isAccessibilityAuthorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .accessibilityAuthorizationChanged)) { notification in
+            if let granted = notification.userInfo?["granted"] as? Bool {
+                isAccessibilityAuthorized = granted
+            }
+        }
     }
 
     private func refreshStorageSize() {
@@ -131,6 +180,7 @@ extension ClipboardSettings {
         case itemsToKeep
         case capture
         case ignoreSensitive
+        case pasteOnClick
 
         static let tab = SettingsTab.clipboard
 
@@ -140,6 +190,7 @@ extension ClipboardSettings {
             case .itemsToKeep: .init("Items to keep", section: "General")
             case .capture: .init("Capture text, links, images and files", section: "Capture")
             case .ignoreSensitive: .init("Ignore sensitive content", section: "Privacy")
+            case .pasteOnClick: .init("Paste into the active app on click", section: "Paste")
             }
         }
     }

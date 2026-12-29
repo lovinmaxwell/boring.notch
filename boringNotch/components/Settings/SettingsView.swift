@@ -86,6 +86,8 @@ struct SettingsView: View {
                         AppearanceSettingsView()
                     case .media:
                         MediaSettingsView()
+                    case .visualizer:
+                        VisualizerSettingsView()
                     case .notifications:
                         NotificationSettingsView()
                     case .liveActivities:
@@ -100,14 +102,20 @@ struct SettingsView: View {
                         NotesSettings()
                     case .keepAwake:
                         KeepAwake()
+                    case .wellness:
+                        WellnessSettings()
                     case .codex:
                         CodexActivitySettingsView()
                     case .osd:
                         OSDSettings()
                     case .battery:
                         BatterySettingsView()
+                    case .capture:
+                        CaptureSettingsView()
                     case .shelf:
                         ShelfSettingsView()
+                    case .dock:
+                        DockSettingsView()
                     case .todos:
                         TodoSettings()
                     case .weather:
@@ -118,6 +126,8 @@ struct SettingsView: View {
                         ClipboardSettings()
                     case .timer:
                         PomodoroSettingsView()
+                    case .screenTime:
+                        ScreenTimeSettings()
                     case .mirror:
                         WebcamSettingsView(camera: camera)
                     case .shortcuts:

@@ -43,11 +43,16 @@ struct BatterySettingsView: View {
                 Defaults.Toggle(key: .showBluetoothAccessories) {
                     Text("Show Bluetooth accessory connections")
                 }
+                .settingsSearchAnchor(SearchKey.bluetoothAccessories)
+                Defaults.Toggle(key: .showBatteryPage) {
+                    Text("Show battery page")
+                }
+                .settingsSearchAnchor(SearchKey.batteryPage)
             } header: {
                 Text("Accessories")
             } footer: {
                 Text(
-                    "Shows AirPods, headphones, keyboards and mice in the notch when they connect, with their battery level when available. macOS will ask for Bluetooth access.",
+                    "Shows AirPods, headphones, keyboards and mice in the notch when they connect, with their battery level when available. The battery page adds a tab with your Mac's battery next to connected AirPods (left, right and charging case) and other accessories. macOS will ask for Bluetooth access.",
                     comment: "Footer for the Bluetooth accessory connection setting."
                 )
                 .foregroundStyle(.secondary)
@@ -71,6 +76,8 @@ extension BatterySettingsView {
         case percentage
         case powerStatusIcons
         case chargingWattage
+        case bluetoothAccessories
+        case batteryPage
 
         static let tab = SettingsTab.battery
 
@@ -81,6 +88,8 @@ extension BatterySettingsView {
             case .percentage: .init("Show battery percentage", section: "Battery Information")
             case .powerStatusIcons: .init("Show power status icons", section: "Battery Information")
             case .chargingWattage: .init("Show charging wattage", section: "Battery Information")
+            case .bluetoothAccessories: .init("Show Bluetooth accessory connections", section: "Accessories")
+            case .batteryPage: .init("Show battery page", section: "Accessories", keywords: ["AirPods", "charging case"])
             }
         }
     }

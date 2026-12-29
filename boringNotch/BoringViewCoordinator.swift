@@ -76,7 +76,44 @@ final class BoringViewCoordinator: ObservableObject {
     /// interactivity so nothing private is shown or reachable over the lock screen.
     /// Set on lock, cleared on unlock / wake.
     @Published var screenLocked: Bool = false
+    /// +1 when moving to a tab further right, -1 further left; drives the slide direction.
+    @Published private(set) var tabDirection: CGFloat = 1
     private var osdEnableTask: Task<Void, Never>?
+
+    /// Tabs slide in the direction of travel only while tab swipes are on; otherwise
+    /// tab changes keep the plain cross-fade.
+    var tabSlideEnabled: Bool {
+        Defaults[.enableGestures] && Defaults[.enableTabSwipeGesture]
+    }
+
+    /// Animated tab change for the tab bar, the tab shortcuts and swipes.
+    func selectTab(_ view: NotchViews) {
+        guard view != currentView else { return }
+        let order = NotchViews.enabledViews
+        guard tabSlideEnabled,
+              let from = order.firstIndex(of: currentView),
+              let to = order.firstIndex(of: view) else {
+            withAnimation(.smooth) { currentView = view }
+            return
+        }
+        // Set the direction first and switch on the next run loop, so the outgoing
+        // view has already picked up the new direction for its removal transition.
+        tabDirection = to > from ? 1 : -1
+        DispatchQueue.main.async {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                self.currentView = view
+            }
+        }
+    }
+
+    /// Moves one tab left (-1) or right (+1); does nothing at either end.
+    func selectAdjacentTab(_ step: Int) {
+        let order = NotchViews.enabledViews
+        guard tabsVisible, let index = order.firstIndex(of: currentView) else { return }
+        let target = index + step
+        guard order.indices.contains(target) else { return }
+        selectTab(order[target])
+    }
 
     @AppStorage("firstLaunch") var firstLaunch: Bool = true
     @AppStorage("musicLiveActivityEnabled") var musicLiveActivityEnabled: Bool = true
@@ -187,7 +224,7 @@ final class BoringViewCoordinator: ObservableObject {
                     ):
                         guard Self.shouldPresentSneakPeek(
                             type: type, provider: provider,
-                            osdReplacement: Defaults[.osdReplacement],
+                            mode: .current,
                             volumeSource: Defaults[.osdVolumeSource],
                             brightnessSource: Defaults[.osdBrightnessSource])
                         else { return }
@@ -223,7 +260,8 @@ final class BoringViewCoordinator: ObservableObject {
         // Observe changes to any of the OSD source selections
         osdSourceCancellables = [
             Defaults.publisher(.osdBrightnessSource).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } },
-            Defaults.publisher(.osdVolumeSource).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } }
+            Defaults.publisher(.osdVolumeSource).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } },
+            Defaults.publisher(.osdKeepBoth).sink { [weak self] _ in Task { @MainActor in self?.applyOSDSources() } }
         ]
         boringShelfCancellable = Defaults.publisher(.boringShelf)
             .sink { [weak self] change in
@@ -258,7 +296,7 @@ final class BoringViewCoordinator: ObservableObject {
 
         // Clipboard history and the Pomodoro timer: drop off their tab the moment the
         // feature is switched off.
-        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather, .showTodosTab, .enableNotes] {
+        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather, .showTodosTab, .enableNotes, .screenTimeEnabled, .captureEnabled, .showBatteryPage, .showBibleVerse, .showCameraTab, .notificationHistoryEnabled, .notificationLiveActivity, .showDock] {
             Defaults.publisher(key)
                 .sink { [weak self] _ in
                     Task { @MainActor in self?.normalizeCurrentViewIfNeeded() }
@@ -295,12 +333,24 @@ final class BoringViewCoordinator: ObservableObject {
 
     // MARK: - Per-Screen Sneak Peek Management
 
+    /// Keep both mirrors only the levels macOS itself changed; every other
+    /// system event needs the replacement mode.
+    static func modeAllowsSneakPeek(type: SneakContentType, mode: OSDPresentationMode) -> Bool {
+        switch mode {
+        case .replaceSystem: true
+        case .keepBoth: [.music, .volume, .brightness, .backlight].contains(type)
+        case .off: type == .music
+        }
+    }
+
     static func shouldPresentSneakPeek(
-        type: SneakContentType, provider: OSDControlSource?, osdReplacement: Bool,
+        type: SneakContentType, provider: OSDControlSource?, mode: OSDPresentationMode,
         volumeSource: OSDControlSource, brightnessSource: OSDControlSource
     ) -> Bool {
-        if type != .music && !osdReplacement { return false }
+        guard modeAllowsSneakPeek(type: type, mode: mode) else { return false }
         guard let provider else { return true }
+        // Sources only apply to the replacement; Keep both follows the system.
+        if mode == .keepBoth { return provider == .builtin }
         switch type {
         case .volume: return volumeSource == provider
         case .brightness: return brightnessSource == provider
@@ -318,12 +368,7 @@ final class BoringViewCoordinator: ObservableObject {
         status: Bool, type: SneakContentType, duration: TimeInterval = 1.5, value: CGFloat = 0,
         icon: String = "", accent: Color? = nil, targetScreenUUID: String? = nil
     ) {
-        if type != .music {
-            // close()
-            if !Defaults[.osdReplacement] {
-                return
-            }
-        }
+        guard Self.modeAllowsSneakPeek(type: type, mode: .current) else { return }
 
         Task { @MainActor in
             // Helper to update state for a specific UUID
@@ -379,15 +424,21 @@ final class BoringViewCoordinator: ObservableObject {
         // Capability discovery performs a same-value brightness write. Refresh
         // only through the enabled built-in lifecycle; disabling invalidates it.
         BrightnessManager.shared.invalidateTopology()
-        if NotchSpaceManager.shared.notchSpace.windows.isEmpty {
-            BetterDisplayManager.shared.stopObserving()
-            LunarManager.shared.stopListening()
-            LunarManager.shared.configureLunarOSD(hide: false)
-            MediaKeyInterceptor.shared.stop()
-            return
+        let mode: OSDPresentationMode =
+            NotchSpaceManager.shared.notchSpace.windows.isEmpty ? .off : .current
+
+        // Keep both has no key events to react to: brightness and keyboard
+        // backlight are watched only while that mode is on (volume has
+        // CoreAudio listeners).
+        if mode == .keepBoth {
+            BrightnessManager.shared.startPassiveMonitoring()
+            KeyboardBacklightManager.shared.startPassiveMonitoring()
+        } else {
+            BrightnessManager.shared.stopPassiveMonitoring()
+            KeyboardBacklightManager.shared.stopPassiveMonitoring()
         }
 
-        guard Defaults[.osdReplacement] else {
+        guard mode == .replaceSystem else {
             BetterDisplayManager.shared.stopObserving()
             LunarManager.shared.stopListening()
             LunarManager.shared.configureLunarOSD(hide: false)

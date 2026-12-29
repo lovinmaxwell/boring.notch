@@ -32,9 +32,11 @@ struct PowerStatusNotice: View {
 
             ZStack(alignment: .trailing) {
                 label.hidden()
+                // Read here, on the main actor: the animator closure is not isolated.
+                let isStatic = reduceMotion || !batteryModel.isCharging
                 battery
                     .keyframeAnimator(initialValue: CGFloat(1), trigger: pulse) { view, scale in
-                        view.scaleEffect(reduceMotion || !batteryModel.isCharging ? 1 : scale)
+                        view.scaleEffect(isStatic ? 1 : scale)
                     } keyframes: { _ in
                         CubicKeyframe(0.88, duration: 0.12)
                         SpringKeyframe(1, duration: 0.36, spring: .snappy)

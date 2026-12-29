@@ -20,6 +20,7 @@ struct ContentView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var codexActivityManager = CodexActivityManager.shared
+    @ObservedObject var pdfSummaryState = AppleIntelligencePDFSummaryState.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var networkModel = NetworkStatusViewModel.shared
     @ObservedObject var recordingManager = ScreenRecordingManager.shared
@@ -30,6 +31,7 @@ struct ContentView: View {
     @ObservedObject var notificationManager = SystemNotificationManager.shared
     @ObservedObject var meetingManager = MeetingAlertManager.shared
     @ObservedObject var microphoneMonitor = MicrophoneActivityMonitor.shared
+    @ObservedObject var eyeBreakReminder = EyeBreakReminderManager.shared
     /// Which entry of the closed-notch activity stack is on top.
     @State private var activityIndex: Int = 0
     @ObservedObject var dailyPlanningManager = DailyPlanningManager.shared
@@ -58,6 +60,20 @@ struct ContentView: View {
     @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.hapticStrength) var hapticStrength
     @Default(.menuBarCollisionBehavior) var menuBarCollisionBehavior
+    @Default(.useCustomBorderColor) var useCustomBorderColor
+    @Default(.customBorderColorData) var customBorderColorData
+    @Default(.notchBorderWidth) var notchBorderWidth
+    @Default(.cornerRadiusScaling) var cornerRadiusScaling
+    @Default(.showNotchVisualizer) var showNotchVisualizer
+    @Default(.notchVisualizerBreathing) var notchBreathing
+    @Default(.realtimeAudioWaveform) var realtimeAudioWaveform
+    @ObservedObject var audioCapture = AudioCaptureManager.shared
+    @Default(.enableGestures) private var enableGestures
+    @Default(.enableTabSwipeGesture) private var enableTabSwipeGesture
+
+    /// Delayed mirror of notchState == .closed so the border's shoulder curves only
+    /// appear after the close spring animation has mostly finished.
+    @State private var notchVisuallyClosedForCurves: Bool = true
 
     private var isMenuBarCollisionActive: Bool {
         vm.notchState == .closed
@@ -132,6 +148,16 @@ struct ContentView: View {
             return displayClosedNotchHeight > 0 ? baseClosedTop : 0
         }
         return max(0, baseClosedTop * scaleFactor)
+    }
+
+    /// Bars show only for the small notch, while real-time audio capture is running.
+    private var showBarsVisualizer: Bool {
+        showNotchVisualizer && realtimeAudioWaveform && audioCapture.isCapturing
+            && vm.notchState == .closed && !isHovering && musicManager.isPlaying && !vm.hideOnClosed
+    }
+
+    private var barsHorizontalInset: CGFloat {
+        topCornerRadius + cornerRadiusInsets.closed.bottom * (cornerRadiusScaleFactor ?? 1)
     }
 
     private var topCornerRadius: CGFloat {
@@ -223,6 +249,11 @@ struct ContentView: View {
             items.append(.notification(notification))
         }
 
+        // A break lasts seconds, so it goes ahead of everything that can wait.
+        if let eyeBreak = eyeBreakReminder.banner {
+            items.append(.eyeBreak(eyeBreak))
+        }
+
         if codexActivityManager.isEnabled && codexActivityManager.activeActivityCount > 0 {
             items.append(.codex)
         }
@@ -286,6 +317,7 @@ struct ContentView: View {
         // stretching it to the full panel height surrounds two lines of text
         // with empty black.
         if meetingManager.alert != nil { return 118 }
+        if eyeBreakReminder.banner != nil { return 118 }
         return Defaults[.compactMode] ? nil : vm.notchSize.height
     }
 
@@ -297,6 +329,7 @@ struct ContentView: View {
         vm.notchState == .open
             && notificationManager.activeNotification == nil
             && meetingManager.alert == nil
+            && eyeBreakReminder.banner == nil
             && (!Defaults[.compactMode] || codexActivityManager.isShowingDetails)
     }
 
@@ -376,9 +409,9 @@ struct ContentView: View {
             switch activity {
             case .notification, .codex:
                 chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
-            case .meeting:
-                // Glyph on one wing, "in 2 min" on the other; the text side
-                // is the wider of the two.
+            case .meeting, .eyeBreak:
+                // Glyph on one wing, "in 2 min" (or the break countdown) on
+                // the other; the text side is the wider of the two.
                 chinWidth += (2 * max(44, 2.4 * max(0, displayClosedNotchHeight - 12)) + 20)
             case .microphone:
                 chinWidth += (2 * max(0, displayClosedNotchHeight - 12) + 20)
@@ -549,6 +582,36 @@ struct ContentView: View {
                             MuteIndicatorEdges(isNotchClosed: vm.notchState == .closed, shape: currentNotchShape)
                         }
                     }
+                    .overlay {
+                        if useCustomBorderColor {
+                            let borderStyle = StrokeStyle(
+                                lineWidth: CGFloat(notchBorderWidth),
+                                lineCap: .round,
+                                lineJoin: .round
+                            )
+                            // Non-notch displays (external monitors) have no physical camera cutout,
+                            // so the upper shoulder curves should never appear regardless of state.
+                            let screenHasNotch = vm.screenUUID
+                                .flatMap { NSScreen.screen(withUUID: $0) }
+                                .map { $0.safeAreaInsets.top > 0 } ?? false
+                            let showUpperCurves = cornerRadiusScaling || (screenHasNotch && notchVisuallyClosedForCurves)
+                            ZStack {
+                                NotchBorderShape(
+                                    topCornerRadius: topCornerRadius,
+                                    bottomCornerRadius: currentBottomCornerRadius,
+                                    topInset: showUpperCurves ? topCornerRadius : 0
+                                )
+                                .stroke(Color.effectiveBorder, style: borderStyle)
+
+                                if showUpperCurves {
+                                    NotchUpperCurvesShape(topCornerRadius: topCornerRadius)
+                                        .stroke(Color.effectiveBorder, style: borderStyle)
+                                }
+                            }
+                            // Offset the border 0.6pt outside the notch on every side.
+                            .padding(-0.6)
+                        }
+                    }
                     .shadow(
                         color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
                             ? .black.opacity(0.7) : .clear, radius: 6
@@ -595,6 +658,19 @@ struct ContentView: View {
                             // open/close springs below keep precedence.
                             .animation(.smooth(duration: 0.3), value: closedNotchContent)
                     }
+                    .overlay(alignment: .bottom) {
+                        if showBarsVisualizer {
+                            NotchBarsVisualizer()
+                                // Stay within the flat bottom edge, not the rounded corners.
+                                .padding(.horizontal, barsHorizontalInset)
+                                // Top of the frame sits 1pt above the notch's bottom edge.
+                                .offset(y: NotchBarsVisualizer.totalHeight - 1)
+                                .allowsHitTesting(false)
+                                .transition(.opacity)
+                        }
+                    }
+                    .animation(.easeInOut(duration: 0.25), value: showBarsVisualizer)
+                    .modifier(NotchBreathing(active: showBarsVisualizer && notchBreathing, shape: currentNotchShape))
                     .contentShape(revealing(Rectangle()))
                     .allowsHitTesting(!shouldMakeNowPlayingTransparentForMenuBar)
                     .onHover { hovering in
@@ -639,6 +715,13 @@ struct ContentView: View {
                     .onChange(of: vm.notchState) { _, state in
                         if state == .open {
                             FloatingDropTargetController.shared.notchDidOpen()
+                            notchVisuallyClosedForCurves = false
+                        } else {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                                if vm.notchState == .closed {
+                                    notchVisuallyClosedForCurves = true
+                                }
+                            }
                         }
                     }
                     // A new notification always takes the front of the stack,
@@ -646,6 +729,13 @@ struct ContentView: View {
                     .onChange(of: notificationManager.activeNotification?.id) { _, newID in
                         if newID != nil { activityIndex = 0 }
                         handleNotificationAutoExpand(newID: newID)
+                    }
+                    // A starting eye break comes to the front of the stack.
+                    .onChange(of: eyeBreakReminder.banner != nil) { _, hasBreak in
+                        guard hasBreak,
+                              let index = liveActivities.firstIndex(where: { if case .eyeBreak = $0 { true } else { false } })
+                        else { return }
+                        activityIndex = index
                     }
                     // Activities disappear on their own (a notification
                     // expires, music stops). Keep the selection in range so
@@ -724,6 +814,14 @@ struct ContentView: View {
             // Tab changes are handled by BoringViewModel; this covers the Codex toggle.
             if vm.notchState == .open {
                 vm.notchSize = notchOpenSize(for: coordinator.currentView)
+            }
+        }
+        .onChange(of: pdfSummaryState.isPresented) { _, _ in
+            // The PDF summary replaces the shelf at a taller size.
+            if vm.notchState == .open {
+                withAnimation(animationSpring) {
+                    vm.notchSize = notchOpenSize(for: coordinator.currentView)
+                }
             }
         }
         .onChange(of: codexActivityManager.activeActivityCount) { _, count in
@@ -838,6 +936,8 @@ struct ContentView: View {
                                   NotificationLiveActivity(notification: notification)
                               case .meeting(let meeting):
                                   MeetingLiveActivity(alert: meeting)
+                              case .eyeBreak(let eyeBreak):
+                                  EyeBreakLiveActivity(banner: eyeBreak)
                               case .microphone:
                                   MicrophoneLiveActivity()
                               case .codex:
@@ -938,8 +1038,15 @@ struct ContentView: View {
                     } else if let meeting = meetingManager.alert {
                         MeetingExpandedView(alert: meeting)
                             .id(meeting.eventID)
+                    } else if let eyeBreak = eyeBreakReminder.banner {
+                        EyeBreakExpandedView(banner: eyeBreak)
                     } else if codexActivityManager.isShowingDetails && coordinator.currentView == .music {
                         CodexActivityDetailsView()
+                    } else if pdfSummaryState.isPresented && coordinator.currentView == .shelf {
+                        AppleIntelligencePDFSummaryOverlay()
+                            .padding(.horizontal, 8)
+                            .padding(.bottom, 12)
+                            .transition(.opacity.combined(with: .move(edge: .trailing)))
                     } else if Defaults[.compactMode] && !vm.shelfOpenedByDrag {
                         // Player only — no tab switching, so currentView is
                         // ignored here rather than offering a shelf the
@@ -962,6 +1069,8 @@ struct ContentView: View {
                             isHoveringMusicArea = false
                         }
                     } else {
+                        ZStack {
+                        Group {
                         switch coordinator.currentView {
                         case .music:
                             NotchHomeView(
@@ -989,6 +1098,8 @@ struct ContentView: View {
                                 .environmentObject(vm)
                         case .stats:
                             SystemStatsView()
+                        case .screenTime:
+                            ScreenTimeView()
                         case .timer:
                             if Defaults[.enablePomodoro] {
                                 PomodoroView()
@@ -997,6 +1108,32 @@ struct ContentView: View {
                                     albumArtNamespace: albumArtNamespace,
                                     horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
                                     isHoveringMusicArea: $isHoveringMusicArea
+                                )
+                            }
+                        case .capture:
+                            CaptureView()
+                        case .battery:
+                            BatteryInfoPageView()
+                        case .bibleVerse:
+                            BibleVersePanelView()
+                        case .dock:
+                            DockView()
+                        case .notifications:
+                            NotificationHistoryView()
+                        case .camera:
+                            CameraTabView()
+                        }
+                        }
+                        // One identity per tab, so a tab change is a removal plus an insertion
+                        // that picks up the transition (a cross-fade unless tab swipes are on).
+                        .id(coordinator.currentView)
+                        .transition(tabSlideEnabled ? tabSlide : .opacity)
+                    }
+                        .background {
+                            if tabSlideEnabled {
+                                TabSwipeMonitor(
+                                    yieldsToMediaGestures: Defaults[.enableHorizontalMediaGestures]
+                                        && isHorizontalMediaGestureContext
                                 )
                             }
                         }
@@ -1575,6 +1712,7 @@ extension ContentView {
               coordinator.currentView != .dailyPlanning,
               !vm.isHoveringCalendar,
               !vm.isHoveringTodos,
+              !vm.isHoveringLyrics,
               !vm.isScrollGestureActive else { return }
 
         withAnimation(animationSpring) {
@@ -1620,7 +1758,8 @@ extension ContentView {
         feedback: CGFloat,
         action: () -> Void
     ) {
-        guard isHorizontalMediaGestureContext else {
+        // Scrolling the lyrics strip must not skip the track.
+        guard isHorizontalMediaGestureContext, !vm.isHoveringLyrics else {
             resetHorizontalMediaGesture()
             return
         }
@@ -1661,6 +1800,20 @@ extension ContentView {
                 }
             }
         }
+    }
+
+    /// Same condition as `BoringViewCoordinator.tabSlideEnabled`, observed so the view updates.
+    private var tabSlideEnabled: Bool {
+        enableGestures && enableTabSwipeGesture
+    }
+
+    /// Tabs slide in from the side you're moving towards (like pages), with a fade.
+    private var tabSlide: AnyTransition {
+        let d = coordinator.tabDirection
+        return .asymmetric(
+            insertion: .offset(x: 60 * d).combined(with: .opacity),
+            removal: .offset(x: -60 * d).combined(with: .opacity)
+        )
     }
 
     private var isHorizontalMediaGestureContext: Bool {

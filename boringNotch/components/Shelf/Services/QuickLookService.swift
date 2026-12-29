@@ -101,7 +101,7 @@ final class QuickLookService: ObservableObject {
             return
         }
 
-        let urls: [URL] = ShelfStateViewModel.shared.items.compactMap { item in
+        let urls: [URL] = ShelfStateViewModel.shared.displayItems.compactMap { item in
             guard selectedIDs.contains(item.id) else { return nil }
             if let fileURL = item.fileURL {
                 return fileURL

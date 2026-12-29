@@ -10,18 +10,23 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notch
     case appearance
     case media
+    case visualizer
     case calendar
     case calendarLayout
     case dailyPlanning
     case notes
     case keepAwake
+    case wellness
     case codex
     case shelf
+    case dock
     case todos
     case weather
     case stats
     case clipboard
     case timer
+    case screenTime
+    case capture
     case mirror
     case battery
     case osd
@@ -43,18 +48,23 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: "Notch"
         case .appearance: "Appearance"
         case .media: "Media"
+        case .visualizer: "Visualizer"
         case .calendar: "Calendar"
         case .calendarLayout: "Calendar Layout"
         case .dailyPlanning: "Planning & Review"
         case .notes: "Notes"
         case .keepAwake: "Keep Awake"
+        case .wellness: "Wellness"
         case .codex: "Codex"
         case .shelf: "Shelf"
+        case .dock: "Dock"
         case .todos: "Todos"
         case .weather: "Weather"
         case .stats: "System Stats"
         case .clipboard: "Clipboard"
         case .timer: "Timer"
+        case .screenTime: "Screen Time"
+        case .capture: "Capture"
         case .mirror: "Mirror"
         case .battery: "Battery"
         case .osd: "OSD"
@@ -71,18 +81,23 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notch: .custom("notch")
         case .appearance: .system("paintbrush")
         case .media: .system("play.rectangle")
+        case .visualizer: .system("waveform")
         case .calendar: .system("calendar")
         case .calendarLayout: .system("arrow.left.and.right")
         case .dailyPlanning: .system("sun.horizon")
         case .notes: .system("note.text")
         case .keepAwake: .system("cup.and.heat.waves")
+        case .wellness: .system("eye")
         case .codex: .system("terminal.fill")
         case .shelf: .system("tray.and.arrow.down")
+        case .dock: .system("bookmark.fill")
         case .todos: .system("checklist")
         case .weather: .system("cloud.sun.fill")
         case .stats: .system("cpu")
         case .clipboard: .system("doc.on.clipboard")
         case .timer: .system("timer")
+        case .screenTime: .system("hourglass")
+        case .capture: .system("camera.viewfinder")
         case .mirror: .system("video")
         case .battery: .system("battery.100.bolt")
         case .osd: .system("dial.medium.fill")
@@ -102,18 +117,23 @@ extension SettingsTab {
         case .notch: NotchSettingsView.SearchKey.entries
         case .appearance: AppearanceSettingsView.SearchKey.entries
         case .media: MediaSettingsView.SearchKey.entries
+        case .visualizer: VisualizerSettingsView.SearchKey.entries
         case .calendar: CalendarSettings.SearchKey.entries
         case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
         case .dailyPlanning: DailyPlanningSettingsView.SearchKey.entries
         case .notes: NotesSettings.SearchKey.entries
         case .keepAwake: KeepAwake.SearchKey.entries
+        case .wellness: WellnessSettings.SearchKey.entries
         case .codex: CodexActivitySettingsView.SearchKey.entries
         case .shelf: ShelfSettingsView.SearchKey.entries
+        case .dock: DockSettingsView.SearchKey.entries
         case .todos: TodoSettings.SearchKey.entries
         case .weather: WeatherSettings.SearchKey.entries
         case .stats: SystemStatsSettingsView.SearchKey.entries
         case .clipboard: ClipboardSettings.SearchKey.entries
         case .timer: PomodoroSettingsView.SearchKey.entries
+        case .screenTime: ScreenTimeSettings.SearchKey.entries
+        case .capture: CaptureSettingsView.SearchKey.entries
         case .mirror: WebcamSettingsView.SearchKey.entries
         case .battery: BatterySettingsView.SearchKey.entries
         case .osd: OSDSettings.SearchKey.entries

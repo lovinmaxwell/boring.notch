@@ -2,23 +2,32 @@
 //  SystemStatsView.swift
 //  boringNotch
 //
-//  The Stats tab: CPU and memory gauges.
+//  The Stats tab: CPU and memory gauges, plus optional GPU and CPU
+//  temperature gauges.
 //
 
 import AppKit
+import Defaults
 import SwiftUI
 
 struct SystemStatsView: View {
     @ObservedObject private var stats = SystemStatsManager.shared
+    @Default(.systemStatsShowGPU) private var showGPU
+    @Default(.systemStatsShowCPUTemperature) private var showCPUTemperature
+
+    /// Four gauges must still fit the narrowest open notch.
+    private var isCompact: Bool { showGPU && showCPUTemperature }
+    private var detailWidth: CGFloat { isCompact ? 96 : 110 }
 
     var body: some View {
-        HStack(spacing: 24) {
+        HStack(spacing: isCompact ? 12 : 24) {
             StatGauge(
                 title: "CPU",
                 icon: "cpu",
                 fraction: stats.cpuUsage,
                 detail: String(localized: "\(ProcessInfo.processInfo.activeProcessorCount) cores",
-                              comment: "System stats: number of processor cores shown under the CPU gauge")
+                              comment: "System stats: number of processor cores shown under the CPU gauge"),
+                detailWidth: detailWidth
             )
             StatGauge(
                 title: "Memory",
@@ -28,8 +37,34 @@ struct SystemStatsView: View {
                     let used = ByteCountFormatter.string(fromByteCount: Int64($0.used), countStyle: .memory)
                     let total = ByteCountFormatter.string(fromByteCount: Int64($0.total), countStyle: .memory)
                     return "\(used) / \(total)"
-                }
+                },
+                detailWidth: detailWidth
             )
+            if showGPU {
+                StatGauge(
+                    title: "GPU",
+                    icon: "square.stack.3d.up",
+                    fraction: stats.gpuUsage,
+                    detail: nil,
+                    detailWidth: detailWidth
+                )
+            }
+            if showCPUTemperature {
+                StatGauge(
+                    title: "Temperature",
+                    icon: "thermometer.medium",
+                    // The ring fills toward 100 °C, where Macs throttle hard.
+                    fraction: stats.cpuTemperature.map { min(1, max(0, $0 / 100)) },
+                    detail: String(localized: "CPU average",
+                                   comment: "System stats: shown under the temperature gauge"),
+                    valueText: stats.cpuTemperature.map {
+                        Measurement(value: $0, unit: UnitTemperature.celsius)
+                            .formatted(.measurement(width: .narrow, usage: .asProvided,
+                                                    numberFormatStyle: .number.precision(.fractionLength(0))))
+                    },
+                    detailWidth: detailWidth
+                )
+            }
         }
         .fixedSize()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -50,6 +85,9 @@ private struct StatGauge: View {
     /// nil while the first reading is still being measured.
     let fraction: Double?
     let detail: String?
+    /// Replaces the percentage in the ring, e.g. for a temperature.
+    var valueText: String? = nil
+    var detailWidth: CGFloat = 110
     /// What the ring draws. Follows `fraction`, but only animates big moves.
     @State private var ringFraction: Double = 0
 
@@ -71,7 +109,7 @@ private struct StatGauge: View {
                     Image(systemName: icon)
                         .font(.system(size: 12))
                         .foregroundStyle(.gray)
-                    Text(fraction.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–")
+                    Text(valueText ?? fraction.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–")
                         .font(.system(size: 15, weight: .semibold).monospacedDigit())
                         .contentTransition(.numericText())
                         .frame(width: 56)
@@ -91,7 +129,7 @@ private struct StatGauge: View {
                     .font(.system(size: 12, weight: .medium))
                 Text(detail ?? " ")
                     .font(.system(size: 10).monospacedDigit())
-                    .frame(width: 110)
+                    .frame(width: detailWidth)
                     .foregroundStyle(.gray)
             }
         }

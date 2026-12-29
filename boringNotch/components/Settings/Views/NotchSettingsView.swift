@@ -203,6 +203,10 @@ struct NotchSettingsView: View {
             }
             Toggle("Remember last tab", isOn: $coordinator.openLastTabByDefault)
                 .settingsSearchAnchor(SearchKey.rememberLastTab)
+            Defaults.Toggle(key: .closeNotchOnClickOutside) {
+                Text("Close notch when clicking outside it")
+            }
+            .settingsSearchAnchor(SearchKey.closeOnClickOutside)
             if openNotchOnHover {
                 Slider(value: $minimumHoverDuration, in: 0...1, step: 0.1) {
                     HStack {
@@ -311,6 +315,10 @@ struct NotchSettingsView: View {
                     Text("Close gesture")
                 }
                 .settingsSearchAnchor(SearchKey.closeGesture)
+                Defaults.Toggle(key: .enableTabSwipeGesture) {
+                    Text("Swipe horizontally to switch tabs")
+                }
+                .settingsSearchAnchor(SearchKey.tabSwipeGesture)
                 Slider(value: $gestureSensitivity, in: 100...300, step: 100) {
                     HStack {
                         Text("Gesture sensitivity")
@@ -390,6 +398,7 @@ extension NotchSettingsView {
         case openOnHover
         case haptics
         case rememberLastTab
+        case closeOnClickOutside
         case hoverDelay
         case animation
         case animationSpeed
@@ -397,6 +406,7 @@ extension NotchSettingsView {
         case gestures
         case horizontalMediaGestures
         case closeGesture
+        case tabSwipeGesture
         case gestureSensitivity
         case normalizeGestureDirection
         case shadow
@@ -417,6 +427,7 @@ extension NotchSettingsView {
             case .openOnHover: .init("Open notch on hover", section: "Behavior")
             case .haptics: .init("Enable haptic feedback", section: "Behavior")
             case .rememberLastTab: .init("Remember last tab", section: "Behavior")
+            case .closeOnClickOutside: .init("Close notch when clicking outside it", section: "Behavior")
             case .hoverDelay: .init("Hover delay", section: "Behavior", revealedBy: .openOnHover)
             case .animation: .init("Notch animation", section: "Behavior")
             case .animationSpeed: .init("Animation speed", section: "Behavior", revealedBy: .animation)
@@ -425,6 +436,7 @@ extension NotchSettingsView {
             case .horizontalMediaGestures:
                 .init("Change media with horizontal gestures", section: "Gestures", revealedBy: .gestures)
             case .closeGesture: .init("Close gesture", section: "Gestures", revealedBy: .gestures)
+            case .tabSwipeGesture: .init("Swipe horizontally to switch tabs", section: "Gestures", revealedBy: .gestures)
             case .gestureSensitivity: .init("Gesture sensitivity", section: "Gestures", revealedBy: .gestures)
             case .normalizeGestureDirection: .init("Normalize gesture direction", section: "Gestures")
             case .shadow: .init("Enable window shadow", section: "Window")
