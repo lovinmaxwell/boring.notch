@@ -50,6 +50,12 @@ struct MusicControllerSelectionView: View {
                             Link("View on GitHub: pear-devs/pear-desktop", destination: url)
                                 .font(.subheadline)
                         }
+
+                        if controller == .youtubeMusicPWA,
+                           let url = URL(string: "https://github.com/TheBoredTeam/boring.notch/tree/dev/chrome-extension") {
+                            Link("Get the browser extension", destination: url)
+                                .font(.subheadline)
+                        }
                     }
                 }
                 .padding()
@@ -178,6 +184,11 @@ extension MediaControllerType {
             LocalizedStringResource(
                 "Connects to the Kaset app (native YouTube Music client) via AppleScript.",
                 comment: "Onboarding description of the Kaset music source."
+            )
+        case .youtubeMusicPWA:
+            LocalizedStringResource(
+                "Uses the official YouTube Music website in your browser. Requires the Boring Notch browser extension and a pairing token.",
+                comment: "Onboarding description of the YouTube Music (Browser) source."
             )
         }
     }

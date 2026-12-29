@@ -197,6 +197,9 @@ enum AccessibilityPermission {
 
 // Define notification names at file scope
 extension Notification.Name {
+    // MARK: - Media
+    static let browserBridgeConnectionChanged = Notification.Name("browserBridgeConnectionChanged")
+
     // MARK: - Display
     static let selectedScreenChanged = Notification.Name("SelectedScreenChanged")
     static let notchHeightChanged = Notification.Name("NotchHeightChanged")
@@ -223,6 +226,7 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
     case spotify
     case youtubeMusic
     case kaset
+    case youtubeMusicPWA
 
     var id: String { self.rawValue }
 
@@ -233,6 +237,7 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
         case "spotify", "Spotify": self = .spotify
         case "youtubeMusic", "YouTube Music": self = .youtubeMusic
         case "kaset", "Kaset": self = .kaset
+        case "youtubeMusicPWA": self = .youtubeMusicPWA
         default: return nil
         }
     }
@@ -262,6 +267,8 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
             "YouTube Music"
         case .kaset:
             "Kaset"
+        case .youtubeMusicPWA:
+            LocalizedStringResource("YouTube Music (Browser)", comment: "Music source backed by the YouTube Music website through the browser extension.")
         }
     }
 
@@ -1026,6 +1033,9 @@ extension Defaults.Keys {
     static let enableSpotifyQueue = Key<Bool>("enableSpotifyQueue", default: false)
     /// Client ID of the user's own Spotify app (public in the PKCE flow, so not a secret).
     static let spotifyClientID = Key<String>("spotifyClientID", default: "")
+    // MARK: Browser Bridge (YouTube Music web player)
+    // The pairing token is a secret and lives in the Keychain (BrowserBridgePairing).
+    static let browserBridgePort = Key<Int>("browserBridgePort", default: Int(BrowserBridgeConfiguration.defaultPort))
 
     // MARK: Advanced Settings
     static let useCustomAccentColor = Key<Bool>("useCustomAccentColor", default: false)

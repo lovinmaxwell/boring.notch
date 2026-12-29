@@ -95,6 +95,21 @@ final class MusicManager: ObservableObject {
     private var activeSourceTypes: [MediaControllerType]?
     private var sourceConfigurationCancellable: AnyCancellable?
 
+    /// Whether the current source is reachable right now. Settings uses this to show
+    /// live connection state for sources that depend on an external component.
+    var isActiveControllerLive: Bool {
+        activeController?.isActive() ?? false
+    }
+
+    /// Identifier of the browser extension driving playback, when that is the active
+    /// source. Nil for every other source.
+    var connectedBrowserExtensionIdentifier: String? {
+        get async {
+            guard let controller = activeController as? YouTubeMusicPWAController else { return nil }
+            return await controller.connectedExtensionIdentifier
+        }
+    }
+
     // Published properties for UI
     @Published var songTitle: String = ""
     @Published var artistName: String = ""
@@ -161,6 +176,7 @@ final class MusicManager: ObservableObject {
     private var transitionWorkItem: DispatchWorkItem?
 
     private var pearPortObserver: AnyCancellable?
+    private var browserBridgePortObserver: AnyCancellable?
 
     // MARK: - Initialization
     init() {
@@ -205,6 +221,27 @@ final class MusicManager: ObservableObject {
                 self.activateController(YouTubeMusicController(configuration: configuration), type: .youtubeMusic)
             }
         }
+
+        browserBridgePortObserver = Defaults.publisher(.browserBridgePort, options: []).sink { [weak self] change in
+            Task { @MainActor [weak self] in
+                guard let self, !self.isDestroyed,
+                      self.effectiveMediaController == .youtubeMusicPWA,
+                      change.newValue != change.oldValue,
+                      Defaults[.browserBridgePort] == change.newValue,
+                      BrowserBridgeConfiguration.validPorts.contains(change.newValue)
+                else { return }
+                // Rebinding the listener means a new controller; the old one closes its port.
+                self.activateController(
+                    YouTubeMusicPWAController(port: UInt16(change.newValue)),
+                    type: .youtubeMusicPWA
+                )
+            }
+        }
+    }
+
+    /// Hands a regenerated pairing token to the running bridge, if that source is active.
+    func browserBridgeTokenDidChange(_ token: String) {
+        (activeController as? YouTubeMusicPWAController)?.updatePairingToken(token)
     }
 
     private static func migrateMediaControllerPreferenceIfNeeded() {
@@ -238,6 +275,7 @@ final class MusicManager: ObservableObject {
         isDestroyed = true
         pearPortObserver = nil
         sourceConfigurationCancellable = nil
+        browserBridgePortObserver = nil
 
         debounceIdleTask?.cancel()
         trackCommandTask?.cancel()
@@ -406,6 +444,7 @@ final class MusicManager: ObservableObject {
         for leaf in leafControllers(of: controller) {
             (leaf as? any NowPlayingRuntimeControlling)?.stopRuntimeStream()
             (leaf as? YouTubeMusicController)?.stopConnection()
+            (leaf as? YouTubeMusicPWAController)?.stopBridge()
         }
     }
 
@@ -560,6 +599,8 @@ final class MusicManager: ObservableObject {
             )
         case .kaset:
             KasetController()
+        case .youtubeMusicPWA:
+            YouTubeMusicPWAController(port: BrowserBridgeConfiguration.validPort(Defaults[.browserBridgePort]))
         }
     }
 

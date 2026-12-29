@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		64A8DEF12A0FF3A965DE30E4 /* PWA in Sources */ = {isa = PBXBuildFile; fileRef = 225B0B45F6FD265FA563DFCA /* PWA */; };
+		74D8333D196201B262908399 /* YouTube in Sources */ = {isa = PBXBuildFile; fileRef = 1ADA785F254D4A0D33484B82 /* YouTube */; };
 		9833814AAB65D784EC78726F /* NotchTimeDateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1736DEB32D3DF2BDD3C10 /* NotchTimeDateViews.swift */; };
 		72F59E3EFA2A64DA064DD407 /* SpotifyQueueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5012121416EDC4CD1343665 /* SpotifyQueueView.swift */; };
 		8877AF20EAEEEBD38577143E /* Spotify in Sources */ = {isa = PBXBuildFile; fileRef = C452401EF1BEB8257004CEA2 /* Spotify */; };
@@ -312,6 +314,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		225B0B45F6FD265FA563DFCA /* PWA */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PWA; sourceTree = "<group>"; };
+		1ADA785F254D4A0D33484B82 /* YouTube */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTube; sourceTree = "<group>"; };
 		D0E1736DEB32D3DF2BDD3C10 /* NotchTimeDateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchTimeDateViews.swift; sourceTree = "<group>"; };
 		D5012121416EDC4CD1343665 /* SpotifyQueueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyQueueView.swift; sourceTree = "<group>"; };
 		C452401EF1BEB8257004CEA2 /* Spotify */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spotify; sourceTree = "<group>"; };
@@ -859,6 +863,7 @@
 		1153BD8E2D986B1F00979FB0 /* MediaControllers */ = {
 			isa = PBXGroup;
 			children = (
+				1ADA785F254D4A0D33484B82 /* YouTube */,
 				C452401EF1BEB8257004CEA2 /* Spotify */,
 				E73ABA85DCCF665974F408C8 /* PriorityMediaController.swift */,
 				5B33CBAEA2E0716842D35D6F /* MediaChannelPolicy.swift */,
@@ -1227,6 +1232,7 @@
 		600E881A3042DEAD00B17BFC /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
+				225B0B45F6FD265FA563DFCA /* PWA */,
 				8137A8BA990F4D9CBA56CC7A /* Shared */,
 			);
 			name = "Recovered References";
@@ -1504,6 +1510,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				64A8DEF12A0FF3A965DE30E4 /* PWA in Sources */,
+				74D8333D196201B262908399 /* YouTube in Sources */,
 				9833814AAB65D784EC78726F /* NotchTimeDateViews.swift in Sources */,
 				72F59E3EFA2A64DA064DD407 /* SpotifyQueueView.swift in Sources */,
 				8877AF20EAEEEBD38577143E /* Spotify in Sources */,

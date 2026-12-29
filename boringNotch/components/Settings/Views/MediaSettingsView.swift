@@ -92,6 +92,10 @@ struct MediaSettingsView: View {
                 .onAppear { pearPortText = String(pearAPIPort) }
             }
 
+            if musicManager.preferredMediaController == .youtubeMusicPWA {
+                BrowserBridgeSettingsSection()
+            }
+
             Section {
                 Toggle(
                     "Show music live activity",
