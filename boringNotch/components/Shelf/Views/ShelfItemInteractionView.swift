@@ -205,7 +205,7 @@ struct ShelfItemInteractionView<DragPreview: View>: NSViewRepresentable {
 
             if Defaults[.autoRemoveShelfItems] && !operation.isEmpty {
                 for item in draggedItems {
-                    ShelfStateViewModel.shared.remove(item)
+                    ShelfStateViewModel.shared.remove(item, keepingStoredData: true)
                 }
             }
             draggedItems.removeAll()
