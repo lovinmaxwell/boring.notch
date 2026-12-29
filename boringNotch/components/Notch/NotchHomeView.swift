@@ -173,7 +173,13 @@ struct MusicControlsView: View {
             songInfoAndSlider
                 .drawingGroup()
                 .compositingGroup()
-                .overlay(alignment: .topTrailing) { audioSourceSwitcher }
+                .overlay(alignment: .topTrailing) {
+                    HStack(alignment: .top, spacing: 4) {
+                        PlayingSourceSwitcher()
+                            .padding(.top, showsLyricsStrip ? 2 : 10)
+                        audioSourceSwitcher
+                    }
+                }
             slotToolbar
         }
         .buttonStyle(PlainButtonStyle())
@@ -191,7 +197,8 @@ struct MusicControlsView: View {
 
     /// Room kept free next to the title for the source arrows
     private var switcherReservedWidth: CGFloat {
-        musicManager.audioSources.count > 1 ? 68 : 0
+        (musicManager.audioSources.count > 1 ? 68 : 0)
+            + (PlayingSourceSwitcher.isShown(musicManager) ? PlayingSourceSwitcher.width + 4 : 0)
     }
 
     /// Arrows to cycle between browser tabs that play audio

@@ -25,15 +25,11 @@ struct BatteryView: View {
 
     /// Determines the color of the battery based on its status.
     var batteryColor: Color {
-        if isInLowPowerMode {
-            return .yellow
-        } else if levelBattery <= 20 && !isCharging && !isPluggedIn {
-            return .red
-        } else if isCharging || isPluggedIn || levelBattery == 100 {
-            return .green
-        } else {
-            return .white
-        }
+        BatteryTint.of(
+            level: levelBattery, isCharging: isCharging, isPluggedIn: isPluggedIn,
+            isInLowPowerMode: isInLowPowerMode, graded: Defaults[.batteryGradedColors],
+            lowThreshold: Defaults[.batteryLowThreshold]
+        ).color
     }
 
     /// The outline is an SF Symbol scaled by width, so everything drawn

@@ -44,16 +44,19 @@ struct InlineOSDLeading: View {
     let accent: Color?
     let width: CGFloat
     let height: CGFloat
+    @Default(.inlineOSDIconOnly) private var iconOnly
 
     var body: some View {
         HStack(spacing: 5) {
             OSDIconView(eventType: type, icon: icon, value: value, accent: accent)
-            Text(osdTypeName(type))
-                .font(.subheadline)
-                .fontWeight(.medium)
-                .lineLimit(1)
-                .allowsTightening(true)
-                .contentTransition(.numericText())
+            if !iconOnly {
+                Text(osdTypeName(type))
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
+                    .allowsTightening(true)
+                    .contentTransition(.numericText())
+            }
         }
         .frame(width: width, height: height, alignment: .leading)
     }
@@ -81,10 +84,14 @@ struct InlineOSDTrailing: View {
     let width: CGFloat
     let height: CGFloat
     @Default(.showClosedNotchOSDPercentage) private var showPercentage
+    @Default(.inlineOSDIconOnly) private var iconOnly
 
     var body: some View {
         HStack {
-            if type == .mic {
+            if type == .mic && iconOnly {
+                // The icon already shows muted or not; no words in this style.
+                Spacer(minLength: 0)
+            } else if type == .mic {
                 Text(LocalizedStringKey(value.isZero ? "muted" : "unmuted"))
                     .foregroundStyle(.gray)
                     .lineLimit(1)
@@ -101,9 +108,9 @@ struct InlineOSDTrailing: View {
                     }
                 }, accentColor: accent, compact: true)
                 .frame(maxWidth: .infinity)
-                if type == .volume && value.isZero {
+                if type == .volume && value.isZero && !iconOnly {
                     Text("muted").modifier(OSDValueStyle())
-                } else if showPercentage {
+                } else if InlineOSDStyle.showsValue(iconOnly: iconOnly, showPercentage: showPercentage) {
                     Text(value, format: .percent.precision(.fractionLength(0)))
                         .modifier(OSDValueStyle())
                 }

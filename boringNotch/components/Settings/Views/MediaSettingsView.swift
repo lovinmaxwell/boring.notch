@@ -132,6 +132,16 @@ struct MediaSettingsView: View {
                     Text("Show lyrics in closed notch")
                 }
                 .disabled(!coordinator.musicLiveActivityEnabled)
+                Defaults.Toggle(key: .closedNotchQuickControls) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Quick controls on the closed notch")
+                        Text("Hover the artwork to see the song, click the visualizer to play or pause, without opening the notch.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(!coordinator.musicLiveActivityEnabled)
+                .settingsSearchAnchor(SearchKey.quickControls)
                 Toggle("Show sneak peek on playback changes", isOn: $enableSneakPeek)
                     .settingsSearchAnchor(SearchKey.sneakPeek)
                 Picker("Sneak Peek Style", selection: $sneakPeekStyles) {
@@ -497,6 +507,7 @@ extension MediaSettingsView {
         case fullScreenBehavior
         case fullscreenActivities
         case hideWhenPlayerFrontmost
+        case quickControls
         case lyrics
         case liveLyrics
         case remainingTime
@@ -530,6 +541,7 @@ extension MediaSettingsView {
             case .fullScreenBehavior: .init("Full screen behavior", section: "Media playback live activity")
             case .fullscreenActivities: .init("Show over full-screen apps", keywords: ["timer", "meetings", "battery", "fullscreen"])
             case .hideWhenPlayerFrontmost: .init("Hide while the player app is in front", section: "Media playback live activity")
+            case .quickControls: .init("Quick controls on the closed notch", keywords: ["play", "pause", "artwork"])
             case .lyrics: .init("Show lyrics below artist name", section: "Media controls")
             case .liveLyrics:
                 .init("Show flowing lyrics below artist name", section: "Media controls", keywords: ["Karaoke"])
