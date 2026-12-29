@@ -17,6 +17,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case calendarLayout
     case dailyPlanning
     case notes
+    case quickNotes
     case keepAwake
     case wellness
     case codex
@@ -27,6 +28,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case stats
     case clipboard
     case timer
+    case timers
+    case scripts
+    case cueReader
     case screenTime
     case capture
     case mirror
@@ -59,6 +63,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .calendarLayout: "Calendar Layout"
         case .dailyPlanning: "Planning & Review"
         case .notes: "Notes"
+        case .quickNotes: "Quick Notes"
         case .keepAwake: "Keep Awake"
         case .wellness: "Wellness"
         case .codex: "Codex"
@@ -69,6 +74,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .stats: "System Stats"
         case .clipboard: "Clipboard"
         case .timer: "Timer"
+        case .timers: "Timers"
+        case .scripts: "Scripts"
+        case .cueReader: "Cue Reader"
         case .screenTime: "Screen Time"
         case .capture: "Capture"
         case .mirror: "Mirror"
@@ -96,6 +104,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .calendarLayout: .system("arrow.left.and.right")
         case .dailyPlanning: .system("sun.horizon")
         case .notes: .system("note.text")
+        case .quickNotes: .system("square.and.pencil")
         case .keepAwake: .system("cup.and.heat.waves")
         case .wellness: .system("eye")
         case .codex: .system("terminal.fill")
@@ -106,6 +115,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .stats: .system("cpu")
         case .clipboard: .system("doc.on.clipboard")
         case .timer: .system("timer")
+        case .timers: .system("timer.circle")
+        case .scripts: .system("terminal")
+        case .cueReader: .system("text.alignleft")
         case .screenTime: .system("hourglass")
         case .capture: .system("camera.viewfinder")
         case .mirror: .system("video")
@@ -136,6 +148,7 @@ extension SettingsTab {
         case .calendarLayout: CalendarLayoutSettings.SearchKey.entries
         case .dailyPlanning: DailyPlanningSettingsView.SearchKey.entries
         case .notes: NotesSettings.SearchKey.entries
+        case .quickNotes: QuickNotesSettingsView.SearchKey.entries
         case .keepAwake: KeepAwake.SearchKey.entries
         case .wellness: WellnessSettings.SearchKey.entries
         case .codex: CodexActivitySettingsView.SearchKey.entries
@@ -146,6 +159,9 @@ extension SettingsTab {
         case .stats: SystemStatsSettingsView.SearchKey.entries
         case .clipboard: ClipboardSettings.SearchKey.entries
         case .timer: PomodoroSettingsView.SearchKey.entries
+        case .timers: TimersSettingsView.SearchKey.entries
+        case .scripts: ScriptsSettingsView.SearchKey.entries
+        case .cueReader: CueReaderSettingsView.SearchKey.entries
         case .screenTime: ScreenTimeSettings.SearchKey.entries
         case .capture: CaptureSettingsView.SearchKey.entries
         case .mirror: WebcamSettingsView.SearchKey.entries
