@@ -1,4 +1,5 @@
 import AppKit
+import AudioToolbox
 import Combine
 import CoreAudio
 import Foundation
@@ -20,6 +21,21 @@ protocol VolumeHardwareIO {
 }
 
 private struct CoreAudioVolumeIO: VolumeHardwareIO {
+    /// Pseudo element standing for AudioHardwareService's virtual main volume,
+    /// offered only for devices without any master or channel volume scalar.
+    static let virtualMainVolumeElement: UInt32 = 0xFFFF_FFFE
+
+    static func volumeAddress(element: UInt32) -> AudioObjectPropertyAddress {
+        element == virtualMainVolumeElement
+            ? AudioObjectPropertyAddress(
+                mSelector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: kAudioObjectPropertyElementMain)
+            : AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyVolumeScalar,
+                mScope: kAudioDevicePropertyScopeOutput, mElement: element)
+    }
+
     func defaultOutputDeviceID() -> AudioObjectID {
         var deviceID = kAudioObjectUnknown
         var address = AudioObjectPropertyAddress(
@@ -52,27 +68,36 @@ private struct CoreAudioVolumeIO: VolumeHardwareIO {
                 channelCount = buffers.reduce(0) { $0 + Int($1.mNumberChannels) }
             }
         }
-        return [kAudioObjectPropertyElementMain]
+        let elements = [kAudioObjectPropertyElementMain]
             + (channelCount > 0 ? Array(1...UInt32(channelCount)) : [])
+        let hasScalar = elements.contains { element in
+            var address = Self.volumeAddress(element: element)
+            return AudioObjectHasProperty(deviceID, &address)
+        }
+        var virtualAddress = Self.volumeAddress(element: Self.virtualMainVolumeElement)
+        if !hasScalar && AudioObjectHasProperty(deviceID, &virtualAddress) {
+            return [Self.virtualMainVolumeElement]
+        }
+        return elements
     }
 
     func volumeAccess(deviceID: AudioObjectID, element: UInt32) -> VolumePropertyAccess {
         propertyAccess(
-            deviceID: deviceID, selector: kAudioDevicePropertyVolumeScalar, element: element,
+            address: Self.volumeAddress(element: element), deviceID: deviceID,
             expectedSize: UInt32(MemoryLayout<Float32>.size))
     }
 
     func muteAccess(deviceID: AudioObjectID) -> VolumePropertyAccess {
         propertyAccess(
-            deviceID: deviceID, selector: kAudioDevicePropertyMute,
-            element: kAudioObjectPropertyElementMain,
-            expectedSize: UInt32(MemoryLayout<UInt32>.size))
+            address: AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyMute,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: kAudioObjectPropertyElementMain),
+            deviceID: deviceID, expectedSize: UInt32(MemoryLayout<UInt32>.size))
     }
 
     func readVolume(deviceID: AudioObjectID, element: UInt32) -> Float32? {
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyVolumeScalar,
-            mScope: kAudioDevicePropertyScopeOutput, mElement: element)
+        var address = Self.volumeAddress(element: element)
         var value = Float32(0)
         var size = UInt32(MemoryLayout<Float32>.size)
         guard AudioObjectGetPropertyData(deviceID, &address, 0, nil, &size, &value) == noErr
@@ -81,9 +106,7 @@ private struct CoreAudioVolumeIO: VolumeHardwareIO {
     }
 
     func writeVolume(deviceID: AudioObjectID, element: UInt32, value: Float32) -> Bool {
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyVolumeScalar,
-            mScope: kAudioDevicePropertyScopeOutput, mElement: element)
+        var address = Self.volumeAddress(element: element)
         var value = value
         return AudioObjectSetPropertyData(
             deviceID, &address, 0, nil, UInt32(MemoryLayout<Float32>.size), &value) == noErr
@@ -112,11 +135,9 @@ private struct CoreAudioVolumeIO: VolumeHardwareIO {
     }
 
     private func propertyAccess(
-        deviceID: AudioObjectID, selector: AudioObjectPropertySelector, element: UInt32,
-        expectedSize: UInt32
+        address: AudioObjectPropertyAddress, deviceID: AudioObjectID, expectedSize: UInt32
     ) -> VolumePropertyAccess {
-        var address = AudioObjectPropertyAddress(
-            mSelector: selector, mScope: kAudioDevicePropertyScopeOutput, mElement: element)
+        var address = address
         guard AudioObjectHasProperty(deviceID, &address) else {
             return VolumePropertyAccess(readable: false, settable: false)
         }
@@ -630,27 +651,30 @@ final class VolumeManager: NSObject, ObservableObject {
         guard deviceID != kAudioObjectUnknown else { return }
         for element in engine.listenedVolumeElements {
             attachListenerLocked(
-                deviceID: deviceID, selector: kAudioDevicePropertyVolumeScalar,
-                element: element, generation: generation)
+                deviceID: deviceID, address: CoreAudioVolumeIO.volumeAddress(element: element),
+                generation: generation)
         }
         if engine.listensForMute {
             attachListenerLocked(
-                deviceID: deviceID, selector: kAudioDevicePropertyMute,
-                element: kAudioObjectPropertyElementMain, generation: generation)
+                deviceID: deviceID,
+                address: AudioObjectPropertyAddress(
+                    mSelector: kAudioDevicePropertyMute,
+                    mScope: kAudioDevicePropertyScopeOutput,
+                    mElement: kAudioObjectPropertyElementMain),
+                generation: generation)
         }
     }
 
     private func attachListenerLocked(
-        deviceID: AudioObjectID, selector: AudioObjectPropertySelector, element: UInt32,
-        generation: UInt64
+        deviceID: AudioObjectID, address: AudioObjectPropertyAddress, generation: UInt64
     ) {
-        var address = AudioObjectPropertyAddress(
-            mSelector: selector, mScope: kAudioDevicePropertyScopeOutput, mElement: element)
+        var address = address
+        let volumeChanged = address.mSelector != kAudioDevicePropertyMute
         let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             guard let self,
                   let observation = self.engine.handlePropertyEvent(
                     deviceID: deviceID, expectedGeneration: generation,
-                    volumeChanged: selector == kAudioDevicePropertyVolumeScalar)
+                    volumeChanged: volumeChanged)
             else { return }
             self.deliverAudioObservation(observation)
         }

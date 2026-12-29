@@ -51,6 +51,87 @@ extension View {
     }
 }
 
+extension View {
+    /// Two-finger horizontal trackpad swipe over this view, reported once per gesture as the direction
+    /// the fingers moved. Scroll events only, so clicks on the view keep working.
+    func horizontalSwipe(threshold: CGFloat = 25, action: @escaping (PanDirection) -> Void) -> some View {
+        background(HorizontalSwipeMonitor(threshold: threshold, action: action))
+    }
+}
+
+private struct HorizontalSwipeMonitor: NSViewRepresentable {
+    let threshold: CGFloat
+    let action: (PanDirection) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = PassthroughView()
+        context.coordinator.install(on: view)
+        return view
+    }
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.action = action
+    }
+
+    /// Lets clicks reach the SwiftUI content; scrolls are read by the event monitor instead
+    private final class PassthroughView: NSView {
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) { coordinator.remove() }
+
+    func makeCoordinator() -> Coordinator { Coordinator(threshold: threshold, action: action) }
+
+    @MainActor final class Coordinator: NSObject {
+        let threshold: CGFloat
+        var action: (PanDirection) -> Void
+        private var monitor: Any?
+        private var accumulated: CGFloat = 0
+        private var firedThisGesture = false
+        private var lastEvent: Date = .distantPast
+
+        init(threshold: CGFloat, action: @escaping (PanDirection) -> Void) {
+            self.threshold = threshold
+            self.action = action
+        }
+
+        func install(on view: NSView) {
+            remove()
+            monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel]) { [weak self, weak view] event in
+                guard let self, let view, event.window === view.window,
+                      view.bounds.contains(view.convert(event.locationInWindow, from: nil)) else { return event }
+                self.handle(event)
+                return event
+            }
+        }
+
+        func remove() {
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+                self.monitor = nil
+            }
+        }
+
+        private func handle(_ event: NSEvent) {
+            // Momentum after the fingers lift belongs to the gesture that already fired
+            guard event.momentumPhase.isEmpty else { return }
+            // A new gesture: trackpads mark it with a phase, mice by a pause between wheel ticks
+            if event.phase == .began || event.phase == .mayBegin || Date().timeIntervalSince(lastEvent) > 0.3 {
+                accumulated = 0
+                firedThisGesture = false
+            }
+            lastEvent = Date()
+            guard !firedThisGesture, abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) else { return }
+
+            // Deltas follow the content; turn them into finger movement whatever the natural scrolling setting
+            let fingerDelta = event.isDirectionInvertedFromDevice ? event.scrollingDeltaX : -event.scrollingDeltaX
+            accumulated += fingerDelta * (event.hasPreciseScrollingDeltas ? 1 : 8)
+            if abs(accumulated) >= threshold {
+                firedThisGesture = true
+                action(accumulated < 0 ? .left : .right)
+            }
+        }
+    }
+}
+
 private struct ScrollMonitor: NSViewRepresentable {
     let direction: PanDirection
     let threshold: CGFloat
@@ -210,6 +291,87 @@ private struct ScrollMonitor: NSViewRepresentable {
             }
             // Schedule a timeout to end the gesture if no further scroll events arrive.
             scheduleEndTimeout()
+        }
+    }
+}
+
+
+// MARK: - Tab swipe
+
+/// Two-finger horizontal trackpad swipe on the open notch switches tabs, one tab per swipe.
+/// Fingers moving left goes to the next tab (content moves left), like paging in Safari.
+/// Tabs whose content scrolls or swipes sideways (shelf, clipboard, calendar, notes) keep
+/// those swipes; there, only swipes over the header row switch tabs.
+struct TabSwipeMonitor: NSViewRepresentable {
+    /// True while horizontal swipes should go to the media controls (skip track) instead.
+    var yieldsToMediaGestures: Bool = false
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.install(on: view)
+        return view
+    }
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.yieldsToMediaGestures = yieldsToMediaGestures
+    }
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) { coordinator.remove() }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    @MainActor final class Coordinator {
+        private var monitor: Any?
+        var yieldsToMediaGestures = false
+        private var accumulated: CGFloat = 0
+        private var firedThisGesture = false
+        private let triggerDistance: CGFloat = 50
+        private let headerHeight: CGFloat = 40
+        private static let horizontallyScrollingTabs: Set<NotchViews> = [.shelf, .clipboard, .calendar, .notes]
+
+        func install(on view: NSView) {
+            remove()
+            monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel]) { [weak self, weak view] event in
+                guard let self, let window = view?.window, event.window === window else { return event }
+                self.handle(event, in: window)
+                return event
+            }
+        }
+
+        func remove() {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+        }
+
+        private func handle(_ event: NSEvent, in window: NSWindow) {
+            // Trackpad gestures only; ignore momentum so one swipe = one tab.
+            guard event.hasPreciseScrollingDeltas, event.momentumPhase == [] else { return }
+
+            if event.phase == .began || event.phase == .mayBegin {
+                accumulated = 0
+                firedThisGesture = false
+            }
+            if event.phase == .ended || event.phase == .cancelled {
+                accumulated = 0
+                firedThisGesture = false
+                return
+            }
+            guard !firedThisGesture, !yieldsToMediaGestures else { return }
+
+            let dx = event.scrollingDeltaX, dy = event.scrollingDeltaY
+            guard abs(dx) >= 1.5 * abs(dy) else { return }
+
+            let coordinator = BoringViewCoordinator.shared
+            if Self.horizontallyScrollingTabs.contains(coordinator.currentView) {
+                let inHeader = NSEvent.mouseLocation.y >= window.frame.maxY - headerHeight
+                guard inHeader else { return }
+            }
+
+            // Normalize to finger direction: with natural scrolling the delta already follows the fingers.
+            let fingerDX = event.isDirectionInvertedFromDevice ? dx : -dx
+            accumulated += fingerDX
+
+            if abs(accumulated) >= triggerDistance {
+                firedThisGesture = true
+                coordinator.selectAdjacentTab(accumulated < 0 ? 1 : -1)
+            }
         }
     }
 }

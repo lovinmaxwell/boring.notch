@@ -60,8 +60,6 @@ struct BoringHeader: View {
             HStack {
                 if shouldShowTabSelection {
                     TabSelectionView()
-                } else if vm.notchState == .open {
-                    EmptyView()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -203,10 +201,12 @@ struct BoringHeader: View {
                                 isForNotification: false
                             )
                         }
+                        if Defaults[.showBackgroundAppIcons] {
+                            BackgroundAppStrip()
+                        }
                     }
                 }
             }
-            .font(.system(.headline, design: .rounded))
             .frame(maxWidth: .infinity, alignment: .trailing)
             .animation(.smooth(duration: 0.25), value: musicManager.isPlaying)
             .opacity(vm.notchState == .closed ? 0 : 1)

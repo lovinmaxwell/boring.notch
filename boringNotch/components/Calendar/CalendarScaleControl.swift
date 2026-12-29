@@ -24,7 +24,9 @@ struct CalendarScaleControl: View {
     }
 
     private var scaleDescription: String {
-        fitsDay ? "Fit day" : "\(Int((effectiveScale * 100).rounded()))%"
+        if fitsDay { return "Fit day" }
+        let percent = Int((effectiveScale * 100).rounded())
+        return "\(percent)%"
     }
 
     var body: some View {

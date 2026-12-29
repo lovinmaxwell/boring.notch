@@ -67,7 +67,7 @@ final class NotchUIEventTests: XCTestCase {
             .sink { event in
                 guard case .sneakPeek(let type, _, _, _, _, _, let provider) = event,
                       BoringViewCoordinator.shouldPresentSneakPeek(
-                        type: type, provider: provider, osdReplacement: false,
+                        type: type, provider: provider, mode: .off,
                         volumeSource: .builtin, brightnessSource: .builtin)
                 else { return }
                 XCTAssertEqual(type, .music)
@@ -78,13 +78,44 @@ final class NotchUIEventTests: XCTestCase {
         NotchUIEventBus.events.send(.sneakPeek(type: .music, value: 0))
         waitForExpectations(timeout: 1.0)
         XCTAssertFalse(BoringViewCoordinator.shouldPresentSneakPeek(
-            type: .volume, provider: .builtin, osdReplacement: false,
+            type: .volume, provider: .builtin, mode: .off,
             volumeSource: .builtin, brightnessSource: .builtin))
         for type: SneakContentType in [.mic, .battery, .download] {
             XCTAssertFalse(BoringViewCoordinator.shouldPresentSneakPeek(
-                type: type, provider: nil, osdReplacement: false,
+                type: type, provider: nil, mode: .off,
                 volumeSource: .builtin, brightnessSource: .builtin))
         }
+    }
+
+    /// Keep both mirrors built-in level changes even when a third-party source
+    /// is still selected for the replacement, and nothing else.
+    @MainActor
+    func testKeepBothPresentsOnlyBuiltInLevelChanges() {
+        XCTAssertTrue(BoringViewCoordinator.shouldPresentSneakPeek(
+            type: .volume, provider: .builtin, mode: .keepBoth,
+            volumeSource: .betterDisplay, brightnessSource: .lunar))
+        XCTAssertTrue(BoringViewCoordinator.shouldPresentSneakPeek(
+            type: .brightness, provider: .builtin, mode: .keepBoth,
+            volumeSource: .betterDisplay, brightnessSource: .lunar))
+        XCTAssertTrue(BoringViewCoordinator.shouldPresentSneakPeek(
+            type: .backlight, provider: nil, mode: .keepBoth,
+            volumeSource: .builtin, brightnessSource: .builtin))
+        XCTAssertFalse(BoringViewCoordinator.shouldPresentSneakPeek(
+            type: .brightness, provider: .lunar, mode: .keepBoth,
+            volumeSource: .builtin, brightnessSource: .lunar))
+        for type: SneakContentType in [.mic, .battery, .download] {
+            XCTAssertFalse(BoringViewCoordinator.shouldPresentSneakPeek(
+                type: type, provider: nil, mode: .keepBoth,
+                volumeSource: .builtin, brightnessSource: .builtin))
+        }
+        XCTAssertEqual(OSDPresentationMode(osdReplacement: true, osdKeepBoth: true), .replaceSystem)
+    }
+
+    func testPassiveLevelChangeIgnoresDriftUntilTheOSDIsShowing() {
+        XCTAssertFalse(PassiveLevelChange.isVisible(from: 0.5, to: 0.51, sinceLastChange: 60))
+        XCTAssertTrue(PassiveLevelChange.isVisible(from: 0.5, to: 0.5625, sinceLastChange: 60))
+        XCTAssertTrue(PassiveLevelChange.isVisible(from: 0.5625, to: 0.57, sinceLastChange: 0.4))
+        XCTAssertFalse(PassiveLevelChange.isVisible(from: 0.5, to: 0.5, sinceLastChange: 0.4))
     }
 }
 

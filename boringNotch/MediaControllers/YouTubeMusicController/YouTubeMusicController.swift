@@ -23,11 +23,10 @@ final class YouTubeMusicController: MediaControllerProtocol {
         $playbackState.eraseToAnyPublisher()
     }
 
-    var supportsVolumeControl: Bool {
-        return true
-    }
+    var channelPolicy: MediaChannelPolicy { .allSupported }
 
-    var supportsFavorite: Bool { true }
+    /// `updatePlaybackInfo` doesn't refresh shuffle/repeat; a forced refresh polls the full state.
+    func forceRefresh() async { await pollPlaybackState() }
 
     func setFavorite(_ favorite: Bool) async {
         guard favorite != playbackState.isFavorite else { return }

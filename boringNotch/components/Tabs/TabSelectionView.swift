@@ -24,9 +24,7 @@ struct TabSelectionView: View {
         HStack(spacing: 0) {
             ForEach(enabledTabs) { tab in
                     TabButton(label: String(localized: tab.localizedTitle), icon: tab.tabIcon, selected: coordinator.currentView == tab) {
-                        withAnimation(.smooth) {
-                            coordinator.currentView = tab
-                        }
+                        coordinator.selectTab(tab)
                     }
                     .frame(height: 26)
                     .foregroundStyle(tab == coordinator.currentView ? .white : .gray)

@@ -34,6 +34,17 @@ extension Color {
     }
 }
 
+extension Color {
+    /// Color used to stroke the notch outline. Falls back to the accent color when no custom border color is stored.
+    static var effectiveBorder: Color {
+        if let colorData = Defaults[.customBorderColorData],
+           let nsColor = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: colorData) {
+            return Color(nsColor: nsColor)
+        }
+        return .accentColor
+    }
+}
+
 extension NSColor {
     static var effectiveAccent: NSColor {
         customAccentNSColor ?? NSColor.controlAccentColor

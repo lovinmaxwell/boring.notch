@@ -174,6 +174,11 @@ extension MediaControllerType {
                 "Requires a third-party client with API plugin enabled.",
                 comment: "Onboarding description of the YouTube Music source."
             )
+        case .kaset:
+            LocalizedStringResource(
+                "Connects to the Kaset app (native YouTube Music client) via AppleScript.",
+                comment: "Onboarding description of the Kaset music source."
+            )
         }
     }
 }
