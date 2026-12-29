@@ -21,6 +21,7 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
     case share
     case mediaOutput
     case queue
+    case appVolume
     case none
 
     var id: String { rawValue }
@@ -39,10 +40,17 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
     static let minSlotCount: Int = 3
     static let maxSlotCount: Int = 5
 
-    /// The palette offered in Settings. The Spotify queue control is only offered while the
-    /// Spotify queue feature is turned on.
+    /// The palette offered in Settings. The queue control is only offered while the Spotify queue
+    /// or the Apple Music list is turned on, the App Volume control while per-app volume is on.
     static var pickerOptions: [MusicControlButton] {
-        Defaults[.enableSpotifyQueue] ? basePickerOptions + [.queue] : basePickerOptions
+        var options = basePickerOptions
+        if Defaults[.enableSpotifyQueue] || Defaults[.appleMusicPlayingNextEnabled] {
+            options.append(.queue)
+        }
+        if Defaults[.appVolumeMixerEnabled] {
+            options.append(.appVolume)
+        }
+        return options
     }
 
     private static let basePickerOptions: [MusicControlButton] = [
@@ -96,7 +104,9 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
         case .mediaOutput:
             return String(localized: "Audio output")
         case .queue:
-            return String(localized: "Spotify queue")
+            return String(localized: "Up next", comment: "Music control that lists the songs queued to play next")
+        case .appVolume:
+            return String(localized: "App volume", comment: "Music control that opens the per-app volume panel")
         case .none:
             return String(localized: "Empty slot")
         }
@@ -153,6 +163,8 @@ enum MusicControlButton: String, CaseIterable, Identifiable, Codable, Defaults.S
             return "macbook"
         case .queue:
             return "line.3.horizontal"
+        case .appVolume:
+            return "slider.horizontal.3"
         case .none:
             return ""
         }

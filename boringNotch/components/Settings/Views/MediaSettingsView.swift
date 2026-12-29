@@ -353,6 +353,8 @@ struct MediaSettingsView: View {
 
             LastFMSettingsSection()
             SpotifyQueueSettingsSection()
+            AppleMusicPlayingNextSettingsSection()
+            AppVolumeSettingsSection()
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Media")
@@ -512,6 +514,8 @@ extension MediaSettingsView {
         case wavySlider
         case lastFMScrobbling
         case spotifyQueue
+        case appleMusicPlayingNext
+        case appVolume
 
         static let tab = SettingsTab.media
 
@@ -549,6 +553,10 @@ extension MediaSettingsView {
                 .init("Scrobble to last.fm", section: "last.fm Scrobbling", keywords: ["Last.fm", "Scrobbling"])
             case .spotifyQueue:
                 .init("Show Spotify queue", section: "Spotify Queue", keywords: ["Spotify", "Queue", "Up next"])
+            case .appleMusicPlayingNext:
+                .init("Show Apple Music's Playing Next list", section: "Apple Music Playing Next", keywords: ["Music", "Queue", "Up next"])
+            case .appVolume:
+                .init("Per-app volume", section: "App Volume", keywords: ["Mixer", "Mute", "Volume", "Sound"])
             }
         }
     }
