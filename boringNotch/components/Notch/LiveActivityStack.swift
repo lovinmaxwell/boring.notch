@@ -25,6 +25,9 @@ enum LiveActivityItem: Identifiable, Equatable {
     /// A meeting about to start, or just started. Ahead of music because it
     /// is time-critical in a way a now-playing track never is.
     case meeting(MeetingAlert)
+    /// A 20-20-20 eye break counting down. Only lasts seconds, so it sits
+    /// right behind a notification.
+    case eyeBreak(EyeBreakBannerState)
     /// Something is using the microphone — a call, or macOS dictation.
     case microphone
     case music
@@ -37,6 +40,7 @@ enum LiveActivityItem: Identifiable, Equatable {
         switch self {
         case .notification(let notification): "notification-\(notification.id)"
         case .meeting(let alert): "meeting-\(alert.eventID)"
+        case .eyeBreak: "eyeBreak"
         case .microphone: "microphone"
         case .music: "music"
         case .pomodoro: "pomodoro"

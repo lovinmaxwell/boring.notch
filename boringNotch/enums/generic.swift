@@ -28,6 +28,19 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
     case clipboard
     case notes
     case timer
+    case screenTime
+    /// Screenshots, OCR, colour picker and GIF recording (PR 1552).
+    case capture
+    /// Mac and AirPods / Bluetooth accessory batteries (PR 1752).
+    case battery
+    /// Verse of the day from bible-api.com (PR 1097).
+    case bibleVerse
+    /// Larger preview from the mirror camera (PR 1792).
+    case camera
+    /// History of the notifications mirrored in the notch (PR 899).
+    case notifications
+    /// Websites pinned for quick access (PR 1109).
+    case dock
     /// Daily planning / evening review workflow (PR 1438). Shown only while a session is
     /// presented, never as a tab.
     case dailyPlanning
@@ -61,6 +74,20 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             self = .notes
         case "timer", "Timer":
             self = .timer
+        case "screenTime":
+            self = .screenTime
+        case "capture":
+            self = .capture
+        case "battery":
+            self = .battery
+        case "bibleVerse":
+            self = .bibleVerse
+        case "camera":
+            self = .camera
+        case "notifications":
+            self = .notifications
+        case "dock":
+            self = .dock
         case "dailyPlanning":
             self = .dailyPlanning
         default:
@@ -88,6 +115,20 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "Notes"
         case .timer:
             "Timer"
+        case .screenTime:
+            "Screen Time"
+        case .capture:
+            "Capture"
+        case .battery:
+            "Battery"
+        case .bibleVerse:
+            "Verse"
+        case .camera:
+            "Camera"
+        case .notifications:
+            "Notifications"
+        case .dock:
+            "Dock"
         case .dailyPlanning:
             "Planning"
         }
@@ -113,6 +154,20 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             "note.text"
         case .timer:
             "timer"
+        case .screenTime:
+            "hourglass"
+        case .capture:
+            "camera.viewfinder"
+        case .battery:
+            "battery.100percent"
+        case .bibleVerse:
+            "book.closed.fill"
+        case .camera:
+            "web.camera"
+        case .notifications:
+            "bell.fill"
+        case .dock:
+            "bookmark.fill"
         case .dailyPlanning:
             "sun.horizon"
         }
@@ -140,6 +195,21 @@ enum NotchViews: String, CaseIterable, Identifiable, Defaults.Serializable {
             return Defaults[.enableNotes]
         case .timer:
             return Defaults[.enablePomodoro]
+        case .screenTime:
+            return Defaults[.screenTimeEnabled]
+        case .capture:
+            return Defaults[.captureEnabled]
+        case .battery:
+            return Defaults[.showBatteryPage]
+        case .bibleVerse:
+            return Defaults[.showBibleVerse]
+        case .camera:
+            return Defaults[.showCameraTab]
+        case .notifications:
+            // The history only fills while banners are mirrored.
+            return Defaults[.notificationHistoryEnabled] && Defaults[.notificationLiveActivity]
+        case .dock:
+            return Defaults[.showDock]
         case .dailyPlanning:
             return false
         }

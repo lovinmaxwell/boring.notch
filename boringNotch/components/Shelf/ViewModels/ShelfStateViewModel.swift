@@ -4,8 +4,11 @@
 //
 //  Created by Alexander on 2025-10-09.
 
-import Foundation
 import AppKit
+import Combine
+import Darwin
+import Defaults
+import Foundation
 
 @MainActor
 final class ShelfStateViewModel: ObservableObject {
@@ -14,19 +17,40 @@ final class ShelfStateViewModel: ObservableObject {
     @Published private(set) var items: [ShelfItem] = [] {
         didSet { schedulePersistence() }
     }
+    /// The most recent items of the linked folder, oldest first so the newest sits where a new drop lands.
+    /// Not persisted: the folder is the source of truth.
+    @Published private(set) var linkedItems: [ShelfItem] = []
 
     @Published var isLoading: Bool = false
 
-    var isEmpty: Bool { items.isEmpty }
+    /// Everything the shelf shows: stored items followed by the linked folder's items.
+    var displayItems: [ShelfItem] {
+        linkedItems.isEmpty ? items : items + linkedItems
+    }
+
+    var isEmpty: Bool { items.isEmpty && linkedItems.isEmpty }
+
+    /// The newest item from the linked folder, else the newest stored item.
+    var mostRecentHomeItem: ShelfItem? {
+        linkedItems.last ?? items.last
+    }
 
     // Debounced persistence
     private var persistenceTask: Task<Void, Never>?
     private var cleanupTask: Task<Void, Never>?
     private let persistenceDelay: Duration = .seconds(1)
 
+    // Linked folder
+    private var linkedRefreshTask: Task<Void, Never>?
+    private var linkedFolderWatcher: DispatchSourceFileSystemObject?
+    private var linkedFolderWatcherPath: String?
+    private let linkedFolderWatcherQueue = DispatchQueue(label: "linked-shelf-watcher", qos: .utility)
+    private var linkedFolderSettingsCancellables: Set<AnyCancellable> = []
+
     private init() {
         let loadResult = ShelfPersistenceService.shared.load()
         items = loadResult.items
+        observeLinkedFolderSettings()
 
         guard loadResult.isComplete else { return }
 
@@ -71,6 +95,8 @@ final class ShelfStateViewModel: ObservableObject {
     }
 
     func remove(_ item: ShelfItem) {
+        // Linked folder items are the user's files; they leave the shelf only by leaving the folder.
+        guard isStoredItem(item) else { return }
         if let url = item.fileURL {
             Task { await ThumbnailService.shared.clearCache(for: url) }
         }
@@ -94,14 +120,24 @@ final class ShelfStateViewModel: ObservableObject {
         }
     }
 
+    func isStoredItem(_ item: ShelfItem) -> Bool {
+        items.contains(where: { $0.id == item.id })
+    }
+
     func updateBookmark(for item: ShelfItem, bookmark: Data) {
-        guard let idx = items.firstIndex(where: { $0.id == item.id }) else { return }
-        if case .file = items[idx].kind {
-            items[idx] = ShelfItem(id: items[idx].id, kind: .file(bookmark: bookmark), isTemporary: items[idx].isTemporary)
+        if let idx = items.firstIndex(where: { $0.id == item.id }) {
+            if case .file = items[idx].kind {
+                items[idx] = ShelfItem(id: items[idx].id, kind: .file(bookmark: bookmark), isTemporary: items[idx].isTemporary)
+            }
+        } else if let idx = linkedItems.firstIndex(where: { $0.id == item.id }) {
+            if case .file = linkedItems[idx].kind {
+                linkedItems[idx] = ShelfItem(id: linkedItems[idx].id, kind: .file(bookmark: bookmark))
+            }
         }
     }
 
     /// `completion` receives the shelf items this drop resolved to, including a file that was already shelved.
+    /// With a linked folder, dropped content is written into the folder and the completion gets those folder items.
     func load(
         _ providers: [NSItemProvider],
         completion: (@MainActor ([ShelfItem]) -> Void)? = nil
@@ -113,14 +149,30 @@ final class ShelfStateViewModel: ObservableObject {
         isLoading = true
         Task { [weak self] in
             let dropped = await ShelfDropService.items(from: providers)
-            await MainActor.run {
-                guard let self else { return }
-                self.add(dropped)
+            guard let self else { return }
+
+            if let folderURL = self.linkedFolderURL() {
+                let savedURLs = await LinkedFolderShelfService.save(dropped.map(\.kind), to: folderURL)
+                // The folder now holds its own copy; drop the temporary files the drop produced,
+                // unless a stored shelf item still points at the same file.
+                let storedKeys = Set(self.items.map(\.identityKey))
+                dropped.filter { !storedKeys.contains($0.identityKey) }.forEach { $0.cleanupStoredData() }
+                await self.reloadLinkedItems()
                 self.isLoading = false
-                let keys = Set(dropped.map(\.identityKey))
-                let matched = self.items.filter { keys.contains($0.identityKey) }
+                let savedPaths = Set(savedURLs.map { $0.standardizedFileURL.path })
+                let matched = self.linkedItems.filter { item in
+                    guard let path = item.fileURL?.standardizedFileURL.path else { return false }
+                    return savedPaths.contains(path)
+                }
                 completion?(matched)
+                return
             }
+
+            self.add(dropped)
+            self.isLoading = false
+            let keys = Set(dropped.map(\.identityKey))
+            let matched = self.items.filter { keys.contains($0.identityKey) }
+            completion?(matched)
         }
     }
 
@@ -173,5 +225,115 @@ final class ShelfStateViewModel: ObservableObject {
 
         // Perform a synchronous, atomic save to disk
         ShelfPersistenceService.shared.save(self.items)
+    }
+
+    // MARK: - Linked folder
+
+    /// Re-reads the linked folder. Called when the settings change, the folder changes, or the shelf appears.
+    func refreshLinkedItems() {
+        linkedRefreshTask?.cancel()
+        linkedRefreshTask = Task { [weak self] in
+            await self?.reloadLinkedItems()
+        }
+    }
+
+    private func observeLinkedFolderSettings() {
+        Defaults.publisher(.linkedShelfFolderBookmark, options: [])
+            .sink { [weak self] _ in Task { @MainActor in self?.refreshLinkedItems() } }
+            .store(in: &linkedFolderSettingsCancellables)
+        Defaults.publisher(.linkedShelfRecentItemLimit, options: [])
+            .sink { [weak self] _ in Task { @MainActor in self?.refreshLinkedItems() } }
+            .store(in: &linkedFolderSettingsCancellables)
+        refreshLinkedItems()
+    }
+
+    /// Resolves the linked folder bookmark, storing a refreshed bookmark when the folder moved.
+    private func linkedFolderURL() -> URL? {
+        guard let bookmarkData = Defaults[.linkedShelfFolderBookmark] else { return nil }
+        let result = Bookmark(data: bookmarkData).resolve()
+        if let refreshed = result.refreshedData, refreshed != bookmarkData {
+            Defaults[.linkedShelfFolderBookmark] = refreshed
+        }
+        return result.url
+    }
+
+    private func reloadLinkedItems() async {
+        guard let folderURL = linkedFolderURL() else {
+            stopLinkedFolderWatcher()
+            clearLinkedItems()
+            return
+        }
+        startLinkedFolderWatcher(for: folderURL)
+
+        let limit = min(max(Defaults[.linkedShelfRecentItemLimit], 0), LinkedFolderShelfService.maxRecentItemLimit)
+        let entries = await LinkedFolderShelfService.recentEntries(in: folderURL, limit: limit)
+        guard !Task.isCancelled else { return }
+
+        // Keep each file's identity across reloads so selection and thumbnails survive a refresh.
+        var existingIDs: [String: UUID] = [:]
+        for item in linkedItems {
+            if let path = item.fileURL?.standardizedFileURL.path {
+                existingIDs[path] = item.id
+            }
+        }
+        linkedItems = entries.reversed().map { entry in
+            ShelfItem(id: existingIDs[entry.url.path] ?? UUID(), kind: .file(bookmark: entry.bookmark))
+        }
+    }
+
+    private func clearLinkedItems() {
+        guard !linkedItems.isEmpty else { return }
+        let linkedIDs = Set(linkedItems.map(\.id))
+        linkedItems = []
+        let selection = ShelfSelectionModel.shared
+        if !selection.selectedIDs.isDisjoint(with: linkedIDs) {
+            selection.clear()
+        }
+    }
+
+    private func startLinkedFolderWatcher(for folderURL: URL) {
+        let path = folderURL.standardizedFileURL.path
+        guard linkedFolderWatcherPath != path else { return }
+        stopLinkedFolderWatcher()
+
+        // The watcher holds the folder's security scope until it is cancelled.
+        let didStartAccess = folderURL.startAccessingSecurityScopedResource()
+        let fd = open(folderURL.path, O_EVTONLY)
+        guard fd >= 0 else {
+            if didStartAccess { folderURL.stopAccessingSecurityScopedResource() }
+            return
+        }
+
+        let source = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: fd,
+            eventMask: [.write, .extend, .attrib, .rename, .delete],
+            queue: linkedFolderWatcherQueue
+        )
+        source.setEventHandler { [weak self] in
+            Task { @MainActor in self?.scheduleLinkedItemsRefresh() }
+        }
+        source.setCancelHandler {
+            close(fd)
+            if didStartAccess { folderURL.stopAccessingSecurityScopedResource() }
+        }
+        linkedFolderWatcherPath = path
+        linkedFolderWatcher = source
+        source.resume()
+    }
+
+    private func stopLinkedFolderWatcher() {
+        linkedFolderWatcher?.cancel()
+        linkedFolderWatcher = nil
+        linkedFolderWatcherPath = nil
+    }
+
+    /// Folder events arrive in bursts while a file is written; reload once they settle.
+    private func scheduleLinkedItemsRefresh() {
+        linkedRefreshTask?.cancel()
+        linkedRefreshTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            await self?.reloadLinkedItems()
+        }
     }
 }

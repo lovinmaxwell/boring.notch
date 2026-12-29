@@ -26,9 +26,10 @@ struct Strings {
     static let showInFinder = String(localized: "Show in Finder", comment: "Context menu item: Show in Finder")
     static let quickLook = String(localized: "Quick Look", comment: "Context menu item: Quick Look")
     static let share = String(localized: "Share…", comment: "Context menu item: Share…")
+    static let summarizePDF = String(localized: "Summarize PDF with Apple Intelligence", comment: "Context menu item: Summarize PDF with Apple Intelligence")
     static let imageActions = String(localized: "Image Actions", comment: "Context menu item: Image Actions")
     static let removeBackground = String(localized: "Remove Background", comment: "Context menu item: Remove Background")
-    static let convertImage = String(localized: "Convert Image…", comment: "Context menu item: Convert Image…")
+    static let convertImage = String(localized: "Convert Image", comment: "Context menu submenu: Convert Image")
     static let createPDF = String(localized: "Create PDF", comment: "Context menu item: Create PDF")
     static let compress = String(localized: "Compress", comment: "Context menu item: Compress")
     static let rename = String(localized: "Rename", comment: "Context menu item: Rename")
@@ -42,13 +43,13 @@ enum ContextMenuAction: String {
     case quickLook
     case open
     case share
+    case summarizePDF
     case rename
     case showInFinder
     case copyPath
     case copy
     case remove
     case removeBackground
-    case convertImage
     case createPDF
     case compress
 }
@@ -71,13 +72,12 @@ static func present(
         menu.addItem(mi)
     }
 
-    let selectedItems = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+    let selectedItems = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
     let selectedFileURLs = selectedItems.compactMap { $0.fileURL }
     let selectedLinkURLs: [URL] = selectedItems.compactMap { itm in
         if case .link(let url) = itm.kind { return url }
         return nil
     }
-    let selectedFolderURLs = selectedFileURLs.filter { isDirectory($0) }
     // URLs valid for Open/Open With (exclude folders)
     let selectedOpenableURLs = selectedItems.compactMap { itm -> URL? in
         if let u = itm.fileURL { return isDirectory(u) ? nil : u }
@@ -182,6 +182,11 @@ static func present(
     menu.addItem(NSMenuItem.separator())
     addMenuItem(title: Strings.share, contextAction: .share)
 
+    if AppleIntelligencePDFSummaryState.isEnabled,
+       selectedFileURLs.contains(where: AppleIntelligencePDFDropHandler.isPDF) {
+        addMenuItem(title: Strings.summarizePDF, contextAction: .summarizePDF)
+    }
+
     // Add image processing options for image files grouped under "Image Actions"
     let imageURLs = selectedFileURLs.filter { ImageProcessingService.shared.isImageFile($0) }
     if !imageURLs.isEmpty {
@@ -197,10 +202,19 @@ static func present(
             imageSubmenu.addItem(removeBg)
         }
 
-        // Convert Image - only for single images
-        if imageURLs.count == 1 {
+        // Convert Image - only for a single image and only for formats this macOS can write.
+        let availableConversionFormats = selectedItems.count == 1 && imageURLs.count == 1
+            ? ImageProcessingService.shared.availableConversionFormats(for: imageURLs.first)
+            : []
+        if !availableConversionFormats.isEmpty {
             let convertItem = NSMenuItem(title: Strings.convertImage, action: nil, keyEquivalent: "")
-            convertItem.representedObject = ContextMenuAction.convertImage.rawValue
+            let convertSubmenu = NSMenu()
+            for format in availableConversionFormats {
+                let formatItem = NSMenuItem(title: format.displayName, action: nil, keyEquivalent: "")
+                formatItem.representedObject = convertMarkerPrefix + format.utType.identifier
+                convertSubmenu.addItem(formatItem)
+            }
+            convertItem.submenu = convertSubmenu
             imageSubmenu.addItem(convertItem)
         }
 
@@ -234,31 +248,34 @@ static func present(
         menu.addItem(copyPathItem)
     }
 
-    menu.addItem(NSMenuItem.separator())
-    addMenuItem(title: Strings.remove, contextAction: .remove)
+    // Items mirrored from the linked folder stay until the file leaves that folder.
+    if selectedItems.contains(where: { ShelfStateViewModel.shared.isStoredItem($0) }) {
+        menu.addItem(NSMenuItem.separator())
+        addMenuItem(title: Strings.remove, contextAction: .remove)
+    }
 
     let actionTarget = MenuActionTarget(item: item, view: view, onShare: onShare, onQuickLook: onQuickLook)
 
-    for menuItem in menu.items {
-        if menuItem.isSeparatorItem { continue }
-        menuItem.target = actionTarget
-        menuItem.action = #selector(MenuActionTarget.handle(_:))
-
-        if let submenu = menuItem.submenu {
-            for subItem in submenu.items {
-                if !subItem.isSeparatorItem {
-                    subItem.target = actionTarget
-                    subItem.action = #selector(MenuActionTarget.handle(_:))
-                }
+    func bindActions(in menu: NSMenu) {
+        for menuItem in menu.items {
+            if menuItem.isSeparatorItem { continue }
+            menuItem.target = actionTarget
+            menuItem.action = #selector(MenuActionTarget.handle(_:))
+            if let submenu = menuItem.submenu {
+                bindActions(in: submenu)
             }
         }
     }
+    bindActions(in: menu)
 
     menu.retainActionTarget(actionTarget)
 
     NSMenu.popUpContextMenu(menu, with: event, for: view)
     }
 }
+
+/// `representedObject` prefix of a "Convert Image → format" item; the UTType identifier follows.
+private let convertMarkerPrefix = "__CONVERT__:"
 
 private func isDirectory(_ url: URL) -> Bool {
     url.accessSecurityScopedResource { scoped in
@@ -320,12 +337,17 @@ private final class MenuActionTarget: NSObject {
             return
         }
 
+        if let marker = sender.representedObject as? String, marker.hasPrefix(convertMarkerPrefix) {
+            handleConvertImage(typeIdentifier: String(marker.dropFirst(convertMarkerPrefix.count)))
+            return
+        }
+
         // Dispatch on the action tag, never the (localized) title.
         let actionRaw = sender.representedObject as? String
         let action = actionRaw.flatMap { ContextMenuAction(rawValue: $0) }
 
         if let appURL = sender.representedObject as? URL {
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
 
             Task {
                     var allSelectedURLs: [URL] = []
@@ -364,7 +386,7 @@ private final class MenuActionTarget: NSObject {
 
         case .quickLook?:
             // Handle all selected items for Quick Look, not just the clicked item
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let urls: [URL] = selected.compactMap { item in
                 if let fileURL = item.fileURL {
                     return fileURL
@@ -379,18 +401,23 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .open?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             for it in selected { ShelfActionService.open(it) }
 
         case .share?:
             onShare(view)
 
+        case .summarizePDF?:
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
+            BoringViewCoordinator.shared.currentView = .shelf
+            AppleIntelligencePDFSummaryState.shared.summarize(selected.compactMap(\.fileURL))
+
         case .rename?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             if selected.count == 1, let single = selected.first { showRenameDialog(for: single) }
 
         case .showInFinder?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             Task {
                 let urls = await selected.asyncCompactMap { item -> URL? in
                     if case .file = item.kind {
@@ -407,7 +434,7 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .copyPath?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let paths = selected.compactMap { $0.fileURL?.path }
             if !paths.isEmpty {
                 NSPasteboard.general.clearContents()
@@ -415,7 +442,7 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .copy?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let pb = NSPasteboard.general
 
             // Stop accessing previously copied URLs
@@ -448,20 +475,17 @@ private final class MenuActionTarget: NSObject {
             }
 
         case .remove?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             for it in selected { ShelfActionService.remove(it) }
 
         case .removeBackground?:
             handleRemoveBackground()
 
-        case .convertImage?:
-            showConvertImageDialog()
-
         case .createPDF?:
             handleCreatePDF()
 
         case .compress?:
-            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let fileURLs = selected.compactMap { $0.fileURL }
             guard !fileURLs.isEmpty else { break }
 
@@ -692,7 +716,7 @@ private final class MenuActionTarget: NSObject {
 
     @MainActor
     private func handleRemoveBackground() {
-        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
         let imageURLs = selected.compactMap { $0.fileURL }.filter { ImageProcessingService.shared.isImageFile($0) }
 
         guard let imageURL = imageURLs.first else { return }
@@ -722,7 +746,7 @@ private final class MenuActionTarget: NSObject {
 
     @MainActor
     private func handleCreatePDF() {
-        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
         let imageURLs = selected.compactMap { $0.fileURL }.filter { ImageProcessingService.shared.isImageFile($0) }
 
         guard !imageURLs.isEmpty else { return }
@@ -751,49 +775,47 @@ private final class MenuActionTarget: NSObject {
     }
 
     @MainActor
-    private func showConvertImageDialog() {
-        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+    private func handleConvertImage(typeIdentifier: String) {
+        let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
+        guard selected.count == 1 else { return }
         let imageURLs = selected.compactMap { $0.fileURL }.filter { ImageProcessingService.shared.isImageFile($0) }
 
-        guard let imageURL = imageURLs.first else { return }
+        guard let imageURL = imageURLs.first,
+              let format = ImageProcessingService.shared.availableConversionFormats(for: imageURL)
+                .first(where: { $0.utType.identifier == typeIdentifier }) else {
+            return
+        }
 
+        showConvertImageDialog(for: imageURL, format: format)
+    }
+
+    @MainActor
+    private func showConvertImageDialog(for imageURL: URL, format: ImageConversionFormat) {
         // Create and show conversion options dialog with better layout
         let alert = NSAlert()
-        alert.messageText = String(localized: "Convert Image")
+        alert.messageText = String(localized: "Convert to \(format.displayName)", comment: "Image conversion dialog title; the argument is the target format")
         alert.alertStyle = .informational
         alert.addButton(withTitle: String(localized: "Convert"))
         alert.addButton(withTitle: String(localized: "Cancel"))
 
         // Create accessory view with better spacing and organization
-        let accessoryView = NSView(frame: NSRect(x: 0, y: 0, width: 380, height: 180))
+        let accessoryView = NSView(frame: NSRect(x: 0, y: 0, width: 380, height: 145))
         accessoryView.wantsLayer = true
-
-        // MARK: Format Row
-        let formatLabel = NSTextField(labelWithString: String(localized: "Format:"))
-        formatLabel.frame = NSRect(x: 0, y: 145, width: 100, height: 20)
-        formatLabel.font = .systemFont(ofSize: 12, weight: .medium)
-        accessoryView.addSubview(formatLabel)
-
-        let formatPopup = NSPopUpButton(frame: NSRect(x: 120, y: 140, width: 250, height: 28))
-        formatPopup.addItems(withTitles: ["PNG", "JPEG", "HEIC", "TIFF", "BMP"])
-        formatPopup.selectItem(at: 0)
-        formatPopup.font = .systemFont(ofSize: 12)
-        accessoryView.addSubview(formatPopup)
 
         // MARK: Image Size Row
         let imageSizeLabel = NSTextField(labelWithString: String(localized: "Image Size:"))
-        imageSizeLabel.frame = NSRect(x: 0, y: 105, width: 100, height: 20)
+        imageSizeLabel.frame = NSRect(x: 0, y: 110, width: 100, height: 20)
         imageSizeLabel.font = .systemFont(ofSize: 12, weight: .medium)
         accessoryView.addSubview(imageSizeLabel)
 
-        let imageSizePopup = NSPopUpButton(frame: NSRect(x: 120, y: 100, width: 160, height: 28))
+        let imageSizePopup = NSPopUpButton(frame: NSRect(x: 120, y: 105, width: 160, height: 28))
         imageSizePopup.addItems(withTitles: [String(localized: "Actual Size"), String(localized: "Large"), String(localized: "Medium"), String(localized: "Small"), String(localized: "Custom…")])
         imageSizePopup.selectItem(at: 0)
         imageSizePopup.font = .systemFont(ofSize: 12)
         accessoryView.addSubview(imageSizePopup)
 
         // Custom size field (initially hidden)
-        let customSizeField = NSTextField(frame: NSRect(x: 285, y: 103, width: 85, height: 22))
+        let customSizeField = NSTextField(frame: NSRect(x: 285, y: 108, width: 85, height: 22))
         customSizeField.placeholderString = String(localized: "e.g., 1920")
         customSizeField.font = .systemFont(ofSize: 12)
         customSizeField.isHidden = true
@@ -801,25 +823,22 @@ private final class MenuActionTarget: NSObject {
 
         // MARK: Preserve Metadata Checkbox
         let metadataCheckbox = NSButton(checkboxWithTitle: String(localized: "Preserve Metadata"), target: nil, action: nil)
-        metadataCheckbox.frame = NSRect(x: 120, y: 65, width: 200, height: 20)
+        metadataCheckbox.frame = NSRect(x: 120, y: 70, width: 200, height: 20)
         metadataCheckbox.font = .systemFont(ofSize: 12)
         metadataCheckbox.state = .on
         accessoryView.addSubview(metadataCheckbox)
 
         // MARK: Separator line
-        let separatorLine = NSView(frame: NSRect(x: 0, y: 50, width: 380, height: 1))
+        let separatorLine = NSView(frame: NSRect(x: 0, y: 55, width: 380, height: 1))
         separatorLine.wantsLayer = true
         separatorLine.layer?.backgroundColor = NSColor.separatorColor.cgColor
         accessoryView.addSubview(separatorLine)
 
-        // MARK: Format-specific options (shown/hidden based on format selection)
-        let qualityRow = NSView(frame: NSRect(x: 0, y: 15, width: 380, height: 30))
-        qualityRow.wantsLayer = true
-
+        // MARK: Compression (only for formats that support a quality setting)
         let qualityLabel = NSTextField(labelWithString: String(localized: "Compression:"))
         qualityLabel.frame = NSRect(x: 0, y: 7, width: 100, height: 20)
         qualityLabel.font = .systemFont(ofSize: 12, weight: .medium)
-        qualityRow.addSubview(qualityLabel)
+        accessoryView.addSubview(qualityLabel)
 
         let qualitySlider = NSSlider(frame: NSRect(x: 120, y: 12, width: 200, height: 20))
         qualitySlider.minValue = 0.0
@@ -839,8 +858,7 @@ private final class MenuActionTarget: NSObject {
         }
 
         let updateCompressionVisibility = {
-            let formatIndex = formatPopup.indexOfSelectedItem
-            let showCompression = formatIndex == 1 || formatIndex == 2 // JPEG or HEIC
+            let showCompression = format.supportsCompressionQuality
             qualitySlider.isHidden = !showCompression
             qualityValueLabel.isHidden = !showCompression
             qualityLabel.isHidden = !showCompression
@@ -854,31 +872,23 @@ private final class MenuActionTarget: NSObject {
         // Create a target object to handle slider value changes
         class SliderHandler: NSObject {
             let updateLabel: () -> Void
-            let updateVisibility: () -> Void
             let updateCustomSize: () -> Void
-            init(updateLabel: @escaping () -> Void, updateVisibility: @escaping () -> Void, updateCustomSize: @escaping () -> Void) {
+            init(updateLabel: @escaping () -> Void, updateCustomSize: @escaping () -> Void) {
                 self.updateLabel = updateLabel
-                self.updateVisibility = updateVisibility
                 self.updateCustomSize = updateCustomSize
             }
             @objc func sliderChanged(_ sender: NSSlider) {
                 updateLabel()
-            }
-            @objc func formatChanged(_ sender: NSPopUpButton) {
-                updateVisibility()
             }
             @objc func sizeChanged(_ sender: NSPopUpButton) {
                 updateCustomSize()
             }
         }
 
-        let handler = SliderHandler(updateLabel: updateQualityLabel, updateVisibility: updateCompressionVisibility, updateCustomSize: updateCustomSizeVisibility)
+        let handler = SliderHandler(updateLabel: updateQualityLabel, updateCustomSize: updateCustomSizeVisibility)
         qualitySlider.target = handler
         qualitySlider.action = #selector(SliderHandler.sliderChanged(_:))
         qualitySlider.isContinuous = true
-
-        formatPopup.target = handler
-        formatPopup.action = #selector(SliderHandler.formatChanged(_:))
 
         imageSizePopup.target = handler
         imageSizePopup.action = #selector(SliderHandler.sizeChanged(_:))
@@ -895,18 +905,6 @@ private final class MenuActionTarget: NSObject {
         let response = alert.runModal()
 
         if response == .alertFirstButtonReturn {
-            // Get selected options
-            let formatIndex = formatPopup.indexOfSelectedItem
-            let format: ImageConversionOptions.ImageFormat
-            switch formatIndex {
-            case 0: format = .png
-            case 1: format = .jpeg
-            case 2: format = .heic
-            case 3: format = .tiff
-            case 4: format = .bmp
-            default: format = .png
-            }
-
             let quality = qualitySlider.doubleValue
 
             // Get max dimension based on image size selection
@@ -931,7 +929,7 @@ private final class MenuActionTarget: NSObject {
                 format: format,
                 compressionQuality: quality,
                 maxDimension: maxDimension,
-                removeMetadata: removeMetadata
+                preserveMetadata: !removeMetadata
             )
 
             Task {

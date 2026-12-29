@@ -5,6 +5,7 @@
 //  Created by Richard Kunkli on 07/08/2024.
 //
 
+import AppKit
 import Defaults
 import SwiftUI
 
@@ -17,10 +18,36 @@ struct ShelfSettingsView: View {
     @Default(.floatingDropTarget) var floatingDropTarget: Bool
     @Default(.floatingDropTargetShakeTrigger) var floatingDropTargetShakeTrigger: Bool
     @Default(.floatingDropTargetShakeSensitivity) var floatingDropTargetShakeSensitivity
+    @Default(.appleIntelligencePDFSummary) var appleIntelligencePDFSummary: Bool
+    @Default(.linkedShelfFolderBookmark) var linkedShelfFolderBookmark
+    @Default(.linkedShelfRecentItemLimit) var linkedShelfRecentItemLimit
     @StateObject private var quickShareService = QuickShareService.shared
 
     private var selectedProvider: QuickShareProvider? {
         quickShareService.availableProviders.first(where: { $0.id == quickShareProvider })
+    }
+
+    private var linkedFolderName: String? {
+        guard let linkedShelfFolderBookmark else { return nil }
+        return Bookmark(data: linkedShelfFolderBookmark).resolvedURL?.lastPathComponent
+    }
+
+    /// The sandbox grants the folder through the open panel; the security-scoped bookmark keeps that access across launches.
+    private func chooseLinkedFolder() {
+        let panel = NSOpenPanel()
+        panel.title = String(localized: "Choose Linked Folder")
+        panel.prompt = String(localized: "Link")
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            linkedShelfFolderBookmark = try Bookmark(url: url).data
+        } catch {
+            Log.shelf.error("Failed to create bookmark for linked folder: \(error.localizedDescription)")
+        }
     }
 
     var body: some View {
@@ -34,6 +61,10 @@ struct ShelfSettingsView: View {
                     Text("Open shelf by default if items are present")
                 }
                 .settingsSearchAnchor(SearchKey.openByDefault)
+                Defaults.Toggle(key: .showRecentShelfItemOnHome) {
+                    Text("Show most recent shelf item next to the player")
+                }
+                .settingsSearchAnchor(SearchKey.recentItemOnHome)
                 Defaults.Toggle(key: .expandedDragDetection) {
                     Text("Expanded drag detection area")
                 }
@@ -90,6 +121,68 @@ struct ShelfSettingsView: View {
                 Text("Drop target")
             } footer: {
                 Text("Shows a target beside the pointer while dragging files or text. Dropped items are added to the shelf, and the target closes when the pointer leaves.")
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+            }
+            .disabled(!boringShelf)
+
+            Section {
+                Defaults.Toggle(key: .appleIntelligencePDFSummary) {
+                    Text("Summarize PDFs with Apple Intelligence")
+                }
+                .disabled(!PDFAppleIntelligenceSummaryService.isSupportedOS)
+                .onChange(of: appleIntelligencePDFSummary) { _, enabled in
+                    if !enabled { AppleIntelligencePDFSummaryState.shared.dismiss() }
+                }
+                .settingsSearchAnchor(SearchKey.appleIntelligencePDFSummary)
+                if appleIntelligencePDFSummary,
+                   PDFAppleIntelligenceSummaryService.isSupportedOS,
+                   let reason = PDFAppleIntelligenceSummaryService.unavailabilityReason() {
+                    Text(reason)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Apple Intelligence")
+            } footer: {
+                Group {
+                    if PDFAppleIntelligenceSummaryService.isSupportedOS {
+                        Text("Adds a shelf tile and a context-menu item that summarize PDFs, with follow-up questions. Text is processed by the on-device model and never leaves your Mac.")
+                    } else {
+                        Text("Requires macOS 26 or later with Apple Intelligence.")
+                    }
+                }
+                .multilineTextAlignment(.trailing)
+                .foregroundStyle(.secondary)
+                .font(.caption)
+            }
+
+            Section {
+                LabeledContent("Linked folder") {
+                    HStack {
+                        Text(linkedFolderName ?? String(localized: "None"))
+                            .foregroundStyle(.secondary)
+                        Button(linkedShelfFolderBookmark == nil ? LocalizedStringKey("Choose…") : LocalizedStringKey("Change…")) {
+                            chooseLinkedFolder()
+                        }
+                        if linkedShelfFolderBookmark != nil {
+                            Button("Unlink") {
+                                linkedShelfFolderBookmark = nil
+                            }
+                        }
+                    }
+                }
+                .settingsSearchAnchor(SearchKey.linkedFolder)
+                if linkedShelfFolderBookmark != nil {
+                    Stepper(value: $linkedShelfRecentItemLimit, in: 1...LinkedFolderShelfService.maxRecentItemLimit) {
+                        Text("Recent items shown: \(linkedShelfRecentItemLimit)")
+                    }
+                }
+            } header: {
+                Text("Linked Folder")
+            } footer: {
+                Text("Shows the most recent items of a folder on the shelf. Items dropped on the shelf are saved into that folder.")
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(.secondary)
                     .font(.caption)
@@ -168,10 +261,13 @@ extension ShelfSettingsView {
     enum SearchKey: String, SettingsSearchKey {
         case enableShelf
         case openByDefault
+        case recentItemOnHome
         case expandedDragDetection
         case copyOnDrag
         case removeAfterDragging
         case newerItemsInFront
+        case appleIntelligencePDFSummary
+        case linkedFolder
         case quickShareService
 
         static let tab = SettingsTab.shelf
@@ -183,7 +279,14 @@ extension ShelfSettingsView {
             case .expandedDragDetection: .init("Expanded drag detection area", section: "General")
             case .copyOnDrag: .init("Copy items on drag", section: "General")
             case .removeAfterDragging: .init("Remove from shelf after dragging", section: "General")
+            case .recentItemOnHome: .init("Show most recent shelf item next to the player", section: "General")
             case .newerItemsInFront: .init("Keep newer shelf items in front", section: "General")
+            case .appleIntelligencePDFSummary: .init(
+                "Summarize PDFs with Apple Intelligence",
+                section: "Apple Intelligence",
+                keywords: ["PDF", "summary", "AI"]
+            )
+            case .linkedFolder: .init("Linked folder", section: "Linked Folder")
             case .quickShareService: .init("Quick Share Service", section: "Quick Share")
             }
         }

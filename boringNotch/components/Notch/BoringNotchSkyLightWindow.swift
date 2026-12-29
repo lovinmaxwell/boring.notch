@@ -46,11 +46,19 @@ class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchT
     /// Level used while the notch is open. Menu bar extras expand their panels at or around
     /// `.popUpMenu`, which sits well above `baseLevel` and would otherwise cover the notch.
     static let expandedLevel: NSWindow.Level = .popUpMenu + 1
+    /// Level used, open or closed, while the window's screen shows a full-screen space.
+    /// There the app keeps an invisible window at `.mainMenu + 2` over the menu bar row whose
+    /// tracking area shows and hides the menu bar and title bar. A notch above it that takes
+    /// the pointer makes the app miss the pointer leaving, so the grey menu bar stays down.
+    /// Below it, that tracking is never cut. Status items share this level, so the notch is
+    /// brought to the front each time it opens.
+    static let fullScreenSpaceLevel: NSWindow.Level = .mainMenu + 1
     /// Above ordinary windows. The floating drop target sits one level higher so a drag
     /// that overlaps this window still hits the square. Both stay under `.screenSaver`.
     static let windowLevel: NSWindow.Level = baseLevel
 
     private var isSkyLightEnabled: Bool = false
+    private var isExpanded = false
 
     override init(
         contentRect: NSRect,
@@ -197,12 +205,20 @@ class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchT
 
     /// Raises the window above other menu bar extras' expanded panels while the notch is open,
     /// and drops it back to `baseLevel` when it closes so the closed notch keeps its normal
-    /// ordering relative to the rest of the system UI.
+    /// ordering relative to the rest of the system UI. On a full-screen space it stays at
+    /// `fullScreenSpaceLevel` instead.
     func observeNotchState(of viewModel: BoringViewModel) {
-        viewModel.$notchState
+        let onFullScreenSpace = viewModel.$screenUUID
+            .combineLatest(FullscreenMediaDetector.shared.$fullScreenSpaceScreens)
+            .map { uuid, screens in uuid.map(screens.contains) ?? false }
             .removeDuplicates()
-            .sink { [weak self] state in
-                self?.setExpanded(state == .open)
+
+        viewModel.$notchState
+            .map { $0 == .open }
+            .removeDuplicates()
+            .combineLatest(onFullScreenSpace)
+            .sink { [weak self] expanded, onFullScreenSpace in
+                self?.updateLevel(expanded: expanded, onFullScreenSpace: onFullScreenSpace)
             }
             .store(in: &observers)
     }
@@ -217,13 +233,17 @@ class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchT
             .store(in: &observers)
     }
 
-    private func setExpanded(_ expanded: Bool) {
-        let newLevel = expanded ? Self.expandedLevel : Self.baseLevel
-        guard level != newLevel else { return }
+    private func updateLevel(expanded: Bool, onFullScreenSpace: Bool) {
+        let newLevel = onFullScreenSpace
+            ? Self.fullScreenSpaceLevel
+            : (expanded ? Self.expandedLevel : Self.baseLevel)
+        let opened = expanded && !isExpanded
+        isExpanded = expanded
+        guard level != newLevel || opened else { return }
         level = newLevel
 
-        // Raising the level does not by itself reorder the window above panels that were
-        // ordered in front of it while it sat at the lower level.
+        // A level change does not by itself reorder the window above panels that were
+        // ordered in front of it at the lower level, nor above status items at the same level.
         if expanded {
             orderFrontRegardless()
         }

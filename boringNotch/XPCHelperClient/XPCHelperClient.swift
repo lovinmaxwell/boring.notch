@@ -195,6 +195,25 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         self.activationObserver = nil
     }
 
+    // MARK: - System Metrics
+
+    func systemMetrics(
+        requesting selection: BNSystemMetricSelection
+    ) async -> BNSystemMetricPayload? {
+        do {
+            let service = ensureRemoteService()
+            let data: Data = try await service.withContinuation { service, continuation in
+                service.systemMetrics(selection.rawValue) { data in
+                    continuation.resume(returning: data)
+                }
+            }
+            return try? JSONDecoder().decode(BNSystemMetricPayload.self, from: data)
+        } catch {
+            lastError = .transport(underlying: error)
+            return nil
+        }
+    }
+
     // MARK: - Accessibility
 
     func migrateLegacyAppBundle(from source: URL, to destination: URL) async -> Bool {
@@ -211,6 +230,25 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
         } catch {
             lastError = .transport(underlying: error)
             return false
+        }
+    }
+
+    // MARK: - Now Playing
+
+    /// Kills Now Playing adapters left running by an earlier run of the app
+    /// that was killed. Replies how many were stopped.
+    @discardableResult
+    func terminateOrphanedNowPlayingAdapters() async -> Int {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.terminateOrphanedNowPlayingAdapters { killed in
+                    continuation.resume(returning: killed)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return 0
         }
     }
 
@@ -283,6 +321,23 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
             let service = ensureRemoteService()
             return try await service.withContinuation { service, continuation in
                 service.setKeyboardBrightness(value) { success in
+                    continuation.resume(returning: success)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return false
+        }
+    }
+
+    // MARK: - Clipboard history
+
+    /// Presses ⌘V in the frontmost app via the helper. Returns false without Accessibility.
+    func postPasteKeystroke() async -> Bool {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.postPasteKeystroke { success in
                     continuation.resume(returning: success)
                 }
             }
@@ -449,6 +504,53 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
             }
         } catch {
             return nil
+        }
+    }
+
+    // MARK: - Browser Tabs
+
+    func activateBrowserTab(bundleIdentifier: String, title: String, raise: Bool = true) async -> Bool {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.activateBrowserTab(bundleIdentifier, matching: title, raise: raise) { success in
+                    continuation.resume(returning: success)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return false
+        }
+    }
+
+    /// Browser tabs playing audio or on video/music sites as JSON
+    /// `{"sources": [{"title", "host", "icon", "artwork", "playing"}], "openTabs": [title]}`
+    func listAudioTabs(bundleIdentifier: String) async -> Data {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.listAudioTabs(bundleIdentifier) { json in
+                    continuation.resume(returning: json)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return Data("{}".utf8)
+        }
+    }
+
+    /// 1 paused, 0 resumed, -1 no player button found in the tab
+    func toggleBrowserTabPlayback(bundleIdentifier: String, title: String) async -> Int {
+        do {
+            let service = ensureRemoteService()
+            return try await service.withContinuation { service, continuation in
+                service.toggleBrowserTabPlayback(bundleIdentifier, matching: title) { result in
+                    continuation.resume(returning: result)
+                }
+            }
+        } catch {
+            lastError = .transport(underlying: error)
+            return -1
         }
     }
 }

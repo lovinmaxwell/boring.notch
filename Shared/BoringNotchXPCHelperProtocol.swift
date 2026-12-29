@@ -12,6 +12,20 @@ enum BoringNotchAppBundleNames {
     static let current = "Boring Notch.app"
 }
 
+/// Read-only hardware readings for the Stats tab that the sandboxed app cannot
+/// take itself (SMC needs an IOKit user client).
+struct BNSystemMetricSelection: OptionSet, Sendable {
+    let rawValue: Int
+
+    static let gpu = BNSystemMetricSelection(rawValue: 1 << 0)
+    static let cpuTemperature = BNSystemMetricSelection(rawValue: 1 << 1)
+}
+
+struct BNSystemMetricPayload: Codable, Sendable, Equatable {
+    let gpuUsagePercent: Double?
+    let cpuTemperatureCelsius: Double?
+}
+
 @objc protocol BoringNotchXPCHelperLunarListener {
     func lunarEventDidUpdate(_ event: BNLunarBrightnessEvent)
     func lunarStreamDidStop(_ reason: String?)
@@ -44,8 +58,11 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
 
 @objc protocol BoringNotchXPCHelperProtocol {
     func readMenuBar(on display: CGRect, menuOwner: Int32, with reply: @escaping (_ items: [NSNumber]?, _ overflow: [NSNumber]?, _ menus: [NSNumber]) -> Void)
+    func systemMetrics(_ requestedMetrics: Int, with reply: @escaping (Data) -> Void)
     func isAccessibilityAuthorized(with reply: @escaping (Bool) -> Void)
     func migrateLegacyAppBundle(from sourcePath: String, to destinationPath: String, with reply: @escaping (Bool) -> Void)
+    /// Kills this user's orphaned adapters of the host app; takes no input.
+    func terminateOrphanedNowPlayingAdapters(with reply: @escaping (Int) -> Void)
     func requestAccessibilityAuthorization()
     func ensureAccessibilityAuthorization(_ promptIfNeeded: Bool, with reply: @escaping (Bool) -> Void)
     func currentKeyboardBrightness(with reply: @escaping (NSNumber?) -> Void)
@@ -67,9 +84,15 @@ final class BNLunarBrightnessEvent: NSObject, NSSecureCoding {
     func startLunarEventStream(with reply: @escaping (Bool) -> Void)
     func stopLunarEventStream()
     func setLunarOSDHidden(_ hide: Bool, with reply: @escaping (Bool) -> Void)
+    // Clipboard history: press ⌘V in the frontmost app (needs Accessibility)
+    func postPasteKeystroke(with reply: @escaping (Bool) -> Void)
     func startNotificationWatching(with reply: @escaping (Bool) -> Void)
     func stopNotificationWatching()
     func setNotificationFilter(_ bundleIDs: [String], allApps: Bool)
+    // Browser tabs via Accessibility (performed by the helper)
+    func activateBrowserTab(_ bundleIdentifier: String, matching title: String, raise: Bool, with reply: @escaping (Bool) -> Void)
+    func listAudioTabs(_ bundleIdentifier: String, with reply: @escaping (Data) -> Void)
+    func toggleBrowserTabPlayback(_ bundleIdentifier: String, matching title: String, with reply: @escaping (Int) -> Void)
 }
 
 @objc protocol BoringNotchXPCHelperDelegate {

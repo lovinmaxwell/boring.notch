@@ -16,14 +16,26 @@ struct SystemNotification: Identifiable, Equatable {
     let receivedAt: Date
 }
 
+/// A mirrored notification kept for the Notifications tab.
+struct NotificationHistoryEntry: Identifiable, Equatable {
+    let notification: SystemNotification
+    var isRead = false
+
+    var id: String { notification.id }
+}
+
 @MainActor
 final class SystemNotificationManager: ObservableObject {
     static let shared = SystemNotificationManager()
 
     @Published private(set) var activeNotification: SystemNotification?
     @Published private(set) var queuedNotifications: [SystemNotification] = []
+    /// Newest first. Filled only while the Notifications tab is enabled; memory only.
+    @Published private(set) var history: [NotificationHistoryEntry] = []
 
     private let queueLimit = 5
+    private let historyLimit = 200
+    private var historyEnabledCancellable: AnyCancellable?
     private var dismissTask: Task<Void, Never>?
     private var notificationObserver: NSObjectProtocol?
     private var helperLostObserver: NSObjectProtocol?
@@ -52,6 +64,11 @@ final class SystemNotificationManager: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in await self?.restartAfterHelperLoss() }
         }
+        historyEnabledCancellable = Defaults.publisher(.notificationHistoryEnabled, options: [])
+            .sink { [weak self] change in
+                guard !change.newValue else { return }
+                Task { @MainActor in self?.clearHistory() }
+            }
     }
 
     deinit {
@@ -126,6 +143,34 @@ final class SystemNotificationManager: ObservableObject {
         }
     }
 
+    func markRead(_ id: String) {
+        guard let index = history.firstIndex(where: { $0.id == id }), !history[index].isRead else { return }
+        history[index].isRead = true
+    }
+
+    func markAllRead() {
+        guard history.contains(where: { !$0.isRead }) else { return }
+        history = history.map { entry in
+            var entry = entry
+            entry.isRead = true
+            return entry
+        }
+    }
+
+    func clearHistory() {
+        guard !history.isEmpty else { return }
+        history.removeAll()
+    }
+
+    private func record(_ notification: SystemNotification) {
+        guard Defaults[.notificationHistoryEnabled],
+              !history.contains(where: { $0.id == notification.id }) else { return }
+        history.insert(NotificationHistoryEntry(notification: notification), at: 0)
+        if history.count > historyLimit {
+            history.removeLast(history.count - historyLimit)
+        }
+    }
+
     func showNextQueued() {
         guard isUserPresent, let next = queuedNotifications.first else { return }
         if let activeNotification {
@@ -191,6 +236,7 @@ final class SystemNotificationManager: ObservableObject {
             receivedAt: Date()
         )
         guard isAllowed(notification) else { return }
+        record(notification)
         guard activeNotification == nil else {
             guard isUserPresent else {
                 show(notification)

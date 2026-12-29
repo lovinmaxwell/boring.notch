@@ -37,6 +37,7 @@ final class BrightnessManager: ObservableObject {
 	private var target: Target?
 	private var topologyGeneration: UInt64 = 0
 	private var screenParametersObserver: (any NSObjectProtocol)?
+	private var passiveMonitorTask: Task<Void, Never>?
 
 	private convenience init() {
 		self.init(
@@ -51,7 +52,11 @@ final class BrightnessManager: ObservableObject {
 						targetScreenUUID: uuid, provider: .builtin))
 			},
 			controlEnabled: {
-				Defaults[.osdReplacement] && Defaults[.osdBrightnessSource] == .builtin
+				switch OSDPresentationMode.current {
+				case .replaceSystem: Defaults[.osdBrightnessSource] == .builtin
+				case .keepBoth: true
+				case .off: false
+				}
 			})
 	}
 
@@ -102,6 +107,34 @@ final class BrightnessManager: ObservableObject {
 			canAdjustBrightness = true
 			publish(brightness: result.brightness, touchDate: false)
 		}
+	}
+
+	/// Polls the target display so brightness changes made by macOS (keys,
+	/// Control Center, ambient light) show the OSD in Keep both mode.
+	func startPassiveMonitoring() {
+		guard passiveMonitorTask == nil else { return }
+		passiveMonitorTask = Task { @MainActor [weak self] in
+			while !Task.isCancelled {
+				try? await Task.sleep(for: PassiveLevelChange.pollInterval)
+				guard !Task.isCancelled, let self else { return }
+				guard flushTask == nil, controlEnabled(), let operationTarget = target,
+					  let result = await client.currentScreenBrightness(
+						displayID: operationTarget.displayID),
+					  !Task.isCancelled, flushTask == nil, target == operationTarget,
+					  result.displayID == operationTarget.displayID
+				else { continue }
+				let visible = PassiveLevelChange.isVisible(
+					from: rawBrightness, to: result.brightness,
+					sinceLastChange: Date().timeIntervalSince(lastChangeAt))
+				publish(brightness: result.brightness, touchDate: visible)
+				if visible { eventSink(result.brightness, operationTarget.uuid) }
+			}
+		}
+	}
+
+	func stopPassiveMonitoring() {
+		passiveMonitorTask?.cancel()
+		passiveMonitorTask = nil
 	}
 
 	func invalidateTopology() {
@@ -183,6 +216,7 @@ final class KeyboardBacklightManager: ObservableObject {
 
 	private let visibleDuration: TimeInterval = 1.2
 	private let client = XPCHelperClient.shared
+	private var passiveMonitorTask: Task<Void, Never>?
 
 	/// Deltas accumulate while a read or set call is in flight so key repeats
 	/// are coalesced into the next adjustment.
@@ -205,6 +239,34 @@ final class KeyboardBacklightManager: ObservableObject {
 				canAdjustBrightness = false
 			}
 		}
+	}
+
+	/// Polls the keyboard backlight so changes made by macOS show the OSD in
+	/// Keep both mode.
+	@MainActor func startPassiveMonitoring() {
+		guard passiveMonitorTask == nil else { return }
+		passiveMonitorTask = Task { @MainActor [weak self] in
+			while !Task.isCancelled {
+				try? await Task.sleep(for: PassiveLevelChange.pollInterval)
+				guard !Task.isCancelled, let self else { return }
+				guard flushTask == nil, canAdjustBrightness,
+					  let current = await client.currentKeyboardBrightness(),
+					  !Task.isCancelled, flushTask == nil
+				else { continue }
+				let visible = PassiveLevelChange.isVisible(
+					from: rawBrightness, to: current,
+					sinceLastChange: Date().timeIntervalSince(lastChangeAt))
+				publish(brightness: current, touchDate: visible)
+				if visible {
+					NotchUIEventBus.events.send(.sneakPeek(type: .backlight, value: CGFloat(current)))
+				}
+			}
+		}
+	}
+
+	@MainActor func stopPassiveMonitoring() {
+		passiveMonitorTask?.cancel()
+		passiveMonitorTask = nil
 	}
 
 	/// Moves the backlight by `delta`, where each call is one key press.
@@ -259,6 +321,20 @@ final class KeyboardBacklightManager: ObservableObject {
 			if touchDate { lastChangeAt = Date() }
 			rawBrightness = brightness
 		}
+	}
+}
+
+// MARK: - Passive monitoring
+
+/// Decides when a polled level change is worth an OSD.
+enum PassiveLevelChange {
+	static let pollInterval: Duration = .milliseconds(350)
+
+	/// While the OSD is hidden, moves of 2% or less between polls are ambient
+	/// light drift or read noise and only update the stored level; once it is
+	/// showing, every further step of the same change follows.
+	static func isVisible(from previous: Float, to current: Float, sinceLastChange: TimeInterval) -> Bool {
+		abs(current - previous) > (sinceLastChange < 1.5 ? 0.001 : 0.02)
 	}
 }
 

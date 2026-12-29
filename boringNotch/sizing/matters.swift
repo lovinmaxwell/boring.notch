@@ -35,6 +35,9 @@ var openNotchSize: CGSize {
 /// Codex conversation details (PR 1724) replace the player and need more height.
 let codexOpenNotchSize: CGSize = .init(width: 640, height: 320)
 
+/// The Apple Intelligence PDF summary (PR 1145) replaces the shelf and needs more height.
+let pdfSummaryOpenNotchHeight: CGFloat = 340
+
 /// The stacked-days calendar layout (PR 1528) needs a taller open notch on the calendar tab.
 let calendarDayStackHeight: CGFloat = 310
 
@@ -53,6 +56,8 @@ func notchOpenSize(for view: NotchViews) -> CGSize {
         return BoringViewCoordinator.shared.notesLayoutState.preferredSize
     case .music where CodexActivityManager.shared.isShowingDetails:
         return .init(width: openNotchSize.width, height: max(openNotchSize.height, codexOpenNotchSize.height))
+    case .shelf where AppleIntelligencePDFSummaryState.shared.isPresented:
+        return .init(width: openNotchSize.width, height: max(openNotchSize.height, pdfSummaryOpenNotchHeight))
     default:
         return openNotchSize
     }
@@ -112,19 +117,28 @@ enum MusicPlayerImageSizes {
     return nil
 }
 
+/// How far the hardware notch hangs below `safeAreaInsets.top`. The inset is the
+/// content-safe line, which sits 1 pt above the notch's lower edge (32 pt inset vs. a
+/// 33 pt notch on a 14" M1 Pro, a 13" M2 Air and an M5 Air at 1470x956). Drawing
+/// exactly the inset leaves a sliver of the physical notch visible below the closed
+/// notch; 2 pt is already visibly taller than the notch on device.
+private let physicalNotchOverhang: CGFloat = 1
+
+/// Height of the physical notch on `screen`, or nil when it has none. Derived from
+/// the screen's own safe area rather than the menu bar, whose height depends on the
+/// macOS version and collapses when it auto-hides. Rounded up to whole backing
+/// pixels so the bottom edge never lands mid-pixel above the notch.
+@MainActor func physicalNotchHeight(of screen: NSScreen) -> CGFloat? {
+    let safeAreaTop = screen.safeAreaInsets.top
+    guard safeAreaTop > 0 else { return nil }
+    let scale = max(screen.backingScaleFactor, 1)
+    return ((safeAreaTop + physicalNotchOverhang) * scale).rounded(.up) / scale
+}
+
 @MainActor func getRealNotchHeight() -> CGFloat {
     for screen in NSScreen.screens {
-        let safeAreaTop = screen.safeAreaInsets.top
-        if safeAreaTop > 0 {
-            // The physical notch is 1 pt taller than safeAreaInsets.top
-            // (e.g. 32 pt inset vs. a 33 pt notch and menu bar on a 14" M1 Pro,
-            // a 13" M2 Air and an M5 Air). Using the raw inset leaves the
-            // hardware notch peeking out below the closed notch. On notch
-            // displays the menu bar is sized to the notch, so prefer its
-            // measured height; when it is hidden (auto-hide, fullscreen) the
-            // gap collapses, so fall back to the inset plus that 1 pt.
-            let menuBarGap = screen.frame.maxY - screen.visibleFrame.maxY
-            return menuBarGap > safeAreaTop ? menuBarGap : safeAreaTop + 1
+        if let height = physicalNotchHeight(of: screen) {
+            return height
         }
     }
 
@@ -143,10 +157,12 @@ enum MusicPlayerImageSizes {
     if let screen {
         let measuredHeight = max(0, screen.frame.maxY - screen.visibleFrame.maxY - 1)
         if measuredHeight > 0 {
-            return measuredHeight
+            // On a notch display the measured bar can come out at the safe-area inset,
+            // which is shorter than the hardware notch; never draw less than the notch.
+            return max(measuredHeight, physicalNotchHeight(of: screen) ?? 0)
         }
 
-        return defaultMenuBarHeight(hasNotch: screen.safeAreaInsets.top > 0)
+        return max(defaultMenuBarHeight(hasNotch: screen.safeAreaInsets.top > 0), physicalNotchHeight(of: screen) ?? 0)
     }
 
     return defaultMenuBarHeight(hasNotch: false)
