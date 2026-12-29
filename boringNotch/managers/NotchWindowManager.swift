@@ -114,6 +114,7 @@ final class NotchWindowManager {
                 coordinator.unlockAnimationRunning = true
                 coordinator.screenLocked = false
             }
+            UnlockSoundPlayer.shared.playIfEnabled()
         } else {
             coordinator.screenLocked = false
         }
