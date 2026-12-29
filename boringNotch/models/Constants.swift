@@ -125,6 +125,15 @@ enum DisplayMode: String, Codable, CaseIterable, Identifiable, Defaults.Serializ
 // prompt bundle so it matches what the user sees in System Settings, falling
 // back to the localized catalog strings.
 enum AccessibilityPermission {
+    static let settingsURL = URL(
+        string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+
+    /// macOS 27.3 can show no prompt at all for the permission request, so a "Grant Access"
+    /// button also opens the settings pane there.
+    static func shouldOpenSettings(prompting: Bool, authorized: Bool, majorVersion: Int) -> Bool {
+        prompting && !authorized && majorVersion >= 27
+    }
+
     static var displayName: String {
         if let appleName = appleLocalizedAccessibilityName() {
             return appleName
