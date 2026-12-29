@@ -506,12 +506,10 @@ enum OSDPresentationMode: Hashable {
     }
 }
 
-enum UpdateChannel: String, CaseIterable, Identifiable, Defaults.Serializable {
+enum UpdateChannel: String {
     case stable
     case beta
     case dev
-
-    var id: String { rawValue }
 
     static var bundled: UpdateChannel {
         guard let value = Bundle.main.object(forInfoDictionaryKey: "BNUpdateChannel") as? String,
@@ -520,35 +518,6 @@ enum UpdateChannel: String, CaseIterable, Identifiable, Defaults.Serializable {
             return .stable
         }
         return channel
-    }
-
-    static var visibleCases: [UpdateChannel] {
-        // Dev nightlies are intentionally gated away from public stable/beta builds.
-        if bundled == .dev || Defaults[.updateChannel] == .dev {
-            return allCases
-        }
-        return [.stable, .beta]
-    }
-
-    var title: String {
-        switch self {
-        case .stable:
-            return NSLocalizedString("Stable", comment: "Update channel: stable")
-        case .beta:
-            return NSLocalizedString("Beta", comment: "Update channel: beta")
-        case .dev:
-            return NSLocalizedString("Nightly", comment: "Update channel: nightly")
-        }
-    }
-
-    var feedURLString: String {
-        self == .dev
-            ? "https://raw.githubusercontent.com/TheBoredTeam/boring.notch/dev/updater/appcast-dev.xml"
-            : "https://TheBoredTeam.github.io/boring.notch/appcast.xml"
-    }
-
-    var allowedSparkleChannels: Set<String> {
-        self == .stable ? [] : [rawValue]
     }
 }
 
@@ -626,7 +595,6 @@ extension Defaults.Keys {
     static let automaticallySwitchDisplay = Key<Bool>("automaticallySwitchDisplay", default: true)
     static let followActiveDisplay = Key<Bool>("followActiveDisplay", default: false)
     static let releaseName = Key<String>("releaseName", default: "Dapper Crab 🎩🦀")
-    static let updateChannel = Key<UpdateChannel>("updateChannel", default: UpdateChannel.bundled)
     static let enableScreenRecordingDetection = Key<Bool>("enableScreenRecordingDetection", default: true)
     static let showRecordingIndicator = Key<Bool>("showRecordingIndicator", default: true)
 
