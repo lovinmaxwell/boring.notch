@@ -59,9 +59,10 @@ The current Developer ID certificate was issued by the original Developer ID Sub
 
 Local builds (Xcode, `CODE_SIGNING_ALLOWED=NO`, or ad hoc) share the bundle identifier `dev.lovinmaxwell.notchyard` with the published app, so they share its settings and sandbox container. Run only one of them at a time.
 
+- **First launch.** macOS records who owns the app's sandbox container. A container made by a local build is owned by unsigned code (`validationCategory: none` in `~/Library/Containers/dev.lovinmaxwell.notchyard/.com.apple.containermanagerd.metadata.plist`), so the first time the Developer ID build opens, macOS asks: "“Notchyard” differs from previously opened versions. Are you sure you want to open it? Opening “Notchyard” will allow it to access data from previously used versions of “Notchyard”." Choose **Open Anyway** to keep all settings and data; Don't Open leaves the app closed. After that the container belongs to the Developer ID team and updates open without asking (tested with a throwaway copy: a Developer ID 2.0.0 that updated itself to 2.0.1 reopened with no dialog).
 - **Permissions** (Accessibility, Screen Recording, Automation, Calendar and others) are remembered per designated requirement. A local build's requirement is the hash of that exact build, so the Developer ID build counts as a new app: macOS asks once more. For Accessibility, remove the old Notchyard entry in System Settings › Privacy & Security › Accessibility, then allow the new one. After that, permissions survive every Developer ID update, because the requirement is "this identifier from this team".
 - **Keychain.** Sign-in tokens and keys (Spotify, Last.fm, Google Calendar, the browser bridge pairing, agents) are login Keychain items whose access list names the app that created them. The first time the Developer ID build reads one, macOS asks whether Notchyard may use it: choose Always Allow (or sign in again). Later Developer ID updates are not asked again.
-- **Going back** to a local build reverses both: it is again a different app to macOS.
+- **Going back** to a local build reverses all three: it is again a different app to macOS.
 
 ## Local test builds
 
