@@ -76,7 +76,44 @@ final class BoringViewCoordinator: ObservableObject {
     /// interactivity so nothing private is shown or reachable over the lock screen.
     /// Set on lock, cleared on unlock / wake.
     @Published var screenLocked: Bool = false
+    /// +1 when moving to a tab further right, -1 further left; drives the slide direction.
+    @Published private(set) var tabDirection: CGFloat = 1
     private var osdEnableTask: Task<Void, Never>?
+
+    /// Tabs slide in the direction of travel only while tab swipes are on; otherwise
+    /// tab changes keep the plain cross-fade.
+    var tabSlideEnabled: Bool {
+        Defaults[.enableGestures] && Defaults[.enableTabSwipeGesture]
+    }
+
+    /// Animated tab change for the tab bar, the tab shortcuts and swipes.
+    func selectTab(_ view: NotchViews) {
+        guard view != currentView else { return }
+        let order = NotchViews.enabledViews
+        guard tabSlideEnabled,
+              let from = order.firstIndex(of: currentView),
+              let to = order.firstIndex(of: view) else {
+            withAnimation(.smooth) { currentView = view }
+            return
+        }
+        // Set the direction first and switch on the next run loop, so the outgoing
+        // view has already picked up the new direction for its removal transition.
+        tabDirection = to > from ? 1 : -1
+        DispatchQueue.main.async {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                self.currentView = view
+            }
+        }
+    }
+
+    /// Moves one tab left (-1) or right (+1); does nothing at either end.
+    func selectAdjacentTab(_ step: Int) {
+        let order = NotchViews.enabledViews
+        guard tabsVisible, let index = order.firstIndex(of: currentView) else { return }
+        let target = index + step
+        guard order.indices.contains(target) else { return }
+        selectTab(order[target])
+    }
 
     @AppStorage("firstLaunch") var firstLaunch: Bool = true
     @AppStorage("musicLiveActivityEnabled") var musicLiveActivityEnabled: Bool = true
@@ -259,7 +296,7 @@ final class BoringViewCoordinator: ObservableObject {
 
         // Clipboard history and the Pomodoro timer: drop off their tab the moment the
         // feature is switched off.
-        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather, .showTodosTab, .enableNotes, .screenTimeEnabled, .captureEnabled, .showBatteryPage, .showBibleVerse] {
+        for key in [Defaults.Keys.clipboardHistoryEnabled, .enablePomodoro, .showWeather, .showTodosTab, .enableNotes, .screenTimeEnabled, .captureEnabled, .showBatteryPage, .showBibleVerse, .showCameraTab, .notificationHistoryEnabled, .notificationLiveActivity, .showDock] {
             Defaults.publisher(key)
                 .sink { [weak self] _ in
                     Task { @MainActor in self?.normalizeCurrentViewIfNeeded() }

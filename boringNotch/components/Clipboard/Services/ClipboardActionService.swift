@@ -53,6 +53,17 @@ enum ClipboardActionService {
         }
     }
 
+    /// Presses ⌘V in the frontmost app through the XPC helper (opt-in, needs Accessibility).
+    /// The notch never takes keyboard focus, so that is the app the user was working in.
+    /// Without the permission the entry simply stays copied.
+    static func pasteIntoFrontmostApp() {
+        Task {
+            // Give the notch a moment to close before the keystroke goes out.
+            try? await Task.sleep(for: .milliseconds(150))
+            _ = await XPCHelperClient.shared.postPasteKeystroke()
+        }
+    }
+
     static func copyPath(_ item: ClipboardItem) {
         guard case .files(let refs) = item.kind else { return }
         ClipboardMonitor.shared.performOwnWrite { pb in

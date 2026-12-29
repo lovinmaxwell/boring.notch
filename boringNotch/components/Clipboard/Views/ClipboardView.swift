@@ -138,7 +138,9 @@ private struct ClipboardItemCard: View {
     let item: ClipboardItem
     let width: CGFloat
 
+    @EnvironmentObject private var vm: BoringViewModel
     @Default(.enableHaptics) private var enableHaptics
+    @Default(.clipboardPasteOnClick) private var pasteOnClick
 
     @State private var thumbnail: NSImage?
     @State private var isHovering = false
@@ -173,7 +175,7 @@ private struct ClipboardItemCard: View {
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.1)) { isHovering = hovering }
         }
-        .onTapGesture(perform: copy)
+        .onTapGesture(perform: select)
         .contextMenu { contextMenu }
         .sensoryFeedback(.success, trigger: copyFeedback)
         .animation(.easeInOut(duration: 0.15), value: justCopied)
@@ -314,6 +316,18 @@ private struct ClipboardItemCard: View {
     }
 
     // MARK: Actions
+
+    /// Click: copy, and with "Paste into the active app on click" on, close the notch and
+    /// paste. The checkmark shows briefly first so you can see what was picked.
+    private func select() {
+        copy()
+        guard pasteOnClick else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(220))
+            vm.close()
+            ClipboardActionService.pasteIntoFrontmostApp()
+        }
+    }
 
     /// Deliberately does not reorder the list. Move-to-front would make alternating pastes of
     /// two entries shuffle under the cursor.

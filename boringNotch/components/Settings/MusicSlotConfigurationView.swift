@@ -135,6 +135,13 @@ struct MusicSlotConfigurationView: View {
                     }
                 }
                 .padding(.vertical, 4)
+
+                if musicControlSlots.contains(.favorite) {
+                    Text("Favorite appears only for players that support liking tracks, such as Apple Music and YouTube Music. Spotify doesn't offer a way to like tracks, so it's hidden there.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }

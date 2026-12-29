@@ -29,8 +29,7 @@ final class KasetController: MediaControllerProtocol {
         $playbackState.eraseToAnyPublisher()
     }
 
-    var supportsVolumeControl: Bool { true }
-    var supportsFavorite: Bool { true }
+    var channelPolicy: MediaChannelPolicy { .allSupported }
 
     private static let appName = "Kaset"
     private static let changeNotification = "com.sertacozercan.Kaset.playerInfo"

@@ -114,6 +114,8 @@ struct SettingsView: View {
                         CaptureSettingsView()
                     case .shelf:
                         ShelfSettingsView()
+                    case .dock:
+                        DockSettingsView()
                     case .todos:
                         TodoSettings()
                     case .weather:

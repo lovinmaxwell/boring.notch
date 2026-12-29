@@ -330,13 +330,13 @@ struct CalendarLayoutSettings: View {
                 }
                 .settingsSearchAnchor(SearchKey.layout)
             } footer: {
-                Text("Timeline shows a scrollable, time-scaled day with a month switcher. Stacked days shows several day timelines in a taller notch.")
+                Text("Vertical day dial lists the days top to bottom beside the events (the weekly view applies only to the horizontal dial). Timeline shows a scrollable, time-scaled day with a month switcher. Stacked days shows several day timelines in a taller notch.")
             }
             .onChange(of: layout) {
                 NotificationCenter.default.post(name: Notification.Name.notchHeightChanged, object: nil)
             }
             switch layout {
-            case .dial:
+            case .dial, .verticalDial:
                 EmptyView()
             case .timeline:
                 scaleSection("Home timeline", scale: $homeScale)

@@ -24,12 +24,21 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
         $playbackState.eraseToAnyPublisher()
     }
 
-    var supportsVolumeControl: Bool {
+    /// Transport, seek, shuffle and repeat (AppleScript for Music and Spotify) stay interactive. Volume and
+    /// favorite use per-app paths (AppleScript / native feedback), so they are gated on the player.
+    var channelPolicy: MediaChannelPolicy {
+        var policy = MediaChannelPolicy.allSupported
+        policy.volume = supportsVolumeControl ? .supported : .disabled
+        policy.favorite = supportsFavorite ? .supported : .disabled
+        return policy
+    }
+
+    private var supportsVolumeControl: Bool {
         let bundleID = playbackState.bundleIdentifier
         return bundleID == MediaAppBundleID.appleMusic || bundleID == MediaAppBundleID.spotify
     }
 
-    var supportsFavorite: Bool {
+    private var supportsFavorite: Bool {
         scriptablePlayer?.supportsFavorite == true
             || nativeFavoriteSnapshot?.supports(NowPlayingFavoriteContext(playbackState)) == true
     }
@@ -62,8 +71,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     private let MRMediaRemoteSetElapsedTimeFunction: @convention(c) (Double) -> Void
     private let MRMediaRemoteSetShuffleModeFunction: @convention(c) (Int) -> Void
     private let MRMediaRemoteSetRepeatModeFunction: @convention(c) (Int) -> Void
-    private let adapterScriptURL: URL
-    private let adapterFrameworkPath: String
+    private let resources: NowPlayingResources
 
     let runtimeFailures: AsyncStream<Void>
     private let runtimeFailureContinuation: AsyncStream<Void>.Continuation
@@ -72,37 +80,6 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     private var nativeFavoriteSnapshot: NowPlayingFavoriteSnapshot?
     private var pendingModeCommands = PendingModeCommands()
     private var scriptedModesTask: Task<Void, Never>?
-
-    /// Runs the adapter (the script and arguments that follow it) in this very
-    /// process, next to a watcher that stops it once the app is gone. Without
-    /// it, the adapter outlived an app that was killed (Xcode's Stop button,
-    /// Force Quit, a crash) and kept running with launchd as its parent.
-    ///
-    /// The watcher waits for end-of-file on stdin: the app holds the only write
-    /// end of that pipe, and the system closes it however the app ends. Killing
-    /// this process still stops the adapter at once, and the adapter's exit
-    /// status is this process's own. Without a pipe on stdin, nothing is watched.
-    private static let adapterWatcher = """
-        my $adapter = $$;
-        my $watcher = fork() // die "fork: $!";
-        if ($watcher == 0) {
-            exit 0 unless -p STDIN;
-            open(STDOUT, ">", "/dev/null");
-            my $rin = "";
-            vec($rin, fileno(STDIN), 1) = 1;
-            while (getppid() == $adapter) {
-                next unless select(my $rout = $rin, undef, undef, 1) > 0;
-                my $read = sysread(STDIN, my $buffer, 64);
-                next unless defined $read && $read == 0;
-                kill "TERM", $adapter;
-                sleep 1;
-                kill "KILL", $adapter;
-                last;
-            }
-            exit 0;
-        }
-        exec($^X, @ARGV) or die "exec: $!";
-        """
 
     // MARK: - Initialization
     init() throws {
@@ -133,8 +110,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
             MRMediaRemoteSetShuffleModePointer, to: (@convention(c) (Int) -> Void).self)
         MRMediaRemoteSetRepeatModeFunction = unsafeBitCast(
             MRMediaRemoteSetRepeatModePointer, to: (@convention(c) (Int) -> Void).self)
-        adapterScriptURL = resources.adapterScriptURL
-        adapterFrameworkPath = resources.adapterFrameworkPath
+        self.resources = resources
 
         let runtimeFailureChannel = AsyncStream.makeStream(of: Void.self)
         runtimeFailures = runtimeFailureChannel.stream
@@ -245,11 +221,7 @@ final class NowPlayingController: NowPlayingRuntimeControlling {
     func startRuntimeStream() {
         guard streamSession == nil else { return }
 
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
-        process.arguments = ["-e", Self.adapterWatcher, adapterScriptURL.path, adapterFrameworkPath, "stream"]
-        // Held open by the app: the watcher stops the adapter when it closes.
-        process.standardInput = Pipe()
+        let process = resources.adapterProcess(["stream"])
 
         let session = NowPlayingStreamSession(
             process: process,

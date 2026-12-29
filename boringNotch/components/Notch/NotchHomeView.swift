@@ -41,13 +41,26 @@ struct AlbumArtView: View {
 
     @Default(.enableParallaxTilt) private var enableParallaxTilt
     @Default(.enableFlipAnimation) private var enableFlipAnimation
+    @Default(.browserTabSwitching) private var browserTabSwitching
+    @Default(.enableGestures) private var enableGestures
+    @Default(.enableHorizontalMediaGestures) private var enableHorizontalMediaGestures
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
+        let artwork = ZStack(alignment: .bottomTrailing) {
             if Defaults[.lightingEffect] {
                 albumArtBackground
             }
             albumArtButton
+        }
+        // Swipe over the artwork to switch between browser tabs playing audio, unless horizontal
+        // swipes already change the track
+        if browserTabSwitching && !(enableGestures && enableHorizontalMediaGestures) {
+            artwork.horizontalSwipe { direction in
+                guard musicManager.audioSources.count > 1 else { return }
+                musicManager.switchAudioSource(by: direction == .left ? 1 : -1)
+            }
+        } else {
+            artwork
         }
     }
 
@@ -61,7 +74,7 @@ struct AlbumArtView: View {
             .scaleEffect(x: 1.3, y: 1.4)
             .rotationEffect(.degrees(92))
             .blur(radius: 40)
-            .opacity(musicManager.isPlaying ? 0.5 : 0)
+            .opacity(musicManager.displayIsPlaying ? 0.5 : 0)
     }
 
     private var albumArtButton: some View {
@@ -75,7 +88,7 @@ struct AlbumArtView: View {
                 }
             }
             .buttonStyle(PlainButtonStyle())
-            .scaleEffect(musicManager.isPlaying ? 1 : 0.85)
+            .scaleEffect(musicManager.displayIsPlaying ? 1 : 0.85)
 
             albumArtDarkOverlay
         }
@@ -84,15 +97,21 @@ struct AlbumArtView: View {
     private var albumArtDarkOverlay: some View {
         Rectangle()
             .foregroundColor(Color.black)
-            .opacity(musicManager.isPlaying ? 0 : 0.8)
+            .opacity(musicManager.displayIsPlaying ? 0 : 0.8)
             .blur(radius: 50)
             .allowsHitTesting(false)
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Album art, or the browser's icon when the island follows a tab the browser doesn't report as Now Playing
+    private var shownArtwork: NSImage {
+        guard musicManager.isShowingOtherSource, let bundleID = musicManager.bundleIdentifier else { return musicManager.albumArt }
+        return appIconAsNSImage(for: bundleID) ?? musicManager.albumArt
+    }
+
     private var albumArtImage: some View {
-        let artwork = musicManager.albumArt
+        let artwork = shownArtwork
         return ZStack {
             Image(nsImage: artwork)
                 .interpolation(.high)
@@ -120,7 +139,9 @@ struct AlbumArtView: View {
 
     @ViewBuilder
     private var appIconOverlay: some View {
-        if showMediaSourceAppIcon && vm.notchState == .open && !musicManager.usingAppIconForArtwork {
+        // The browser's icon standing in for another tab's artwork needs no corner badge
+        if showMediaSourceAppIcon && vm.notchState == .open && !musicManager.usingAppIconForArtwork
+            && !musicManager.isShowingOtherSource {
             appIcon(for: musicManager.bundleIdentifier ?? MediaAppBundleID.appleMusic)
                 .resizable().scaledToFit()
                 .frame(width: 30, height: 30)
@@ -143,15 +164,60 @@ struct MusicControlsView: View {
     @Default(.musicControlSlotLimit) private var slotLimit
     @Default(.showRemainingTime) private var showRemainingTime
     @Default(.showLiveLyrics) private var showLiveLyrics
+    @Default(.browserTabSwitching) private var browserTabSwitching
 
     var body: some View {
         VStack(alignment: .leading, spacing: showsLyricsStrip ? 2 : nil) {
             songInfoAndSlider
                 .drawingGroup()
                 .compositingGroup()
+                .overlay(alignment: .topTrailing) { audioSourceSwitcher }
             slotToolbar
         }
         .buttonStyle(PlainButtonStyle())
+        // Reads the browser's tabs while the player is visible; turning the setting off forgets them
+        .task(id: browserTabSwitching) {
+            musicManager.refreshAudioSources()
+            guard browserTabSwitching else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { return }
+                musicManager.refreshAudioSources()
+            }
+        }
+    }
+
+    /// Room kept free next to the title for the source arrows
+    private var switcherReservedWidth: CGFloat {
+        musicManager.audioSources.count > 1 ? 68 : 0
+    }
+
+    /// Arrows to cycle between browser tabs that play audio
+    @ViewBuilder
+    private var audioSourceSwitcher: some View {
+        if musicManager.audioSources.count > 1 {
+            HStack(spacing: 4) {
+                Button {
+                    musicManager.switchAudioSource(by: -1)
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+                Text("\((musicManager.audioSourceIndex ?? 0) + 1)/\(musicManager.audioSources.count)")
+                    .monospacedDigit()
+                Button {
+                    musicManager.switchAudioSource(by: 1)
+                } label: {
+                    Image(systemName: "chevron.right")
+                }
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.gray)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.white.opacity(0.1)))
+            .help(musicManager.currentAudioSource?.title ?? "")
+            .padding(.top, showsLyricsStrip ? 2 : 10)
+        }
     }
 
     private var showsLyricsStrip: Bool {
@@ -163,31 +229,42 @@ struct MusicControlsView: View {
             // The lyrics strip is taller than a text line, so the rest moves closer together.
             VStack(alignment: .leading, spacing: showsLyricsStrip ? 2 : 4) {
                 songInfo(width: geo.size.width)
-                musicSlider
+                if otherSource == nil {
+                    musicSlider
+                }
             }
         }
         .padding(.top, showsLyricsStrip ? 2 : 10)
         .padding(.leading, 5)
     }
 
+    /// The tab shown instead of the browser's Now Playing, if any
+    private var otherSource: AudioSource? {
+        musicManager.isShowingOtherSource ? musicManager.currentAudioSource : nil
+    }
+
+    private var showsExplicitBadge: Bool {
+        otherSource == nil && musicManager.isExplicit
+    }
+
     private func songInfo(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 4) {
                 MarqueeText(
-                    musicManager.songTitle,
+                    otherSource?.displayTitle ?? musicManager.songTitle,
                     font: .headline,
                     color: .white,
-                    frameWidth: max(width - (musicManager.isExplicit ? 17 : 0), 0)
+                    frameWidth: max(width - switcherReservedWidth - (showsExplicitBadge ? 17 : 0), 0)
                 )
-                if musicManager.isExplicit {
+                if showsExplicitBadge {
                     ExplicitContentBadge(size: 13)
                         .transition(.opacity)
                 }
             }
-            .animation(.easeInOut(duration: 0.2), value: musicManager.isExplicit)
+            .animation(.easeInOut(duration: 0.2), value: showsExplicitBadge)
 
             MarqueeText(
-                musicManager.artistName,
+                otherSource?.siteName ?? musicManager.artistName,
                 font: .headline,
                 color: Defaults[.playerColorTinting]
                     ? Color(nsColor: musicManager.avgColor)
@@ -195,7 +272,10 @@ struct MusicControlsView: View {
                 frameWidth: width
             )
             .fontWeight(.medium)
-            if showsLyricsStrip {
+            // Lyrics belong to the Now Playing track, not to another tab shown instead
+            if otherSource != nil {
+                EmptyView()
+            } else if showsLyricsStrip {
                 LiveLyricsView(width: width)
             } else if Defaults[.enableLyrics] && !showLiveLyrics {
                 TimelineView(.animation(
@@ -270,6 +350,8 @@ struct MusicControlsView: View {
             .padding(.top, 5)
             .frame(height: 36)
         }
+        .allowsHitTesting(musicManager.channelPolicy.seek == .supported)
+        .opacity(musicManager.channelPolicy.seek == .supported ? 1 : 0.35)
     }
 
     private var slotToolbar: some View {
@@ -299,14 +381,14 @@ struct MusicControlsView: View {
             MusicControlButton.maxSlotCount
         )
         let padded = slotConfig.padded(to: sanitizedLimit, filler: .none)
-        let result = Array(padded.prefix(sanitizedLimit))
+        var result = Array(padded.prefix(sanitizedLimit))
         // If calendar and camera are both visible alongside music, hide the edge slots
         let shouldHideEdges = Defaults[.showCalendar] && Defaults[.showMirror] && vm.camera.cameraAvailable && vm.camera.isSessionRunning
         if shouldHideEdges && result.count >= 5 {
-            return Array(result.dropFirst().dropLast())
+            result = Array(result.dropFirst().dropLast())
         }
 
-        return result
+        return result.hidingFavorite(unless: musicManager.channelPolicy.favorite == .supported)
     }
 
     private func slotView(for slot: MusicControlButton) -> some View {
@@ -340,7 +422,7 @@ struct MusicControlSlotButton: View {
                 .scaleEffect(horizontalMediaGestureFeedback > 0 ? 1.12 : 1)
                 .animation(.interactiveSpring(response: 0.18, dampingFraction: 0.62), value: horizontalMediaGestureFeedback)
             case .playPause:
-                HoverButton(icon: musicManager.isPlaying ? "pause.fill" : "play.fill", scale: .large) {
+                HoverButton(icon: musicManager.displayIsPlaying ? "pause.fill" : "play.fill", scale: .large) {
                     MusicManager.shared.togglePlay()
                 }
             case .next:
@@ -375,9 +457,30 @@ struct MusicControlSlotButton: View {
                 Color.clear.frame(height: 1)
             }
         }
+        // Volume & Favorite render their own disabled visuals from channelPolicy; the rest are greyed here.
+        .disabled(rendersOwnGating ? false : channelSupport == .disabled)
+        .opacity(rendersOwnGating || channelSupport == .supported ? 1 : 0.35)
         .help(slot.actionLabel(isPlaying: musicManager.isPlaying, isFavorite: musicManager.isFavoriteTrack))
         .accessibilityLabel(slot.actionLabel(isPlaying: musicManager.isPlaying, isFavorite: musicManager.isFavoriteTrack))
         .accessibilityHidden(slot == .none)
+    }
+
+    private var rendersOwnGating: Bool {
+        slot == .volume || slot == .favorite
+    }
+
+    private var channelSupport: ChannelSupport {
+        switch slot {
+        case .shuffle:                return musicManager.channelPolicy.shuffle
+        case .previous:               return musicManager.channelPolicy.previous
+        case .playPause:              return musicManager.channelPolicy.playPause
+        case .next:                   return musicManager.channelPolicy.next
+        case .repeatMode:             return musicManager.channelPolicy.repeatMode
+        case .volume:                 return musicManager.channelPolicy.volume
+        case .favorite:               return musicManager.channelPolicy.favorite
+        case .goBackward, .goForward: return musicManager.channelPolicy.seek
+        case .share, .mediaOutput, .none: return .supported
+        }
     }
 
     private var repeatIcon: String {
@@ -421,8 +524,6 @@ struct FavoriteControlButton: View {
         HoverButton(icon: iconName, iconColor: iconColor, scale: .medium) {
             MusicManager.shared.toggleFavoriteTrack()
         }
-        .disabled(!musicManager.canFavoriteTrack)
-        .opacity(musicManager.canFavoriteTrack ? 1 : 0.35)
     }
 
     private var iconName: String {
@@ -516,6 +617,13 @@ extension Array where Element == MusicControlButton {
         if count >= length { return self }
         return self + Array(repeating: filler, count: length - count)
     }
+
+    /// Drops the favorite slot while the current player can't read or change
+    /// favorites (Spotify exposes no like state to AppleScript or Now Playing),
+    /// so the row closes up instead of showing a dead heart.
+    func hidingFavorite(unless canFavorite: Bool) -> [MusicControlButton] {
+        canFavorite ? self : filter { $0 != .favorite }
+    }
 }
 
 // MARK: - Volume Control View
@@ -528,10 +636,12 @@ struct VolumeControlView: View {
     @State private var lastVolumeUpdateTime: Date = Date.distantPast
     private let volumeUpdateThrottle: TimeInterval = 0.1
 
+    private var volumeSupported: Bool { musicManager.channelPolicy.volume == .supported }
+
     var body: some View {
         HStack(spacing: 4) {
             Button(action: {
-                if musicManager.volumeControlSupported {
+                if volumeSupported {
                     withAnimation(.easeInOut(duration: 0.12)) {
                         showVolumeSlider.toggle()
                     }
@@ -539,16 +649,16 @@ struct VolumeControlView: View {
             }) {
                 Image(systemName: volumeIcon)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(musicManager.volumeControlSupported ? .white : .gray)
+                    .foregroundColor(volumeSupported ? .white : .gray)
                     .frame(width: 30, height: 30)
                     .notchGlassControl(in: Capsule())
             }
             .buttonStyle(PlainButtonStyle())
-            .disabled(!musicManager.volumeControlSupported)
+            .disabled(!volumeSupported)
             .help(MusicControlButton.volume.label)
             .accessibilityLabel(MusicControlButton.volume.label)
 
-            if showVolumeSlider && musicManager.volumeControlSupported {
+            if showVolumeSlider && volumeSupported {
                 CustomSlider(
                     value: $volumeSliderValue,
                     range: 0.0...1.0,
@@ -577,8 +687,8 @@ struct VolumeControlView: View {
                 volumeSliderValue = volume
             }
         }
-        .onReceive(musicManager.$volumeControlSupported) { supported in
-            if !supported {
+        .onReceive(musicManager.$channelPolicy) { policy in
+            if policy.volume != .supported {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     showVolumeSlider = false
                 }
@@ -602,7 +712,7 @@ struct VolumeControlView: View {
     /// media-output button beside this slot — duplicating them here made
     /// volume and output indistinguishable and static while dragging.
     private var volumeIcon: String {
-        if !musicManager.volumeControlSupported {
+        if !volumeSupported {
             return "speaker.slash"
         } else if volumeSliderValue == 0 {
             return "speaker.slash.fill"
@@ -701,6 +811,9 @@ struct NotchCalendarView: View {
             case .dial:
                 CalendarView()
                     .frame(width: mirrorShowing ? 170 : 215)
+            case .verticalDial:
+                CalendarView(dialAxis: .vertical)
+                    .frame(width: mirrorShowing ? 215 : 300)
             }
         }
             .onHover { hovering in
