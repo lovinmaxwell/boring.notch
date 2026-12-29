@@ -223,6 +223,16 @@ class BoringNotchSkyLightWindow: NSPanel, CalendarKeyboardFocusProviding, NotchT
             .store(in: &observers)
     }
 
+    /// The subscription lives with this window, so rebuilt windows (screen changes, unlock)
+    /// do not leave subscriptions behind on the long-lived view model.
+    func observeNotchSize(of viewModel: BoringViewModel, onChange: @escaping (CGSize) -> Void) {
+        viewModel.$notchSize
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink(receiveValue: onChange)
+            .store(in: &observers)
+    }
+
     private func updateLevel(expanded: Bool, onFullScreenSpace: Bool) {
         let newLevel = onFullScreenSpace
             ? Self.fullScreenSpaceLevel

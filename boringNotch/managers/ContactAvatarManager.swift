@@ -32,6 +32,8 @@ final class ContactAvatarManager: ObservableObject {
 
     private init() {
         isAuthorized = CNContactStore.authorizationStatus(for: .contacts) == .authorized
+        // macOS rarely evicts NSCache on its own; cap it explicitly.
+        cache.countLimit = 64
     }
 
     private func ensureAuthorized() async -> Bool {
@@ -76,7 +78,9 @@ final class ContactAvatarManager: ObservableObject {
         guard let contacts = await fetchContacts(matching: predicate, keysToFetch: keys),
               contacts.count == 1,
               let data = contacts[0].thumbnailImageData ?? contacts[0].imageData,
-              let image = NSImage(data: data)
+              // Without a thumbnail the fallback is the full-size contact photo; keep only
+              // what a notification avatar can show.
+              let image = NSImage.downsampled(from: data, maxPixelSize: 128)
         else {
             NSLog("[boringNotch] avatar for \(name.debugDescription): no contact photo, using monogram")
             knownMisses.insert(name)

@@ -366,14 +366,10 @@ final class NotchWindowManager {
         window.observeNotchState(of: viewModel)
 
         // Taller tabs (Apple Notes, stacked-days calendar) grow the window to fit the notch.
-        viewModel.$notchSize
-            .removeDuplicates()
-            .receive(on: RunLoop.main)
-            .sink { [weak self, weak window] size in
-                guard let self, let window else { return }
-                self.resizeWindow(window, to: size)
-            }
-            .store(in: &viewModel.cancellables)
+        window.observeNotchSize(of: viewModel) { [weak self, weak window] size in
+            guard let self, let window else { return }
+            self.resizeWindow(window, to: size)
+        }
 
         if installContentView {
             window.orderFrontRegardless()

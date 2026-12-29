@@ -12,6 +12,7 @@ import Foundation
 import CoreImage
 import CoreGraphics
 import CoreImage.CIFilterBuiltins
+import ImageIO
 
 private struct AverageColorComponents: Sendable {
     let red: Double
@@ -20,6 +21,27 @@ private struct AverageColorComponents: Sendable {
 }
 
 extension NSImage {
+    /// Decodes encoded image bytes straight to a bitmap no larger than `maxPixelSize` on its long
+    /// side. `NSImage(data:)` keeps the full-resolution bitmap: 3000 px album art decodes to ~36 MB,
+    /// while the notch never draws it wider than a few hundred pixels.
+    nonisolated static func downsampled(from data: Data, maxPixelSize: Int) -> NSImage? {
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions),
+              CGImageSourceGetCount(source) > 0 else {
+            return nil
+        }
+        let thumbnailOptions = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+        ] as CFDictionary
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions) else {
+            return nil
+        }
+        return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+    }
+
     @MainActor
     func averageColor() async -> NSColor? {
         guard let cgImage = cgImage(forProposedRect: nil, context: nil, hints: nil) else {
