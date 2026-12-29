@@ -121,6 +121,7 @@ struct ContentView: View {
     @Default(.showClockWithoutNotch) var showClockWithoutNotch
     @Default(.fullHeightIdleNotch) var fullHeightIdleNotch
     @Default(.shrinkIdleNotchOverMenuBar) private var shrinkIdleNotch
+    @Default(.sneakPeekInMenuBarWithoutNotch) private var peekKeptInMenuBar
     @Default(.albumArtDisplayMode) var albumArtDisplayMode
     @Default(.showMuteIndicator) var showMuteIndicator
     @ObservedObject var pomodoro = PomodoroManager.shared
@@ -585,6 +586,11 @@ struct ContentView: View {
         coordinator.expandingView.show && coordinator.expandingView.type == .bluetooth
             && vm.notchState == .closed && Defaults[.showBluetoothAccessories]
             && allowedOverFullscreen(.powerAndBluetooth)
+    }
+
+    /// The sneak peek style on this view's display.
+    var screenSneakPeekStyle: SneakPeekStyle {
+        effectiveSneakPeekStyle(Defaults[.sneakPeekStyles], hasNotch: vm.hasNotch, keptInMenuBar: peekKeptInMenuBar)
     }
 
     private var computedChinWidth: CGFloat {
@@ -1101,8 +1107,8 @@ struct ContentView: View {
         let sneakPeekShowing = coordinator.shouldShowSneakPeek(on: vm.screenUUID)
             && (sneakPeekType == .music || systemIndicatorAllowed)
         let sneakPeekBinding = coordinator.binding(for: vm.screenUUID)
-        let sneakPeekStyle = Defaults[.sneakPeekStyles]
-        let inlineOSD = Defaults[.inlineOSD]
+        let inlineOSD = effectiveInlineOSD(
+            Defaults[.inlineOSD], hasNotch: vm.hasNotch, keptInMenuBar: peekKeptInMenuBar)
         let activities = liveActivities
 
         VStack(alignment: .leading) {
@@ -1261,7 +1267,7 @@ struct ContentView: View {
                           }
                            // Old sneak peek music
                            else if coordinator.sneakPeekState(for: vm.screenUUID).type == .music {
-                               if vm.notchState == .closed && !musicHiddenByFullscreen && !shouldHideNowPlayingForMenuBar && Defaults[.sneakPeekStyles] == .standard {
+                               if vm.notchState == .closed && !musicHiddenByFullscreen && !shouldHideNowPlayingForMenuBar && screenSneakPeekStyle == .standard {
                                    standardMusicPeek()
                                        .opacity(shouldMakeNowPlayingTransparentForMenuBar ? 0.18 : 1.0)
                                }
@@ -1568,7 +1574,7 @@ struct ContentView: View {
 
     /// True while the song-change peek is expanding the closed pill inline.
     private var showingInlineMusicPeek: Bool {
-        guard Defaults[.sneakPeekStyles] == .inline else { return false }
+        guard screenSneakPeekStyle == .inline else { return false }
         return (coordinator.expandingView.show && coordinator.expandingView.type == .music)
             || showingPersistentMusicPeek
     }
@@ -1627,7 +1633,7 @@ struct ContentView: View {
         let notchHeight = displayClosedNotchHeight
         let radiusScale = cornerRadiusScaleFactor
         let coloredSpectrogram = Defaults[.coloredSpectrogram]
-        let inlineSneakPeekStyle = Defaults[.sneakPeekStyles] == .inline
+        let inlineSneakPeekStyle = screenSneakPeekStyle == .inline
 
         HStack(spacing: 0) {
             // Closed-mode album art: scale padding and corner radius according to cornerRadiusScaleFactor
@@ -1779,7 +1785,7 @@ struct ContentView: View {
         guard !musicManager.songTitle.isEmpty else { return }
         let duration = Defaults[.sneakPeekDuration]
         quickControlHoldUntil = Date().addingTimeInterval(ClosedNotchQuickControls.holdDuration(peekDuration: duration))
-        if Defaults[.sneakPeekStyles] == .inline {
+        if screenSneakPeekStyle == .inline {
             coordinator.toggleExpandingView(status: true, type: .music)
         } else {
             coordinator.toggleSneakPeek(status: true, type: .music, duration: duration, targetScreenUUID: vm.screenUUID)

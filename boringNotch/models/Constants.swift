@@ -720,6 +720,7 @@ extension Defaults.Keys {
     static let notchVisualizerLyricAlbumColor = Key<Bool>("notchVisualizerLyricAlbumColor", default: false)
     static let enableSneakPeek = Key<Bool>("enableSneakPeek", default: false)
     static let sneakPeekStyles = Key<SneakPeekStyle>("sneakPeekStyles", default: .standard)
+    static let sneakPeekInMenuBarWithoutNotch = Key<Bool>("sneakPeekInMenuBarWithoutNotch", default: false)
     static let waitInterval = Key<Double>("waitInterval", default: 3)
     static let musicLiveActivityMargin = Key<CGFloat>("musicLiveActivityMargin", default: 22)
     /// How long the song-change sneak peek stays visible, in seconds.
