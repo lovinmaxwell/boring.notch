@@ -166,6 +166,10 @@ func idleNonNotchHeight(closedHeight: CGFloat, usesFullHeight: Bool) -> CGFloat 
     usesFullHeight ? closedHeight : 11
 }
 
+/// What is left of an idle notch that steps aside for menu bar items: a strip along the top
+/// edge of the screen, above where the items are clicked, that still takes the pointer.
+let yieldedIdleNotchHeight: CGFloat = 4
+
 @MainActor func getRealNotchHeight() -> CGFloat {
     for screen in NSScreen.screens {
         if let height = physicalNotchHeight(of: screen) {

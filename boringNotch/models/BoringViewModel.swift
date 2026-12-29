@@ -30,6 +30,7 @@ final class BoringViewModel: NSObject, ObservableObject {
     /// Set by the notch view while it shows content the user lets through over full-screen apps.
     @Published var showsFullscreenAllowedContent: Bool = false
     @Published var menuBarCollisionDetected: Bool = false
+    @Published var idleNotchCoversMenuBar: Bool = false
 
     @Published var edgeAutoOpenActive: Bool = false
     /// True while the notch is open because a file drag opened it on the
@@ -178,6 +179,18 @@ final class BoringViewModel: NSObject, ObservableObject {
     }
 
     private func setupMenuBarCollisionObserver() {
+        menuBarCollisionDetector.$idleCoveringScreens
+            .combineLatest($screenUUID)
+            .map { covering, uuid in uuid.map(covering.contains) ?? false }
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] covers in
+                withAnimation(.smooth) {
+                    self?.idleNotchCoversMenuBar = covers
+                }
+            }
+            .store(in: &cancellables)
+
         let behaviorPublisher = Defaults
             .publisher(.menuBarCollisionBehavior)
             .map(\.newValue)
