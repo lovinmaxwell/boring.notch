@@ -317,8 +317,9 @@ private class SharingServiceDelegate: NSObject {}
                 await shareFilesOrText([text], using: shareProvider, from: view)
             } else {
                 if let tempTextURL = await TemporaryFileStorageService.shared.createTempFile(for: .text(text)) {
+                    // Sharing services read the file after this returns, so it is left for
+                    // the orphan cleanup at the next launch.
                     await shareFilesOrText([tempTextURL], using: shareProvider, from: view)
-                    TemporaryFileStorageService.shared.removeTemporaryFileIfNeeded(at: tempTextURL)
                 } else {
                     await shareFilesOrText([text], using: shareProvider, from: view)
                 }

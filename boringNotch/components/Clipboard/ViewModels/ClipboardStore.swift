@@ -18,18 +18,46 @@ final class ClipboardStore: ObservableObject {
     static let shared = ClipboardStore()
 
     @Published private(set) var items: [ClipboardItem] = [] {
-        didSet { ClipboardPersistenceService.shared.scheduleSave(items) }
+        didSet {
+            guard persists else { return }
+            ClipboardPersistenceService.shared.scheduleSave(items)
+        }
+    }
+
+    /// User-defined categories, in the order they were created.
+    @Published private(set) var categories: [ClipboardCategory] = [] {
+        didSet {
+            guard persists else { return }
+            ClipboardPersistenceService.shared.saveCategories(categories)
+        }
     }
 
     var isEmpty: Bool { items.isEmpty }
 
+    /// False for stores built in tests and previews: they must never touch the real history.
+    private let persists: Bool
     private var limitCancellable: AnyCancellable?
 
     private init() {
+        persists = true
         // This does schedule one redundant save of what was just loaded; it is debounced and
         // off-main, and matching `ShelfStateViewModel`'s shape is worth more than avoiding it.
-        items = ClipboardPersistenceService.shared.load()
+        let categories = ClipboardPersistenceService.shared.loadCategories()
+        self.categories = categories
+        items = Self.droppingUnknownCategories(
+            ClipboardPersistenceService.shared.load(), known: Set(categories.map(\.id)))
+        observeLimit()
+    }
 
+    /// An in-memory store that never reads or writes the history files.
+    init(items: [ClipboardItem], categories: [ClipboardCategory] = []) {
+        persists = false
+        self.categories = categories
+        self.items = items
+        observeLimit()
+    }
+
+    private func observeLimit() {
         // Lowering the limit in Settings should take effect at once, not on the next copy.
         limitCancellable = Defaults.publisher(.clipboardHistoryLimit)
             .sink { [weak self] _ in
@@ -37,12 +65,23 @@ final class ClipboardStore: ObservableObject {
             }
     }
 
+    /// A crash between deleting a category and saving the history can leave stale ids behind.
+    private static func droppingUnknownCategories(_ items: [ClipboardItem], known: Set<UUID>) -> [ClipboardItem] {
+        items.map { item in
+            guard item.categoryIDs.contains(where: { !known.contains($0) }) else { return item }
+            var cleaned = item
+            cleaned.categoryIDs.removeAll { !known.contains($0) }
+            return cleaned
+        }
+    }
+
     // MARK: - Mutation
 
     func insert(_ item: ClipboardItem) {
         if let existing = items.firstIndex(where: { $0.identityKey == item.identityKey }) {
             // Already known: refresh and move to front. Do not keep the incoming blob — the
-            // stored one is identical, and writing it would leak a file per re-copy.
+            // stored one is identical, and writing it would leak a file per re-copy. The stored
+            // entry keeps its pin and categories.
             if case .image(let incoming) = item.kind,
                case .image(let stored) = items[existing].kind,
                incoming.fileName != stored.fileName {
@@ -65,30 +104,106 @@ final class ClipboardStore: ObservableObject {
         deleteBlobs(for: [removed])
     }
 
-    func clearAll() {
-        let removed = items
-        items = []
+    /// Removes every item, or every unpinned item when `keepingPinned` is set.
+    func clearAll(keepingPinned: Bool = false) {
+        let kept = keepingPinned ? items.filter(\.isPinned) : []
+        let removed = keepingPinned ? items.filter { !$0.isPinned } : items
+        guard !removed.isEmpty else { return }
+        items = kept
         deleteBlobs(for: removed)
+        guard persists else { return }
+        let referenced = kept.referencedBlobFileNames
         Task.detached(priority: .background) {
-            ClipboardBlobStore.shared.garbageCollect(keeping: [])
+            ClipboardBlobStore.shared.garbageCollect(keeping: referenced)
         }
     }
 
+    func setPinned(_ pinned: Bool, for item: ClipboardItem) {
+        guard let index = items.firstIndex(where: { $0.id == item.id }),
+              items[index].isPinned != pinned else { return }
+        items[index].isPinned = pinned
+        // Unpinning can push the unpinned count over the limit.
+        if !pinned { trimToLimit() }
+    }
+
+    /// The limit applies to unpinned items only; the oldest unpinned ones go first.
     private func trimToLimit() {
         let limit = max(1, Defaults[.clipboardHistoryLimit])
-        guard items.count > limit else { return }
-        let evicted = Array(items[limit...])
-        items = Array(items.prefix(limit))
+        var unpinnedSeen = 0
+        var kept: [ClipboardItem] = []
+        var evicted: [ClipboardItem] = []
+        for item in items {
+            if item.isPinned {
+                kept.append(item)
+            } else if unpinnedSeen < limit {
+                unpinnedSeen += 1
+                kept.append(item)
+            } else {
+                evicted.append(item)
+            }
+        }
+        guard !evicted.isEmpty else { return }
+        items = kept
         deleteBlobs(for: evicted)
     }
 
     private func deleteBlobs(for evicted: [ClipboardItem]) {
-        guard !evicted.isEmpty else { return }
+        guard !evicted.isEmpty, persists else { return }
         Task.detached(priority: .utility) {
             for item in evicted {
                 ClipboardBlobStore.shared.deleteBlobs(of: item)
             }
         }
+    }
+
+    // MARK: - Categories
+
+    /// Adds a category; returns nil when the name is empty. A name already in use returns the
+    /// existing category instead of a duplicate.
+    @discardableResult
+    func createCategory(named raw: String) -> ClipboardCategory? {
+        guard let name = ClipboardCategory.cleanedName(raw) else { return nil }
+        if let existing = categories.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+            return existing
+        }
+        let category = ClipboardCategory(name: name)
+        categories.append(category)
+        return category
+    }
+
+    func renameCategory(_ id: UUID, to raw: String) {
+        guard let name = ClipboardCategory.cleanedName(raw),
+              let index = categories.firstIndex(where: { $0.id == id }),
+              categories[index].name != name else { return }
+        categories[index].name = name
+    }
+
+    /// Deletes the category and takes it off every item; the items themselves stay.
+    func deleteCategory(_ id: UUID) {
+        guard let index = categories.firstIndex(where: { $0.id == id }) else { return }
+        categories.remove(at: index)
+        if items.contains(where: { $0.categoryIDs.contains(id) }) {
+            items = items.map { item in
+                var item = item
+                item.categoryIDs.removeAll { $0 == id }
+                return item
+            }
+        }
+    }
+
+    func setCategory(_ categoryID: UUID, assigned: Bool, for item: ClipboardItem) {
+        guard categories.contains(where: { $0.id == categoryID }),
+              let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        let has = items[index].categoryIDs.contains(categoryID)
+        if assigned && !has {
+            items[index].categoryIDs.append(categoryID)
+        } else if !assigned && has {
+            items[index].categoryIDs.removeAll { $0 == categoryID }
+        }
+    }
+
+    func category(withID id: UUID) -> ClipboardCategory? {
+        categories.first { $0.id == id }
     }
 
     // MARK: - Launch housekeeping

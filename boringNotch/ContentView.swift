@@ -42,6 +42,7 @@ struct ContentView: View {
     @ObservedObject private var extensionTabs = ExtensionTabRegistry.shared
     @Default(.compactMode) private var compactMode
     @Default(.floatingTabsInStandardMode) private var floatingTabsInStandardMode
+    @Default(.showSecondActivityBubble) private var showSecondActivityBubble
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Measured width of the extension activity on top, which sizes the chin.
     @State private var extensionActivityWidth: CGFloat = 0
@@ -109,6 +110,7 @@ struct ContentView: View {
     @Default(.musicLiveActivityMargin) private var musicLiveActivityMarginSetting
     private var musicMargin: MusicLiveActivityMargin { .init(musicLiveActivityMarginSetting) }
     @Default(.showClockWithoutNotch) var showClockWithoutNotch
+    @Default(.fullHeightIdleNotch) var fullHeightIdleNotch
     @Default(.albumArtDisplayMode) var albumArtDisplayMode
     @Default(.showMuteIndicator) var showMuteIndicator
     @ObservedObject var pomodoro = PomodoroManager.shared
@@ -757,6 +759,16 @@ struct ContentView: View {
                                 .transition(.opacity)
                         }
                     }
+                    .overlay(alignment: .trailing) {
+                        if showSecondActivityBubble, vm.notchState == .closed, !vm.hideOnClosed,
+                           !coordinator.screenLocked, !displayClosedNotchHeight.isZero,
+                           let item = SecondActivityBubble.item(in: liveActivities, selectedIndex: activityIndex) {
+                            SecondActivityBubbleView(item: item, diameter: displayClosedNotchHeight)
+                                .offset(x: displayClosedNotchHeight + 6)
+                                .allowsHitTesting(false)
+                                .transition(.scale(scale: 0.4).combined(with: .opacity))
+                        }
+                    }
                     .animation(.easeInOut(duration: 0.25), value: showBarsVisualizer)
                     .modifier(NotchBreathing(active: showBarsVisualizer && notchBreathing, shape: currentNotchShape))
                     .contentShape(revealing(Rectangle()))
@@ -1094,7 +1106,11 @@ struct ContentView: View {
                                NotchClockView()
                                    .frame(width: vm.closedNotchSize.width - 20, height: displayClosedNotchHeight)
                            } else {
-                               Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: 11) // idle notch height is halved on non notch display
+                               Rectangle().fill(.clear).frame(
+                                   width: vm.closedNotchSize.width - 20,
+                                   height: idleNonNotchHeight(
+                                       closedHeight: displayClosedNotchHeight,
+                                       usesFullHeight: fullHeightIdleNotch))
                            }
                        } else {
                            Rectangle().fill(.clear).frame(width: emptyNotchWidth, height: displayClosedNotchHeight)
