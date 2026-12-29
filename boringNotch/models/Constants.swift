@@ -616,6 +616,7 @@ extension Defaults.Keys {
         default: WindowHeightMode.matchMenuBar
     )
     static let nonNotchHeight = Key<CGFloat>("nonNotchHeight", default: 32)
+    static let fullHeightIdleNotch = Key<Bool>("fullHeightIdleNotch", default: false)
     static let notchHeight = Key<CGFloat>("notchHeight", default: 32)
     static let nonNotchWidth = Key<CGFloat>("nonNotchWidth", default: 185)
     static let openNotchWidth = Key<CGFloat>("openNotchWidth", default: 640)

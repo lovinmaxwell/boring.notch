@@ -50,6 +50,8 @@ Each branch **returns rather than falls through**, so a disabled type never degr
 
 Loading is defensive: if the whole-array decode fails (e.g. a truncated write from a crash), it salvages whatever individual entries still parse rather than discarding the entire history.
 
+Pins and categories: each item carries `isPinned` and `categoryIDs`; files written before these existed load as unpinned and uncategorised. Category names live in `categories.json` beside the history, so `history.json` keeps the plain-array format. Pinned items are listed first and are never trimmed by the item limit; the notch's Clear keeps them, Settings' Clear History removes everything.
+
 Image blobs live in a sibling `Blobs/` directory. Only **file names** are persisted, never absolute paths — the sandbox container path embeds the bundle identifier, so absolute paths wouldn't survive a container move. Orphaned blobs are reclaimed by `garbageCollect` at launch and on `clearAll`.
 
 ## Settings
@@ -90,3 +92,14 @@ For file copies, security-scoped URLs are held open for the lifetime of the past
 - `ClipboardThumbnailCache` is an `actor` mirroring `ThumbnailService`'s coalescing so a fast scroll can't kick off duplicate loads for the same item.
 - The card's **Copy** action deliberately does **not** reorder the list — move-to-front would make alternating pastes of two entries shuffle under the cursor.
 - Clear-all uses a two-stage inline confirm (a `.confirmationDialog` would be orphaned — the notch closes on mouse-exit and would strand the dialog).
+
+## Search, filters and the bottom strip
+
+The browsing code lives in `boringNotch/Yard/Clipboard/`:
+
+- `ClipboardFilter` — search terms (all must match, case- and accent-insensitive, over the full text, link, file names and paths, colour hex and category names), a type filter (text, links, images, files, colours) and a scope (all, pinned, one category). Pinned items sort first.
+- `ClipboardColor` — detects text that is only a colour (`#rgb[a]`, `#rrggbb[aa]`, `rgb()/rgba()`, `hsl()/hsla()`).
+- `ClipboardBrowserModel` — per-surface filter, keyboard selection and the inline category-name editor.
+- `ClipboardShelfController` — the bottom strip: a borderless non-activating panel along the bottom of the screen under the pointer, opened by the `openClipboardShelf` shortcut (no default). ← → select, Return pastes (or copies with pasting off), ⌘1–⌘9 pick by position, Esc or a click elsewhere closes.
+
+Paste into the front app goes through the XPC helper's `postPasteKeystroke` and only when both clipboard history and "Paste into the active app on click" are on (both off by default).
