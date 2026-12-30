@@ -198,6 +198,7 @@ struct CompactHomeView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private var compactAlbumArt: some View {

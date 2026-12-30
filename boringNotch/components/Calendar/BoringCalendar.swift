@@ -27,6 +27,7 @@ struct Config: Equatable {
 struct WheelPicker: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject private var calendarManager = CalendarManager.shared
+    @Environment(\.layoutDirection) private var layoutDirection
     @Binding var selectedDate: Date
     @State private var scrollPosition: Int?
     @State private var haptics: Bool = false
@@ -50,6 +51,11 @@ struct WheelPicker: View {
     /// Spacer cells before the first day. The vertical dial centers its ends with a scroll inset instead.
     private var leadingSpacers: Int { axis == .vertical ? 0 : config.offset }
 
+    /// Only the default horizontal dial moves its inset into the content when right to left.
+    private var insetsContent: Bool {
+        layoutDirection == .rightToLeft && axis == .horizontal && !config.usesChineseWeekdays
+    }
+
     var body: some View {
         if axis == .vertical {
             GeometryReader { geometry in
@@ -68,7 +74,8 @@ struct WheelPicker: View {
             }
             .frame(height: 50)
         } else {
-            dayStrip.safeAreaPadding(.horizontal)
+            // Right to left, the inset is padding inside the content instead (see `dayStrip`).
+            dayStrip.safeAreaPadding(.horizontal, layoutDirection == .rightToLeft ? 0 : nil)
         }
     }
 
@@ -105,6 +112,7 @@ struct WheelPicker: View {
             }
             .frame(height: axis == .vertical ? nil : 50)
             .scrollTargetLayout()
+            .padding(.horizontal, insetsContent ? nil : 0)
         }
         .scrollIndicators(.never)
         .scrollPosition(id: $scrollPosition, anchor: .center)
