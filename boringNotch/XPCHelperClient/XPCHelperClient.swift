@@ -314,6 +314,15 @@ final class XPCHelperClient: NSObject, ObservableObject, BrightnessHardwareContr
     }
 
     func ensureAccessibilityAuthorization(promptIfNeeded: Bool) async -> Bool {
+        if promptIfNeeded,
+           AccessibilityPermission.shouldOpenSettings(
+               prompting: promptIfNeeded,
+               authorized: await isAccessibilityAuthorized(),
+               majorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion),
+           let url = AccessibilityPermission.settingsURL {
+            // The helper call below only returns once access is granted, so open the pane first.
+            NSWorkspace.shared.open(url)
+        }
         do {
             let service = ensureRemoteService()
             let result: Bool = try await service.withContinuation { service, continuation in
