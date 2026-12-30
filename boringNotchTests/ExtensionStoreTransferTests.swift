@@ -12,8 +12,20 @@ private final class StoreTestURLProtocol: URLProtocol, @unchecked Sendable {
         let lock = NSLock()
         var handler: ((StoreTestURLProtocol) -> Void)?
         var requestCount = 0
+        var test = ""
     }
     private static let storage = Storage()
+    static let testHeader = "X-Store-Test"
+
+    /// Only requests from this test's sessions are served and counted. A load cancelled early
+    /// can still reach the protocol after its transfer returned, during a later test.
+    static func begin(test: String) {
+        storage.lock.lock()
+        defer { storage.lock.unlock() }
+        storage.test = test
+        storage.handler = nil
+        storage.requestCount = 0
+    }
 
     static func configure(_ handler: @escaping (StoreTestURLProtocol) -> Void) {
         storage.lock.lock()
@@ -33,6 +45,11 @@ private final class StoreTestURLProtocol: URLProtocol, @unchecked Sendable {
 
     override func startLoading() {
         Self.storage.lock.lock()
+        guard request.value(forHTTPHeaderField: Self.testHeader) == Self.storage.test else {
+            Self.storage.lock.unlock()
+            client?.urlProtocol(self, didFailWithError: URLError(.cancelled))
+            return
+        }
         Self.storage.requestCount += 1
         let handler = Self.storage.handler
         Self.storage.lock.unlock()
@@ -54,6 +71,11 @@ private final class StoreTestURLProtocol: URLProtocol, @unchecked Sendable {
 }
 
 final class ExtensionStoreTransferTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        StoreTestURLProtocol.begin(test: name)
+    }
+
     /// For tests that expect a catalog to still be fresh. The wall clock can step backwards
     /// between two calls, which the store rightly treats as stale and requests again.
     private let frozenNow: () -> Date = { Date(timeIntervalSince1970: 1_800_000_000) }
@@ -61,6 +83,7 @@ final class ExtensionStoreTransferTests: XCTestCase {
     private func configuration() -> URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StoreTestURLProtocol.self]
+        configuration.httpAdditionalHeaders = [StoreTestURLProtocol.testHeader: name]
         return configuration
     }
 
