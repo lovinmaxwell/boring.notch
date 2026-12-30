@@ -54,6 +54,10 @@ private final class StoreTestURLProtocol: URLProtocol, @unchecked Sendable {
 }
 
 final class ExtensionStoreTransferTests: XCTestCase {
+    /// For tests that expect a catalog to still be fresh. The wall clock can step backwards
+    /// between two calls, which the store rightly treats as stale and requests again.
+    private let frozenNow: () -> Date = { Date(timeIntervalSince1970: 1_800_000_000) }
+
     private func configuration() -> URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StoreTestURLProtocol.self]
@@ -224,7 +228,7 @@ final class ExtensionStoreTransferTests: XCTestCase {
     func testStoreFetchesOnceUntilManualRefresh() async throws {
         let data = try StoreCatalogFixture.data([StoreCatalogFixture.item(status: "preview", artifact: false)])
         StoreTestURLProtocol.configure { $0.respond(chunks: [data]) }
-        let store = ExtensionStore(sessionConfiguration: configuration())
+        let store = ExtensionStore(sessionConfiguration: configuration(), now: frozenNow)
         await store.refresh()
         await store.refresh()
         XCTAssertEqual(store.items.count, 1)
@@ -354,7 +358,7 @@ final class ExtensionStoreTransferTests: XCTestCase {
         await first.refresh()
         let oldApprovedItem = try XCTUnwrap(first.items.first)
         XCTAssertNotNil(oldApprovedItem.installableArtifact)
-        let second = ExtensionStore(sessionConfiguration: configuration(), catalogURL: secondURL, cacheURL: cache)
+        let second = ExtensionStore(sessionConfiguration: configuration(), catalogURL: secondURL, cacheURL: cache, now: frozenNow)
         XCTAssertTrue(second.items.isEmpty, "A new catalog source must not inherit another source's approved listings")
         do { _ = try await second.download(oldApprovedItem); XCTFail("Old repository approval survived the source change") }
         catch { XCTAssertEqual(error as? ExtensionStoreError, .unavailable) }
@@ -367,7 +371,7 @@ final class ExtensionStoreTransferTests: XCTestCase {
         await second.refresh()
         XCTAssertEqual(second.items.map(\.id), ["org.example.newcatalog"])
         XCTAssertNil(second.errorMessage)
-        let restored = ExtensionStore(sessionConfiguration: configuration(), catalogURL: secondURL, cacheURL: cache)
+        let restored = ExtensionStore(sessionConfiguration: configuration(), catalogURL: secondURL, cacheURL: cache, now: frozenNow)
         XCTAssertEqual(restored.items, second.items)
         await restored.refresh()
         XCTAssertEqual(StoreTestURLProtocol.requestCount, 1, "The new repository's JSON catalog should restore from the native cache")
@@ -423,7 +427,7 @@ final class ExtensionStoreTransferTests: XCTestCase {
     func testCatalogRemovalInvalidatesStaleInstallAndCachesValidEmptySnapshot() async throws {
         let item = try downloadItem(checksum: String(repeating: "a", count: 64))
         let empty = try StoreCatalogFixture.data([])
-        let store = ExtensionStore(items: [item], sessionConfiguration: configuration())
+        let store = ExtensionStore(items: [item], sessionConfiguration: configuration(), now: frozenNow)
         StoreTestURLProtocol.configure { $0.respond(headers: ["ETag": "\"empty\""], chunks: [empty]) }
         await store.refresh(force: true)
         XCTAssertTrue(store.items.isEmpty)
