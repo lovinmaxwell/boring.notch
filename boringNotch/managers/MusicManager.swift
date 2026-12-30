@@ -115,7 +115,10 @@ final class MusicManager: ObservableObject {
     /// Whether the app behind the current music source is open. Kept apart from
     /// `isActive()`, which source selection relies on and Now Playing always reports as true.
     var isMusicAppRunning: Bool {
-        isPlaying || NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == bundleIdentifier }
+        if isPlaying { return true }
+        // Nil until something has played, and nil would match any process without a bundle ID.
+        guard let bundleIdentifier, !bundleIdentifier.isEmpty else { return false }
+        return NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == bundleIdentifier }
     }
 
     // Published properties for UI
