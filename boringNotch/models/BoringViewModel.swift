@@ -50,6 +50,12 @@ final class BoringViewModel: NSObject, ObservableObject {
 
     private var scrollGestureSuppressionTokens: Set<UUID> = []
 
+    /// Whether the music app was closed when the notch opened. Only the app coming back
+    /// clears it, so the player can appear but never disappear while the notch is open.
+    /// Always false while `hidePlayerWhenAppClosed` is off.
+    @Published private(set) var isMusicAppClosed: Bool = false
+    private var musicAppObserver: AnyCancellable?
+
     @Published var screenUUID: String? {
         didSet { screenMetrics = nil }
     }
@@ -120,6 +126,28 @@ final class BoringViewModel: NSObject, ObservableObject {
             NSEvent.removeMonitor(monitor)
             clickOutsideMonitor = nil
         }
+    }
+
+    /// Waits for the closed music app to come back, so the player can reappear.
+    private func observeMusicAppReturn() {
+        let appLaunched = NSWorkspace.shared.notificationCenter
+            .publisher(for: NSWorkspace.didLaunchApplicationNotification)
+            .map { _ in () }
+        // Now Playing only learns its app once something plays.
+        let playbackStarted = MusicManager.shared.$isPlaying
+            .filter { $0 }
+            .map { _ in () }
+
+        musicAppObserver = appLaunched
+            .merge(with: playbackStarted)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                guard let self, self.isMusicAppClosed, MusicManager.shared.isMusicAppRunning else { return }
+                self.musicAppObserver = nil
+                withAnimation(.smooth) {
+                    self.isMusicAppClosed = false
+                }
+            }
     }
 
     private func setupDetectorObserver() {
@@ -363,6 +391,12 @@ final class BoringViewModel: NSObject, ObservableObject {
         // on the lock screen). Neutralizes every open() caller — hover, tap, gesture, drag, shortcut.
         guard !coordinator.screenLocked else { return false }
 
+        isMusicAppClosed = Defaults[.hidePlayerWhenAppClosed] && !MusicManager.shared.isMusicAppRunning
+        if isMusicAppClosed {
+            observeMusicAppReturn()
+        } else {
+            musicAppObserver = nil
+        }
         // Every opening route belongs to the pending/active workflow, regardless
         // of which part of the notch was entered or which tab closing selected.
         let workflow = DailyPlanningManager.shared

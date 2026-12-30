@@ -28,6 +28,7 @@ struct MediaSettingsView: View {
 
     @Default(.enableLyrics) var enableLyrics
     @Default(.browserTabSwitching) private var browserTabSwitching
+    @Default(.showCalendar) private var showCalendar
     @ObservedObject private var musicManager = MusicManager.shared
     @Default(.skipInterval) private var skipInterval
     @State private var isCustomSkipInterval = !MediaSettingsView.presetSkipIntervals.contains(Defaults[.skipInterval])
@@ -355,6 +356,16 @@ struct MediaSettingsView: View {
                     Text("Show source app icon on album art")
                 }
                 .settingsSearchAnchor(SearchKey.sourceAppIcon)
+                Defaults.Toggle(key: .hidePlayerWhenAppClosed) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Hide player when the music app is closed")
+                        Text("The calendar takes its place. Requires the calendar to be turned on.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(!showCalendar)
+                .settingsSearchAnchor(SearchKey.hidePlayerWhenAppClosed)
                 Picker("Slider color", selection: $sliderColor) {
                     ForEach(SliderColorEnum.allCases, id: \.self) { option in
                         Text(option.localizedString)
@@ -524,6 +535,7 @@ extension MediaSettingsView {
         case playerTinting
         case albumArtBlur
         case sourceAppIcon
+        case hidePlayerWhenAppClosed
         case sliderColor
         case parallaxTilt
         case flipAnimation
@@ -563,6 +575,7 @@ extension MediaSettingsView {
             case .playerTinting: .init("Player tinting", section: "Player appearance")
             case .albumArtBlur: .init("Enable blur effect behind album art", section: "Player appearance")
             case .sourceAppIcon: .init("Show source app icon on album art", section: "Player appearance")
+            case .hidePlayerWhenAppClosed: .init("Hide player when the music app is closed", section: "Player appearance")
             case .sliderColor: .init("Slider color", section: "Player appearance")
             case .parallaxTilt: .init("3D parallax tilt on album art hover", section: "Media effects")
             case .flipAnimation: .init("Flip album art on track change", section: "Media effects")

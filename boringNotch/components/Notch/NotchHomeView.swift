@@ -784,6 +784,7 @@ struct NotchHomeView: View {
     let albumArtNamespace: Namespace.ID
     let horizontalMediaGestureFeedback: CGFloat
     @Binding var isHoveringMusicArea: Bool
+    @Default(.hidePlayerWhenAppClosed) private var hidePlayerWhenAppClosed
 
     var body: some View {
         mainContent
@@ -794,16 +795,30 @@ struct NotchHomeView: View {
         Defaults[.showMirror] && vm.camera.cameraAvailable && vm.camera.isSessionRunning
     }
 
+    /// The calendar tab must be on, otherwise the user has not asked to see a calendar at all.
+    private var shouldHideMusicPlayer: Bool {
+        hidePlayerWhenAppClosed && vm.isMusicAppClosed && showCalendar
+    }
+
     /// Music and the calendar used to share one "home" tab. They are now
-    /// separate tabs, so the calendar's presence here only reflects the
-    /// mirror sitting next to the player.
+    /// separate tabs, so the calendar only appears here in place of a hidden player.
     private var mainContent: some View {
         HStack(alignment: .top, spacing: shouldShowCamera ? 10 : 15) {
-            MusicPlayerView(
-                albumArtNamespace: albumArtNamespace,
-                horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
-                isHoveringMusicArea: $isHoveringMusicArea
-            )
+            if shouldHideMusicPlayer {
+                CalendarView()
+                    .frame(maxWidth: .infinity)
+                    .onHover { vm.isHoveringCalendar = $0 }
+                    .onDisappear { vm.isHoveringCalendar = false }
+                    .environmentObject(vm)
+                    .transition(.opacity)
+            } else {
+                MusicPlayerView(
+                    albumArtNamespace: albumArtNamespace,
+                    horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
+                    isHoveringMusicArea: $isHoveringMusicArea
+                )
+                .transition(.opacity)
+            }
 
             if showPlaylistButton && homeShowsPlaylists && SpotifyLibrary.isInstalled {
                 PlaylistPicker()

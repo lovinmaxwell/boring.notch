@@ -112,6 +112,12 @@ final class MusicManager: ObservableObject {
         }
     }
 
+    /// Whether the app behind the current music source is open. Kept apart from
+    /// `isActive()`, which source selection relies on and Now Playing always reports as true.
+    var isMusicAppRunning: Bool {
+        isPlaying || NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == bundleIdentifier }
+    }
+
     // Published properties for UI
     @Published var songTitle: String = ""
     @Published var artistName: String = ""

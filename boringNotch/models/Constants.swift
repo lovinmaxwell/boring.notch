@@ -735,6 +735,7 @@ extension Defaults.Keys {
     /// Lists the browser's tabs that play audio in the open notch and lets the player switch between them (Accessibility).
     static let browserTabSwitching = Key<Bool>("browserTabSwitching", default: false)
     static let showMediaSourceAppIcon = Key<Bool>("showMediaSourceAppIcon", default: true)
+    static let hidePlayerWhenAppClosed = Key<Bool>("hidePlayerWhenAppClosed", default: false)
     static let enableParallaxTilt = Key<Bool>("enableParallaxTilt", default: false)
     static let enableFlipAnimation = Key<Bool>("enableFlipAnimation", default: false)
     static let enableWavySlider = Key<Bool>("enableWavySlider", default: false)
