@@ -124,6 +124,12 @@
     },
     " (default)" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (افتراضي)"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -314,8 +320,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "'Now Playing' was the only option on previous versions and works with all media apps."
+            "state" : "translated",
+            "value" : "كان «قيد التشغيل» الخيار الوحيد في الإصدارات السابقة، ويعمل مع كل تطبيقات الوسائط."
           }
         }
       }
@@ -524,6 +530,12 @@
     },
     "%@ is only needed when using built-in macOS control sources for OSD replacement. External sources like BetterDisplay or Lunar do not require it. You can enable it later in OSD settings if needed." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يلزم إذن %@ إلا عند استبدال مؤشرات النظام بالمصادر المدمجة في macOS. المصادر الخارجية مثل BetterDisplay وLunar لا تحتاج إليه. يمكنك تفعيله لاحقًا من إعدادات المؤشرات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -588,6 +600,12 @@
     },
     "%@ is used only to improve media and brightness notifications. No data is collected or shared." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُستخدم إذن %@ لمؤشرات الصوت والسطوع فقط. لا تُجمع أي بيانات ولا تُشارَك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +659,12 @@
     "%@ notification" : {
       "comment" : "A label describing the notification. The argument is the name of the app that sent the notification.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إشعار من %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -687,6 +711,12 @@
     },
     "%@ Required" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم إذن %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1120,8 +1150,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "About"
+            "state" : "translated",
+            "value" : "حول التطبيق"
           }
         }
       }
@@ -1371,14 +1401,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Access Denied"
+            "state" : "translated",
+            "value" : "الوصول مرفوض"
           }
         }
       }
     },
     "Accessibility" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسهيلات الاستخدام"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1443,6 +1479,12 @@
     },
     "Actual Size" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحجم الأصلي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1627,6 +1669,12 @@
     "Add Application…" : {
       "comment" : "A button that adds an application to the list of allowed notifications.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة تطبيق…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1804,6 +1852,12 @@
     },
     "Add to Favorites" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة إلى المفضلة"
+          }
+        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1866,6 +1920,12 @@
     },
     "All Applications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل التطبيقات"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,8 +2479,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "All-day"
+            "state" : "translated",
+            "value" : "طوال اليوم"
           }
         }
       }
@@ -2543,8 +2603,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Allow Access"
+            "state" : "translated",
+            "value" : "السماح بالوصول"
           }
         }
       }
@@ -2552,6 +2612,12 @@
     "Always follow active display" : {
       "comment" : "A toggle that allows the user to have Notchyard follow the active display.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتباع الشاشة النشطة دائمًا"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2586,6 +2652,12 @@
     },
     "Always Open With" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفتح دائمًا بهذا التطبيق"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2748,8 +2820,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Always show full event titles"
+            "state" : "translated",
+            "value" : "إظهار عناوين الأحداث كاملة دائمًا"
           }
         },
         "cs" : {
@@ -2878,14 +2950,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Always show tabs"
+            "state" : "translated",
+            "value" : "إظهار علامات التبويب دائمًا"
           }
         }
       }
     },
     "Animation speed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعة الحركة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2968,6 +3046,12 @@
     },
     "App" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تطبيق"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3136,8 +3220,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Appearance"
+            "state" : "translated",
+            "value" : "المظهر"
           }
         }
       }
@@ -3156,6 +3240,12 @@
     },
     "Apps" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التطبيقات"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3208,6 +3298,12 @@
     },
     "Audio is processed locally for the visualizer and never recorded, stored, or shared." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُعالَج الصوت على جهازك لرسم الموجات فقط، ولا يُسجَّل أو يُحفظ أو يُشارَك أبدًا."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3242,6 +3338,12 @@
     },
     "Audio output" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خرج الصوت"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3410,8 +3512,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Auto-scroll to next event"
+            "state" : "translated",
+            "value" : "الانتقال تلقائيًا إلى الحدث التالي"
           }
         },
         "cs" : {
@@ -3425,6 +3527,12 @@
     "Automatic" : {
       "comment" : "A text label that appears in a picker view, allowing the user to select whether the mirror should be controlled by the device's camera or by a pre-set option.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3623,8 +3731,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Automatically check for updates"
+            "state" : "translated",
+            "value" : "البحث عن التحديثات تلقائيًا"
           }
         }
       }
@@ -3747,8 +3855,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Automatically download updates"
+            "state" : "translated",
+            "value" : "تنزيل التحديثات تلقائيًا"
           }
         }
       }
@@ -3756,6 +3864,12 @@
     "Automatically switch display if preferred is unavailable" : {
       "comment" : "Display behavior option: switch to the active display when the preferred display is unavailable.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الانتقال تلقائيًا إلى شاشة أخرى إذا لم تتوفر المفضلة"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3915,6 +4029,12 @@
     },
     "Background Removal Failed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت إزالة الخلفية"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3967,6 +4087,12 @@
     },
     "Backlight" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإضاءة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4055,6 +4181,12 @@
     },
     "Backward 15s" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للخلف ١٥ ث"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4224,8 +4356,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery"
+            "state" : "translated",
+            "value" : "البطارية"
           }
         }
       }
@@ -4348,8 +4480,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery Information"
+            "state" : "translated",
+            "value" : "معلومات البطارية"
           }
         }
       }
@@ -4472,8 +4604,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery Settings"
+            "state" : "translated",
+            "value" : "إعدادات البطارية"
           }
         }
       }
@@ -4596,14 +4728,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery Status"
+            "state" : "translated",
+            "value" : "حالة البطارية"
           }
         }
       }
     },
     "Behavior" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السلوك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4663,6 +4801,12 @@
     "Beta" : {
       "comment" : "Update channel: beta",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجريبي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4728,6 +4872,12 @@
     "BetterDisplay is not installed or not running" : {
       "comment" : "Text displayed in a warning banner at the top of the screen when BetterDisplay is not installed or not running.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تطبيق BetterDisplay غير مثبّت أو لا يعمل"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4898,6 +5048,12 @@
     },
     "Notchyard can analyze the audio playing from your music app to draw a live FFT waveform in the notch, with only a minimal impact on CPU usage." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لتطبيق Notchyard تحليل الصوت الصادر من تطبيق الموسيقى ليرسم موجاته في النوتش مباشرة، بأثر بسيط على استخدام المعالج."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4933,6 +5089,12 @@
     "Notchyard can check for updates in the background. You can still check manually from the menu bar at any time." : {
       "comment" : "A description of the software update permission.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لتطبيق Notchyard البحث عن التحديثات في الخلفية. ويمكنك البحث عنها بنفسك من شريط القوائم في أي وقت."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5009,6 +5171,12 @@
     },
     "Notchyard can show all your upcoming events in one place. Access to your calendar is needed to display your schedule." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لتطبيق Notchyard عرض كل أحداثك القادمة في مكان واحد. يلزم الوصول إلى التقويم لعرض مواعيدك."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5037,6 +5205,12 @@
     },
     "Notchyard can show your scheduled reminders alongside your calendar events. Access to Reminders is needed to display your reminders." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لتطبيق Notchyard عرض تذكيراتك المجدولة بجانب أحداث التقويم. يلزم الوصول إلى التذكيرات لعرضها."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5066,6 +5240,12 @@
     "Notchyard could not verify Now Playing. Try again, or reopen the app if it keeps happening." : {
       "comment" : "Recoverable Now Playing probe failure message.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر على Notchyard التحقق من «قيد التشغيل». حاول مرة أخرى، أو أعد فتح التطبيق إذا تكرر ذلك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5118,6 +5298,12 @@
     },
     "Notchyard includes a mirror feature that lets you quickly check your appearance using your camera, right from the notch. Camera access is required only to show this live preview. You can turn the mirror feature on or off at any time in the app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في Notchyard مرآة تتيح لك إلقاء نظرة سريعة على مظهرك بالكاميرا من النوتش مباشرة. يلزم الوصول إلى الكاميرا لعرض هذه الصورة المباشرة فقط. يمكنك تشغيل المرآة أو إيقافها في أي وقت من التطبيق."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5147,6 +5333,12 @@
     "Notchyard lost its Now Playing connection. Reconnecting automatically..." : {
       "comment" : "Now Playing runtime failure message shown before an automatic recovery attempt.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقطع اتصال Notchyard بـ«قيد التشغيل». جارٍ إعادة الاتصال تلقائيًا..."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5205,6 +5397,12 @@
     },
     "Notchyard Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات Notchyard"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5234,6 +5432,12 @@
     "Notchyard's Now Playing components are unavailable. Reopen or reinstall the app." : {
       "comment" : "Now Playing setup failure message shown when required bundled components cannot be used.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكوّنات «قيد التشغيل» في Notchyard غير متوفرة. أعد فتح التطبيق أو أعد تثبيته."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5328,6 +5532,12 @@
     },
     "Brightness" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السطوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5410,6 +5620,12 @@
     },
     "Brightness Source" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصدر السطوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5487,6 +5703,12 @@
     "Built-in" : {
       "comment" : "OSD Sources: Built-in",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدمج"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5691,8 +5913,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Calendar"
+            "state" : "translated",
+            "value" : "التقويم"
           }
         }
       }
@@ -5815,8 +6037,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Calendar access is denied. Please enable it in System Settings."
+            "state" : "translated",
+            "value" : "الوصول إلى التقويم مرفوض. فعّله من إعدادات النظام."
           }
         }
       }
@@ -5959,8 +6181,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Calendars"
+            "state" : "translated",
+            "value" : "التقويمات"
           }
         }
       }
@@ -5968,6 +6190,12 @@
     "Camera" : {
       "comment" : "A label for the camera picker.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6042,6 +6270,12 @@
     "Camera Access Required" : {
       "comment" : "Camera permission alert title",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم السماح بالكاميرا"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6232,8 +6466,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cancel"
+            "state" : "translated",
+            "value" : "إلغاء"
           }
         }
       },
@@ -6356,8 +6590,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Change media with horizontal gestures"
+            "state" : "translated",
+            "value" : "تغيير المقطع بإيماءات أفقية"
           }
         },
         "cs" : {
@@ -6370,6 +6604,12 @@
     },
     "Changing the app language requires restarting Notchyard." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب تغيير لغة التطبيق إعادة تشغيل Notchyard."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6568,14 +6808,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Charging"
+            "state" : "translated",
+            "value" : "جارٍ الشحن"
           }
         }
       }
     },
     "Charging battery" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ شحن البطارية"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6780,8 +7026,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Charging on Hold: Desktop Mode"
+            "state" : "translated",
+            "value" : "الشحن متوقف مؤقتًا: وضع سطح المكتب"
           }
         }
       }
@@ -6789,6 +7035,12 @@
     "Check Again" : {
       "comment" : "A button that refreshes the availability of the 'Now Playing' media source.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحقق مرة أخرى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6859,6 +7111,12 @@
     },
     "Check for updates automatically" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن التحديثات تلقائيًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7051,8 +7309,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Check for Updates…"
+            "state" : "translated",
+            "value" : "البحث عن تحديثات…"
           }
         }
       }
@@ -7060,6 +7318,12 @@
     "Checking Now Playing availability..." : {
       "comment" : "A message displayed when the app is checking if Now Playing is available.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحقق من توفر «قيد التشغيل»..."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7228,14 +7492,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Choose a Music Source"
+            "state" : "translated",
+            "value" : "اختر مصدر الموسيقى"
           }
         }
       }
     },
     "Choose an application to open the document \"%@\"." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر تطبيقًا لفتح المستند «%@»."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7398,8 +7668,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Choose any color"
+            "state" : "translated",
+            "value" : "اختر أي لون"
           }
         },
         "cs" : {
@@ -7412,6 +7682,12 @@
     },
     "Choose Application" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار تطبيق"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7586,8 +7862,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Choose between your system accent color or customize it with your own selection."
+            "state" : "translated",
+            "value" : "استخدم لون التمييز في النظام أو اختر لونًا خاصًا بك."
           }
         },
         "cs" : {
@@ -7600,6 +7876,12 @@
     },
     "Choose files to share via %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر الملفات التي تريد مشاركتها عبر %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7629,6 +7911,12 @@
     "Choose how the calendar is displayed in the notch." : {
       "comment" : "A description of the settings for the calendar.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر طريقة عرض التقويم في النوتش."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7797,8 +8085,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Choose which service to use when sharing files from the shelf. Click the shelf button to select files, or drag files onto it to share immediately."
+            "state" : "translated",
+            "value" : "اختر الخدمة المستخدمة لمشاركة الملفات من الرف. اضغط زر الرف لاختيار ملفات، أو اسحب الملفات إليه لمشاركتها فورًا."
           }
         },
         "cs" : {
@@ -7927,8 +8215,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Circle"
+            "state" : "translated",
+            "value" : "دائرة"
           }
         }
       }
@@ -8106,8 +8394,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Clear slot"
+            "state" : "translated",
+            "value" : "تفريغ الخانة"
           }
         },
         "cs" : {
@@ -8362,8 +8650,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Close gesture"
+            "state" : "translated",
+            "value" : "إيماءة الإغلاق"
           }
         }
       }
@@ -8480,8 +8768,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Color Presets"
+            "state" : "translated",
+            "value" : "ألوان جاهزة"
           }
         },
         "cs" : {
@@ -8604,8 +8892,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Colored spectrogram"
+            "state" : "translated",
+            "value" : "مخطط صوت ملوّن"
           }
         },
         "cs" : {
@@ -8618,6 +8906,12 @@
     },
     "Compact mode" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوضع المصغّر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8807,6 +9101,12 @@
     },
     "Compression:" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جودة الضغط:"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8866,6 +9166,12 @@
     "Connects directly to the Apple Music app." : {
       "comment" : "Onboarding description of the Apple Music source.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتصل بتطبيق Apple Music مباشرة."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8925,6 +9231,12 @@
     "Connects directly to the Spotify app." : {
       "comment" : "Onboarding description of the Spotify music source.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتصل بتطبيق Spotify مباشرة."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9110,8 +9422,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continue"
+            "state" : "translated",
+            "value" : "متابعة"
           }
         }
       }
@@ -9236,6 +9548,12 @@
     },
     "Convert" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحويل"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9300,6 +9618,12 @@
     },
     "Convert Image" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحويل الصورة"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9712,8 +10036,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Copy items on drag"
+            "state" : "translated",
+            "value" : "نسخ العناصر عند سحبها"
           }
         },
         "cs" : {
@@ -9732,6 +10056,12 @@
     },
     "Copy Meeting Link" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ رابط الاجتماع"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9794,7 +10124,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نسخ كاسم مسار"
+            "value" : "نسخ المسار"
           }
         },
         "cs" : {
@@ -9916,6 +10246,12 @@
     "Could not verify Now Playing" : {
       "comment" : "Title of the passive notice shown when the Now Playing availability probe fails.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التحقق من «قيد التشغيل»"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10207,8 +10543,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Currently selected: %@"
+            "state" : "translated",
+            "value" : "المختار حاليًا: %@"
           }
         },
         "cs" : {
@@ -10331,8 +10667,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom"
+            "state" : "translated",
+            "value" : "مخصص"
           }
         },
         "cs" : {
@@ -10461,8 +10797,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom height"
+            "state" : "translated",
+            "value" : "ارتفاع مخصص"
           }
         }
       }
@@ -10470,6 +10806,12 @@
     "Custom notch size - %@" : {
       "comment" : "Slider label showing the custom notch height.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حجم النوتش المخصص: %@"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10582,6 +10924,12 @@
     },
     "Custom…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخصص…"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10762,8 +11110,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Customize in Settings"
+            "state" : "translated",
+            "value" : "التخصيص من الإعدادات"
           }
         }
       }
@@ -10875,8 +11223,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Customize which controls appear in the music player. Volume expands when active."
+            "state" : "translated",
+            "value" : "اختر الأزرار التي تظهر في مشغل الموسيقى. يتسع زر مستوى الصوت عند استخدامه."
           }
         },
         "cs" : {
@@ -11047,8 +11395,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Default"
+            "state" : "translated",
+            "value" : "الافتراضي"
           }
         }
       }
@@ -11056,6 +11404,12 @@
     "Define what happens when you hold the Option key while pressing media keys." : {
       "comment" : "Text displayed in a picker that lets the user select the behavior of the Option key when pressing media keys.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدد ما يحدث عند الضغط على مفاتيح الوسائط مع الاستمرار في الضغط على مفتاح Option."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11411,6 +11765,12 @@
     "Dismiss notification" : {
       "comment" : "A button that dismisses a notification.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء الإشعار"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11458,6 +11818,12 @@
     "Display behavior" : {
       "comment" : "The title of a picker that lets the user choose how the app displays itself.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشاشة التي يظهر عليها النوتش"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11486,6 +11852,12 @@
     },
     "Displays" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشاشات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11545,6 +11917,12 @@
     "Download and install updates automatically" : {
       "comment" : "A checkbox that allows users to download and install updates automatically.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنزيل التحديثات وتثبيتها تلقائيًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11731,8 +12109,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Drag a control onto a slot"
+            "state" : "translated",
+            "value" : "اسحب زرًا إلى خانة"
           }
         },
         "cs" : {
@@ -11853,8 +12231,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Drag items in the preview to reorder or drop from the palette"
+            "state" : "translated",
+            "value" : "اسحب الأزرار في المعاينة لإعادة ترتيبها، أو أضفها من المجموعة"
           }
         },
         "cs" : {
@@ -11997,14 +12375,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Drop files here"
+            "state" : "translated",
+            "value" : "أفلت الملفات هنا"
           }
         }
       }
     },
     "e.g., 1920" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثل ١٩٢٠"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12057,6 +12441,12 @@
     },
     "Empty slot" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خانة فارغة"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12109,6 +12499,12 @@
     },
     "Enable %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفعيل %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12283,8 +12679,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable blur effect behind album art"
+            "state" : "translated",
+            "value" : "تفعيل التمويه خلف غلاف الألبوم"
           }
         }
       }
@@ -12407,14 +12803,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable boring mirror"
+            "state" : "translated",
+            "value" : "تفعيل المرآة"
           }
         }
       }
     },
     "Enable Calendar Access" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى التقويم"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12443,6 +12845,12 @@
     },
     "Enable Camera Access" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى الكاميرا"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12587,8 +12995,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable gestures"
+            "state" : "translated",
+            "value" : "تفعيل الإيماءات"
           }
         }
       }
@@ -12720,6 +13128,12 @@
     },
     "Enable gradient" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفعيل التدرّج"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12900,8 +13314,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptic feedback"
+            "state" : "translated",
+            "value" : "تفعيل الاستجابة اللمسية"
           }
         },
         "cs" : {
@@ -12914,6 +13328,12 @@
     },
     "Enable Real-Time Audio" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفعيل الصوت المباشر"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12942,6 +13362,12 @@
     },
     "Enable Reminders Access" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى التذكيرات"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13086,8 +13512,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable shelf"
+            "state" : "translated",
+            "value" : "تفعيل الرف"
           }
         }
       }
@@ -13204,8 +13630,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable window shadow"
+            "state" : "translated",
+            "value" : "تفعيل ظل النافذة"
           }
         },
         "cs" : {
@@ -13218,6 +13644,12 @@
     },
     "Enable:" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفعيل:"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13386,8 +13818,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enjoy your free time!"
+            "state" : "translated",
+            "value" : "استمتع بوقت فراغك!"
           }
         }
       }
@@ -13395,6 +13827,12 @@
     "Events" : {
       "comment" : "A section in the calendar settings for toggling events.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأحداث"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13557,8 +13995,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Expanded drag detection area"
+            "state" : "translated",
+            "value" : "توسيع منطقة استقبال السحب"
           }
         },
         "cs" : {
@@ -13687,8 +14125,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Extend hover area"
+            "state" : "translated",
+            "value" : "توسيع منطقة مرور المؤشر"
           }
         },
         "cs" : {
@@ -13826,6 +14264,12 @@
     },
     "Favorite" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفضلة"
+          }
+        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14047,8 +14491,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Files dropped on the shelf will be shared via this service"
+            "state" : "translated",
+            "value" : "تُشارَك الملفات التي تفلتها على الرف عبر هذه الخدمة"
           }
         },
         "cs" : {
@@ -14186,8 +14630,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Finish"
+            "state" : "translated",
+            "value" : "إنهاء"
           }
         }
       }
@@ -14195,6 +14639,12 @@
     "Flip video" : {
       "comment" : "A toggle to flip the video.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عكس الصورة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14259,6 +14709,12 @@
     },
     "Format:" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصيغة:"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14317,6 +14773,12 @@
     },
     "Forward 15s" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للأمام ١٥ ث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14376,6 +14838,12 @@
     "Frame shape" : {
       "comment" : "A label for the shape of the mirror frame.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شكل الإطار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14440,6 +14908,12 @@
     },
     "From all apps" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من كل التطبيقات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14498,6 +14972,12 @@
     },
     "Full charge" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتمل الشحن"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14696,8 +15176,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Full screen behavior"
+            "state" : "translated",
+            "value" : "في وضع ملء الشاشة"
           }
         },
         "en-GB" : {
@@ -14826,8 +15306,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "General"
+            "state" : "translated",
+            "value" : "عام"
           }
         }
       }
@@ -14950,14 +15430,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gesture sensitivity"
+            "state" : "translated",
+            "value" : "حساسية الإيماءات"
           }
         }
       }
     },
     "Gestures" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإيماءات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15126,8 +15612,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Get started"
+            "state" : "translated",
+            "value" : "ابدأ"
           }
         }
       }
@@ -15384,6 +15870,12 @@
     },
     "Grant %@ so built-in keyboard brightness controls can be intercepted." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امنح إذن %@ ليتمكن التطبيق من التقاط أزرار إضاءة لوحة المفاتيح المدمجة."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15437,6 +15929,12 @@
     "Grant %@ to mirror notification banners." : {
       "comment" : "A description of the necessity of granting accessibility permissions for the notification view.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امنح إذن %@ لعرض الإشعارات في النوتش."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15477,6 +15975,12 @@
     },
     "Grant Access" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منح الإذن"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15565,6 +16069,12 @@
     },
     "Helper Service Unavailable" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخدمة المساعدة غير متوفرة"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15733,8 +16243,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide all-day events"
+            "state" : "translated",
+            "value" : "إخفاء أحداث اليوم الكامل"
           }
         }
       }
@@ -15857,8 +16367,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide completed reminders"
+            "state" : "translated",
+            "value" : "إخفاء التذكيرات المكتملة"
           }
         }
       }
@@ -15975,8 +16485,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide for all apps"
+            "state" : "translated",
+            "value" : "الإخفاء مع كل التطبيقات"
           }
         },
         "en-GB" : {
@@ -16093,8 +16603,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide for media app only"
+            "state" : "translated",
+            "value" : "الإخفاء مع تطبيق الوسائط فقط"
           }
         },
         "cs" : {
@@ -16223,8 +16733,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide from screen recording"
+            "state" : "translated",
+            "value" : "الإخفاء من تسجيل الشاشة"
           }
         },
         "en-GB" : {
@@ -16341,8 +16851,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide title bar"
+            "state" : "translated",
+            "value" : "إخفاء شريط العنوان"
           }
         },
         "cs" : {
@@ -16361,6 +16871,12 @@
     },
     "Hide windows on non-notch displays from Mission Control" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإخفاء من «إدارة المهام» على الشاشات التي بلا نوتش"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16678,8 +17194,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "High"
+            "state" : "translated",
+            "value" : "عالية"
           }
         }
       }
@@ -16790,8 +17306,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hover delay"
+            "state" : "translated",
+            "value" : "مهلة مرور المؤشر"
           }
         },
         "cs" : {
@@ -16915,6 +17431,12 @@
     },
     "Idle state" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند الخمول"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17086,6 +17608,12 @@
     },
     "Image Conversion Failed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحويل الصورة"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17132,6 +17660,12 @@
     },
     "Image Size:" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حجم الصورة:"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17420,8 +17954,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Inline"
+            "state" : "translated",
+            "value" : "في السطر نفسه"
           }
         }
       },
@@ -17557,6 +18091,12 @@
     },
     "Interaction" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التفاعل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17639,6 +18179,12 @@
     },
     "Join %@ meeting" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الانضمام إلى اجتماع %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17685,6 +18231,12 @@
     },
     "Join meeting when tapping an event" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الانضمام إلى الاجتماع عند الضغط على الحدث"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17732,6 +18284,12 @@
     "Keep Notchyard Updated" : {
       "comment" : "A title for a view that allows users to configure Notchyard's update preferences.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حافظ على تحديث Notchyard"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17809,6 +18367,12 @@
     "Keep newer shelf items in front" : {
       "comment" : "A toggle that allows users to reverse the order of shelf items.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إبقاء أحدث عناصر الرف في المقدمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17874,6 +18438,12 @@
     "Keyboard brightness currently supports the built-in source only." : {
       "comment" : "Text displayed in a section of the OSD settings for the keyboard brightness setting.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضاءة لوحة المفاتيح تدعم المصدر المدمج فقط حاليًا."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17914,6 +18484,12 @@
     },
     "Keyboard Source" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصدر إضاءة لوحة المفاتيح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17990,6 +18566,12 @@
     },
     "Language" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18072,6 +18654,12 @@
     },
     "Large" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كبير"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18118,6 +18706,12 @@
     },
     "Later" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لاحقًا"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18224,6 +18818,12 @@
     },
     "Launch at login" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التشغيل عند تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18410,8 +19010,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Layout Preview"
+            "state" : "translated",
+            "value" : "معاينة الترتيب"
           }
         },
         "cs" : {
@@ -18430,6 +19030,12 @@
     },
     "Looking for devices…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ البحث عن الأجهزة…"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18592,8 +19198,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Low"
+            "state" : "translated",
+            "value" : "منخفضة"
           }
         }
       }
@@ -18716,14 +19322,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Low Power Mode"
+            "state" : "translated",
+            "value" : "نمط الطاقة المنخفضة"
           }
         }
       }
     },
     "Low Power: Off" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الطاقة المنخفضة: متوقفة"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18752,6 +19364,12 @@
     },
     "Low Power: On" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الطاقة المنخفضة: مفعّلة"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18781,6 +19399,12 @@
     "Lunar is not installed or not reachable" : {
       "comment" : "Text displayed in a warning banner at the top of the screen when Lunar is not installed or not reachable.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تطبيق Lunar غير مثبّت أو يتعذّر الاتصال به"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18940,8 +19564,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Made with 🫶🏻 by not so boring not.people"
+            "state" : "translated",
+            "value" : "صُنع بكل 🫶🏻 من not so boring not.people"
           }
         }
       }
@@ -19064,8 +19688,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mark as complete"
+            "state" : "translated",
+            "value" : "وضع علامة مكتمل"
           }
         }
       }
@@ -19188,8 +19812,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mark as incomplete"
+            "state" : "translated",
+            "value" : "إزالة علامة مكتمل"
           }
         }
       }
@@ -19197,6 +19821,12 @@
     "Match album art" : {
       "comment" : "Slider color option: match album art",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مطابقة غلاف الألبوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19383,8 +20013,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match menu bar height"
+            "state" : "translated",
+            "value" : "مطابقة ارتفاع شريط القوائم"
           }
         },
         "cs" : {
@@ -19507,8 +20137,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match real notch height"
+            "state" : "translated",
+            "value" : "مطابقة ارتفاع النوتش الحقيقي"
           }
         },
         "cs" : {
@@ -19528,6 +20158,12 @@
     "Max Capacity: %@" : {
       "comment" : "Battery maximum capacity.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السعة القصوى: %@"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19641,6 +20277,12 @@
     "Max Capacity: Not Available" : {
       "comment" : "A label displayed when the maximum capacity of the battery is not available.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السعة القصوى: غير متوفرة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19833,8 +20475,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media"
+            "state" : "translated",
+            "value" : "الوسائط"
           }
         }
       }
@@ -19957,8 +20599,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media controls"
+            "state" : "translated",
+            "value" : "أزرار التحكم في الوسائط"
           }
         }
       }
@@ -20081,8 +20723,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media inactivity timeout"
+            "state" : "translated",
+            "value" : "مهلة الإخفاء بعد توقف الوسائط"
           }
         }
       }
@@ -20205,8 +20847,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media playback live activity"
+            "state" : "translated",
+            "value" : "نشاط الوسائط المباشر"
           }
         }
       }
@@ -20329,8 +20971,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media Source"
+            "state" : "translated",
+            "value" : "مصدر الوسائط"
           }
         }
       }
@@ -20453,8 +21095,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Medium"
+            "state" : "translated",
+            "value" : "متوسط"
           }
         }
       }
@@ -20465,6 +21107,12 @@
     },
     "Mic" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الميكروفون"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20675,8 +21323,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "الميكروفون %@"
           }
         }
       }
@@ -20800,8 +21448,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror"
+            "state" : "translated",
+            "value" : "المرآة"
           }
         }
       }
@@ -20924,8 +21572,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Music Source"
+            "state" : "translated",
+            "value" : "مصدر الموسيقى"
           }
         }
       }
@@ -21048,8 +21696,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "muted"
+            "state" : "translated",
+            "value" : "مكتوم"
           }
         }
       }
@@ -21160,8 +21808,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Muted"
+            "state" : "translated",
+            "value" : "مكتوم"
           }
         },
         "en-GB" : {
@@ -21421,14 +22069,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Never hide"
+            "state" : "translated",
+            "value" : "عدم الإخفاء أبدًا"
           }
         }
       }
     },
     "Next" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التالي"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21482,6 +22136,12 @@
     "Nightly" : {
       "comment" : "Update channel: nightly",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليلي"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21523,6 +22183,12 @@
     "No action" : {
       "comment" : "Option (⌥) key behavior: No action",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21606,6 +22272,12 @@
     "No apps selected" : {
       "comment" : "A message displayed when no apps are selected in the notification settings.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُختر أي تطبيقات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21653,6 +22325,12 @@
     "No Camera" : {
       "comment" : "No camera available placeholder title",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد كاميرا"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21937,8 +22615,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No events"
+            "state" : "translated",
+            "value" : "لا أحداث"
           }
         },
         "en-GB" : {
@@ -22087,8 +22765,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No events today"
+            "state" : "translated",
+            "value" : "لا أحداث اليوم"
           }
         }
       }
@@ -22106,6 +22784,12 @@
     },
     "Normalize gesture direction" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توحيد اتجاه الإيماءات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22188,6 +22872,12 @@
     },
     "Not charging" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البطارية لا تُشحن"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22404,14 +23094,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Not Now"
+            "state" : "translated",
+            "value" : "ليس الآن"
           }
         }
       }
     },
     "Notch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النوتش"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22464,6 +23160,12 @@
     },
     "Notch animation" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حركة النوتش"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22558,6 +23260,12 @@
     },
     "Notch chrome" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عناصر النوتش"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22720,8 +23428,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch height on non-notch displays"
+            "state" : "translated",
+            "value" : "ارتفاع النوتش على الشاشات التي بلا نوتش"
           }
         },
         "en-GB" : {
@@ -22844,8 +23552,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch height on notch displays"
+            "state" : "translated",
+            "value" : "ارتفاع النوتش على الشاشات ذات النوتش"
           }
         },
         "en-GB" : {
@@ -22858,6 +23566,12 @@
     },
     "Notifications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22916,6 +23630,12 @@
     },
     "Now Playing" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد التشغيل"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23017,6 +23737,12 @@
     "Now Playing components unavailable" : {
       "comment" : "Title of the passive notice shown when required Now Playing components cannot be used.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكوّنات «قيد التشغيل» غير متوفرة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23064,6 +23790,12 @@
     "Now Playing connection lost" : {
       "comment" : "Title of the passive notice shown when an active Now Playing stream fails.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقطع الاتصال بـ«قيد التشغيل»"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23110,6 +23842,12 @@
     },
     "OK" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسنًا"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23192,6 +23930,12 @@
     },
     "Onboarding" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البدء"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23221,6 +23965,12 @@
     "Only Apple displays are supported. In multi-display setups, the brightness OSD appears on the active display if supported, or on another supported display otherwise." : {
       "comment" : "Tooltip for the brightness OSD warning.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شاشات Apple فقط مدعومة. عند استخدام أكثر من شاشة، يظهر مؤشر السطوع على الشاشة النشطة إن كانت مدعومة، وإلا فعلى شاشة أخرى مدعومة."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23262,6 +24012,12 @@
     "Only selected apps are mirrored. Add applications from your Mac; no preset app list is used." : {
       "comment" : "A description of the notification settings.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر إشعارات التطبيقات المختارة فقط. أضف التطبيقات من جهازك، فلا توجد قائمة جاهزة."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23422,6 +24178,12 @@
     "Open a bug report with your version filled in automatically" : {
       "comment" : "A description of the action of opening a bug report.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح بلاغ عن مشكلة مع كتابة رقم إصدارك تلقائيًا"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23582,8 +24344,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Open Calendar Settings"
+            "state" : "translated",
+            "value" : "فتح إعدادات التقويم"
           }
         }
       }
@@ -23591,6 +24353,12 @@
     "Open Clipboard History:" : {},
     "Open in Calendar" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح في التقويم"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23872,8 +24640,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Open notch on hover"
+            "state" : "translated",
+            "value" : "فتح النوتش عند مرور المؤشر"
           }
         },
         "cs" : {
@@ -24002,8 +24770,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Open Reminder Settings"
+            "state" : "translated",
+            "value" : "فتح إعدادات التذكيرات"
           }
         }
       }
@@ -24011,6 +24779,12 @@
     "Open Settings" : {
       "comment" : "Button title that opens app or system settings",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإعدادات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24173,8 +24947,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Open shelf by default if items are present"
+            "state" : "translated",
+            "value" : "فتح الرف أولًا إذا كانت فيه عناصر"
           }
         },
         "cs" : {
@@ -24188,6 +24962,12 @@
     "Open System Settings" : {
       "comment" : "Button title that opens System Settings\nOption (⌥) key behavior: Open System Settings",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح إعدادات النظام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24274,7 +25054,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فتح بواسطة"
+            "value" : "فتح باستخدام"
           }
         },
         "cs" : {
@@ -24396,6 +25176,12 @@
     "Opens %@" : {
       "comment" : "A hint that appears when tapping the notification. The argument is the name of the app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24436,6 +25222,12 @@
     },
     "Option (⌥) Key Behavior" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وظيفة مفتاح Option (⌥)"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24512,6 +25304,12 @@
     },
     "OSD" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المؤشرات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24720,6 +25518,12 @@
     },
     "Output" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خرج الصوت"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24766,6 +25570,12 @@
     },
     "Pause" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف مؤقت"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24813,6 +25623,12 @@
     "Paused" : {
       "comment" : "Camera interrupted placeholder title",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقفة مؤقتًا"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24853,6 +25669,12 @@
     },
     "PDF Creation Failed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر إنشاء PDF"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25009,8 +25831,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pick a Color"
+            "state" : "translated",
+            "value" : "اختيار لون"
           }
         },
         "cs" : {
@@ -25023,6 +25845,12 @@
     },
     "Play" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25069,6 +25897,12 @@
     },
     "Play/Pause" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل/إيقاف مؤقت"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25115,6 +25949,12 @@
     },
     "Player appearance" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مظهر المشغل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25161,6 +26001,12 @@
     },
     "Player tinting" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلوين المشغل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25232,6 +26078,12 @@
     "Please allow camera access in System Settings to use the mirror feature." : {
       "comment" : "Mirror camera permission alert message",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمح بالوصول إلى الكاميرا من إعدادات النظام لاستخدام المرآة."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25285,6 +26137,12 @@
     "Please allow camera access in System Settings." : {
       "comment" : "Camera permission alert message",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمح بالوصول إلى الكاميرا من إعدادات النظام."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25453,8 +26311,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plugged In"
+            "state" : "translated",
+            "value" : "موصول بالشاحن"
           }
         }
       }
@@ -25565,8 +26423,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Preferred display"
+            "state" : "translated",
+            "value" : "الشاشة المفضلة"
           }
         },
         "cs" : {
@@ -25585,6 +26443,12 @@
     },
     "Preserve Metadata" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاحتفاظ ببيانات الصورة"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25631,6 +26495,12 @@
     },
     "Previous" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السابق"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26031,8 +26901,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quick Share"
+            "state" : "translated",
+            "value" : "المشاركة السريعة"
           }
         },
         "cs" : {
@@ -26155,8 +27025,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quick Share Service"
+            "state" : "translated",
+            "value" : "خدمة المشاركة السريعة"
           }
         },
         "cs" : {
@@ -26291,8 +27161,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit"
+            "state" : "translated",
+            "value" : "إنهاء"
           }
         }
       }
@@ -26415,14 +27285,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit app"
+            "state" : "translated",
+            "value" : "إنهاء التطبيق"
           }
         }
       }
     },
     "Real-time audio waveform" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موجات الصوت المباشرة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26493,6 +27369,12 @@
     },
     "Recommended Applications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التطبيقات الموصى بها"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26655,8 +27537,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Release name"
+            "state" : "translated",
+            "value" : "اسم الإصدار"
           }
         }
       }
@@ -26779,8 +27661,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Remember last tab"
+            "state" : "translated",
+            "value" : "تذكّر آخر علامة تبويب"
           }
         }
       }
@@ -26903,8 +27785,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reminder access is denied. Please enable it in System Settings."
+            "state" : "translated",
+            "value" : "الوصول إلى التذكيرات مرفوض. فعّله من إعدادات النظام."
           }
         }
       }
@@ -27027,8 +27909,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reminders"
+            "state" : "translated",
+            "value" : "التذكيرات"
           }
         }
       }
@@ -27279,6 +28161,12 @@
     },
     "Remove from Favorites" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة من المفضلة"
+          }
+        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27435,8 +28323,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Remove from shelf after dragging"
+            "state" : "translated",
+            "value" : "الإزالة من الرف بعد السحب"
           }
         },
         "cs" : {
@@ -27574,6 +28462,12 @@
     },
     "Rename File" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تسمية الملف"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27620,6 +28514,12 @@
     },
     "Repeat" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تكرار"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27666,6 +28566,12 @@
     },
     "Replace System OSD" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استبدال مؤشرات النظام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27743,6 +28649,12 @@
     "Report a Bug" : {
       "comment" : "A button that opens a bug report.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإبلاغ عن مشكلة"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27788,6 +28700,12 @@
     "Requires %@. Only visible banners are mirrored." : {
       "comment" : "A note that explains that the notification settings require Accessibility to function.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم إذن %@. تظهر الإشعارات التي يعرضها النظام على الشاشة فقط."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27829,6 +28747,12 @@
     "Requires a third-party client with API plugin enabled." : {
       "comment" : "Onboarding description of the YouTube Music source.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب تطبيقًا خارجيًا مع تفعيل إضافة API فيه."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27881,6 +28805,12 @@
     },
     "Requires macOS 14.2 or later. Update macOS to enable real-time audio waveform." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب macOS 14.2 أو أحدث. حدّث macOS لتفعيل موجات الصوت المباشرة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28061,8 +28991,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reset to Defaults"
+            "state" : "translated",
+            "value" : "استعادة الافتراضي"
           }
         },
         "cs" : {
@@ -28191,14 +29121,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Restart Notchyard"
+            "state" : "translated",
+            "value" : "إعادة تشغيل Notchyard"
           }
         }
       }
     },
     "Restart Now" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة التشغيل الآن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28281,6 +29217,12 @@
     },
     "Restart to apply language" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعد التشغيل لتطبيق اللغة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28363,6 +29305,12 @@
     },
     "Scale corner radius for closed notch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاءمة استدارة الزوايا للنوتش المغلق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28466,6 +29414,12 @@
     },
     "Select Files for %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار ملفات للمشاركة عبر %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28610,14 +29564,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Select the music source you want to use. You can change this later in the app settings."
+            "state" : "translated",
+            "value" : "اختر مصدر الموسيقى الذي تريد استخدامه. يمكنك تغييره لاحقًا من إعدادات التطبيق."
           }
         }
       }
     },
     "Select which provider to use for system controls. BetterDisplay and Lunar require their respective apps to be installed and running." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر المصدر المستخدم للتحكم في النظام. يتطلب BetterDisplay وLunar تثبيت التطبيق الخاص بكل منهما وتشغيله."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28810,8 +29770,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Settings"
+            "state" : "translated",
+            "value" : "الإعدادات"
           }
         }
       }
@@ -29059,8 +30019,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shelf"
+            "state" : "translated",
+            "value" : "الرف"
           }
         }
       }
@@ -29183,8 +30143,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shortcuts"
+            "state" : "translated",
+            "value" : "الاختصارات"
           }
         }
       }
@@ -29308,8 +30268,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "إظهار مؤشر البطارية"
           }
         }
       }
@@ -29432,8 +30392,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery percentage"
+            "state" : "translated",
+            "value" : "إظهار نسبة البطارية"
           }
         }
       }
@@ -29556,8 +30516,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show calendar"
+            "state" : "translated",
+            "value" : "إظهار التقويم"
           }
         }
       }
@@ -29570,6 +30530,12 @@
     "Show charging wattage" : {
       "comment" : "A checkbox to show the wattage of the charging port.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار قدرة الشحن بالواط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29732,8 +30698,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactive"
+            "state" : "translated",
+            "value" : "إظهار الوجه المتحرك عند الخمول"
           }
         },
         "cs" : {
@@ -29985,8 +30951,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show lyrics below artist name"
+            "state" : "translated",
+            "value" : "إظهار كلمات الأغنية تحت اسم الفنان"
           }
         },
         "cs" : {
@@ -30112,8 +31078,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show menu bar icon"
+            "state" : "translated",
+            "value" : "إظهار الأيقونة في شريط القوائم"
           }
         },
         "cs" : {
@@ -30239,8 +31205,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show music live activity"
+            "state" : "translated",
+            "value" : "إظهار نشاط الموسيقى المباشر"
           }
         },
         "cs" : {
@@ -30257,6 +31223,12 @@
     "Show next queued notification" : {
       "comment" : "A button that displays a label with the number of queued notifications and opens the next queued notification.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار الإشعار التالي في الانتظار"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30407,8 +31379,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show notch on lock screen"
+            "state" : "translated",
+            "value" : "إظهار النوتش على شاشة القفل"
           }
         },
         "cs" : {
@@ -30421,6 +31393,12 @@
     },
     "Show notifications in the notch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار الإشعارات في النوتش"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30589,8 +31567,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on all displays"
+            "state" : "translated",
+            "value" : "الإظهار على كل الشاشات"
           }
         }
       }
@@ -30598,6 +31576,12 @@
     "Show OSD" : {
       "comment" : "Option (⌥) key behavior: Show OSD",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار المؤشر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30680,6 +31664,12 @@
     },
     "Show OSD in open notch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار المؤشر في النوتش المفتوح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30881,6 +31871,12 @@
     },
     "Show percentage (closed notch)" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار النسبة المئوية (النوتش المغلق)"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30957,6 +31953,12 @@
     },
     "Show percentage (open notch)" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار النسبة المئوية (النوتش المفتوح)"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31149,8 +32151,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show power status icons"
+            "state" : "translated",
+            "value" : "إظهار أيقونات حالة الطاقة"
           }
         }
       }
@@ -31273,8 +32275,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show power status notifications"
+            "state" : "translated",
+            "value" : "إظهار إشعارات حالة الطاقة"
           }
         }
       }
@@ -31282,6 +32284,12 @@
     "Show remaining time instead of duration" : {
       "comment" : "A toggle to show the remaining time instead of the duration of a song.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار الوقت المتبقي بدل المدة"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31432,8 +32440,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show settings icon in notch"
+            "state" : "translated",
+            "value" : "إظهار أيقونة الإعدادات في النوتش"
           }
         },
         "cs" : {
@@ -31446,6 +32454,12 @@
     },
     "Show shadow" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار الظل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31632,8 +32646,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show sneak peek on playback changes"
+            "state" : "translated",
+            "value" : "إظهار النظرة السريعة عند تغيّر المقطع"
           }
         },
         "cs" : {
@@ -31647,6 +32661,12 @@
     "Show source app icon on album art" : {
       "comment" : "A toggle to show or hide the icon of the app playing media, drawn on the corner of the album art.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار أيقونة تطبيق المصدر على غلاف الألبوم"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31679,6 +32699,12 @@
     },
     "Shows a smaller opened notch with just the music player — no tabs, calendar or mirror." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض نوتشًا مفتوحًا أصغر فيه مشغل الموسيقى فقط، بلا علامات تبويب أو تقويم أو مرآة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31731,6 +32757,12 @@
     },
     "Shuffle" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترتيب عشوائي"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31777,6 +32809,12 @@
     },
     "Sizing" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحجم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31939,14 +32977,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Slider color"
+            "state" : "translated",
+            "value" : "لون شريط التقدم"
           }
         }
       }
     },
     "Small" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صغير"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32109,8 +33153,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sneak Peek shows the media title and artist under the notch for a few seconds."
+            "state" : "translated",
+            "value" : "تعرض النظرة السريعة عنوان المقطع والفنان تحت النوتش لبضع ثوانٍ."
           }
         }
       }
@@ -32233,8 +33277,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sneak Peek Style"
+            "state" : "translated",
+            "value" : "شكل النظرة السريعة"
           }
         }
       }
@@ -32357,8 +33401,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Software updates"
+            "state" : "translated",
+            "value" : "تحديثات التطبيق"
           }
         }
       }
@@ -32621,8 +33665,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Square"
+            "state" : "translated",
+            "value" : "مربع"
           }
         }
       }
@@ -32630,6 +33674,12 @@
     "Stable" : {
       "comment" : "Update channel: stable",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستقر"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32671,6 +33721,12 @@
     "Stable and Beta come from official releases." : {
       "comment" : "Software updates channel footer",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«مستقر» و«تجريبي» من الإصدارات الرسمية."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32824,8 +33880,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "System"
+            "state" : "translated",
+            "value" : "النظام"
           }
         },
         "cs" : {
@@ -32839,6 +33895,12 @@
     "System default" : {
       "comment" : "Language picker option: follow the system app language",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغة النظام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32916,6 +33978,12 @@
     "System Setting" : {
       "comment" : "Week starts on: follow the macOS system setting",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسب إعداد النظام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32996,6 +34064,12 @@
     },
     "The background helper crashed or was closed by macOS. It restarts automatically on the next OSD event." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقفت الخدمة المساعدة أو أغلقها macOS. ستعمل تلقائيًا عند ظهور المؤشر التالي."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33042,6 +34116,12 @@
     },
     "Time to Full Charge: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقت حتى اكتمال الشحن: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33119,6 +34199,12 @@
     "Time to Full Charge: Calculating..." : {
       "comment" : "A label that indicates that the time to full charge is being calculated.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقت حتى اكتمال الشحن: جارٍ الحساب..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33190,6 +34276,12 @@
     "Time Until Empty: %@" : {
       "comment" : "A label that shows the time remaining until the battery is empty.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقت حتى نفاد البطارية: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33255,6 +34347,12 @@
     "Time Until Empty: Calculating..." : {
       "comment" : "A label that indicates that the time until the battery is empty is being calculated.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقت حتى نفاد البطارية: جارٍ الحساب..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33563,8 +34661,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Toggle Notch Open:"
+            "state" : "translated",
+            "value" : "فتح النوتش أو إغلاقه:"
           }
         }
       }
@@ -33687,8 +34785,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Toggle Sneak Peek:"
+            "state" : "translated",
+            "value" : "إظهار النظرة السريعة أو إخفاؤها:"
           }
         }
       }
@@ -33811,8 +34909,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled"
+            "state" : "translated",
+            "value" : "اسحب بإصبعين لأعلى على النوتش لإغلاقه، ولأسفل لفتحه عند إيقاف خيار **فتح النوتش عند مرور المؤشر**"
           }
         }
       }
@@ -34060,8 +35158,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "unmuted"
+            "state" : "translated",
+            "value" : "غير مكتوم"
           }
         }
       }
@@ -34172,8 +35270,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Unmuted"
+            "state" : "translated",
+            "value" : "غير مكتوم"
           }
         },
         "cs" : {
@@ -34192,6 +35290,12 @@
     },
     "Unplugged" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير موصول بالشاحن"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34221,6 +35325,12 @@
     "Update channel" : {
       "comment" : "Software updates channel picker label",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قناة التحديث"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34377,8 +35487,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Upgrade to Pro"
+            "state" : "translated",
+            "value" : "الترقية إلى Pro"
           }
         }
       }
@@ -34483,8 +35593,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use accent color"
+            "state" : "translated",
+            "value" : "استخدام لون التمييز"
           }
         },
         "en" : {
@@ -34503,6 +35613,12 @@
     },
     "Use inline style" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العرض في السطر نفسه"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34580,6 +35696,12 @@
     "Use preferred display" : {
       "comment" : "Display behavior option: keep the notch on the preferred display.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدام الشاشة المفضلة"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34724,8 +35846,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use your macOS system accent color"
+            "state" : "translated",
+            "value" : "استخدام لون التمييز في macOS"
           }
         },
         "cs" : {
@@ -34738,6 +35860,12 @@
     },
     "Uses Accelerate FFT on the playing app's audio. Requires audio capture permission and uses slightly more CPU." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحلل صوت التطبيق الذي يعمل باستخدام Accelerate FFT. يتطلب إذن التقاط الصوت، ويستخدم المعالج أكثر قليلًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34809,6 +35937,12 @@
     "Using %@ instead" : {
       "comment" : "Now Playing setup failure notice. The placeholder is the fallback music source name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استُخدم %@ بدلًا منه"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34856,6 +35990,12 @@
     "Using %@ instead. Your Now Playing preference is preserved." : {
       "comment" : "Media settings footer for a non-recoverable Now Playing setup failure. The placeholder is the active fallback source.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استُخدم %@ بدلًا منه. اختيارك «قيد التشغيل» محفوظ."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34903,6 +36043,12 @@
     "Using %@ temporarily" : {
       "comment" : "Temporary Now Playing fallback notice. The placeholder is the fallback music source name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُستخدم %@ مؤقتًا"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34956,6 +36102,12 @@
     "Using %@ temporarily. Your Now Playing preference is preserved." : {
       "comment" : "Media settings footer for a temporary Now Playing fallback. The placeholder is the active fallback source.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُستخدم %@ مؤقتًا. اختيارك «قيد التشغيل» محفوظ."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35118,8 +36270,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Using System Accent"
+            "state" : "translated",
+            "value" : "لون النظام مستخدم"
           }
         },
         "cs" : {
@@ -35373,8 +36525,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version"
+            "state" : "translated",
+            "value" : "الإصدار"
           }
         }
       }
@@ -35497,8 +36649,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version info"
+            "state" : "translated",
+            "value" : "معلومات الإصدار"
           }
         }
       }
@@ -35615,8 +36767,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "View on GitHub: pear-devs/pear-desktop"
+            "state" : "translated",
+            "value" : "عرض على GitHub: ‏pear-devs/pear-desktop"
           }
         },
         "cs" : {
@@ -35629,6 +36781,12 @@
     },
     "Visibility" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الظهور"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35705,6 +36863,12 @@
     },
     "Volume" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستوى الصوت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35781,6 +36945,12 @@
     },
     "Volume Source" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصدر مستوى الصوت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35864,6 +37034,12 @@
     "Week starts on" : {
       "comment" : "Calendar setting: which weekday the week strip starts on",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بداية الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35941,6 +37117,12 @@
     "Weekly view" : {
       "comment" : "Calendar setting: show one week at a time instead of the scrolling day dial",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض أسبوعي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36133,8 +37315,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Welcome"
+            "state" : "translated",
+            "value" : "مرحبًا بك"
           }
         }
       }
@@ -36142,6 +37324,12 @@
     "White" : {
       "comment" : "Slider color option: white",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبيض"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36224,6 +37412,12 @@
     },
     "Window" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النافذة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36271,6 +37465,12 @@
     "Works with most media apps, including browsers, to detect what's playing. Note: This may be removed in a future macOS version." : {
       "comment" : "Onboarding description of the universal macOS Now Playing music source.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل مع معظم تطبيقات الوسائط، ومنها المتصفحات، لمعرفة ما يعمل الآن. ملاحظة: قد يُزال هذا الخيار في إصدار قادم من macOS."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36439,8 +37639,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "You can now enjoy the app. If you want to tweak things further, you can always visit the settings."
+            "state" : "translated",
+            "value" : "يمكنك الآن استخدام التطبيق. ولتعديل المزيد، افتح الإعدادات في أي وقت."
           }
         },
         "cs" : {
@@ -36569,14 +37769,20 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "You're All Set!"
+            "state" : "translated",
+            "value" : "كل شيء جاهز!"
           }
         }
       }
     },
     "Your calendar data is only used to show your events and is never shared." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُستخدم بيانات التقويم لعرض أحداثك فقط، ولا تُشارَك أبدًا."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36605,6 +37811,12 @@
     },
     "Your camera is never used without your consent, and nothing is recorded or stored." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تُستخدم الكاميرا دون موافقتك، ولا يُسجَّل أو يُحفظ أي شيء."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36743,8 +37955,8 @@
         },
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Your macOS system accent color"
+            "state" : "translated",
+            "value" : "لون التمييز في macOS"
           }
         },
         "cs" : {
@@ -36757,6 +37969,12 @@
     },
     "Your reminders data is only used to show your reminders and is never shared." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُستخدم بيانات التذكيرات لعرض تذكيراتك فقط، ولا تُشارَك أبدًا."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
